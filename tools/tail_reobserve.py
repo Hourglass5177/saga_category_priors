@@ -207,8 +207,8 @@ def main() -> int:
         if camera.image_name in images:
             images.move_to_end(camera.image_name)
             return images[camera.image_name]
-        with Image.open(camera.image_path) as handle:
-            rgb = np.array(handle.convert("RGB"))
+        tensor = camera.original_image.detach().permute(1, 2, 0).cpu().numpy()
+        rgb = np.clip(tensor * 255.0, 0, 255).round().astype(np.uint8)
         images[camera.image_name] = rgb
         while len(images) > MAP_CACHE:
             images.popitem(last=False)
