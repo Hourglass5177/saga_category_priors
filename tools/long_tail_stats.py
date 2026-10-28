@@ -56,6 +56,28 @@ def read_ply_xyz(path: Path) -> np.ndarray:
                             for name in ("x", "y", "z")])
 
 
+def gt_frame_transform(scene_root: Path) -> np.ndarray:
+    """Mesh -> Gaussian frame, taken from the reconstruction's own manifest.
+
+    The reconstructions were built with ScanNet ``axisAlignment`` applied to the
+    cameras and mesh; the raw ``scannet-minimal`` mesh is still in the original
+    frame. Without this the two clouds sit metres apart and almost nothing maps.
+    """
+    manifest = json.loads((scene_root / "scene_preparation_manifest.json").read_text(encoding="utf-8"))
+    alignment = np.asarray(manifest["axis_alignment"], dtype=np.float64)
+    transform = np.asarray(manifest.get("gaussian_to_gt_transform",
+                                       np.eye(4).tolist()), dtype=np.float64)
+    if alignment.shape != (4, 4) or transform.shape != (4, 4):
+        raise ValueError(f"{scene_root}: expected 4x4 transforms")
+    return transform @ alignment
+
+
+def apply_transform(points: np.ndarray, matrix: np.ndarray) -> np.ndarray:
+    homogeneous = np.concatenate((points, np.ones((len(points), 1))), axis=1)
+    result = homogeneous @ matrix.T
+    return result[:, :3] / result[:, 3:4]
+
+
 def load_label_map(path: Path) -> dict[str, str]:
     """Raw NYU label -> canonical ScanNet200 class name."""
     table = {}
@@ -85,6 +107,7 @@ def scene_rows(scene: str, saga_root: Path, minimal: Path, label_map: dict[str, 
     coords = read_ply_xyz(scan / f"{scene}_vh_clean_2.ply")
     if len(coords) != len(labels):
         raise ValueError(f"{scene}: mesh vertices and segmentation disagree")
+    coords = apply_transform(coords, gt_frame_transform(saga_root / scene))
     ply = saga_root / scene / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
     gaussians = read_ply_xyz(ply)
 
