@@ -1,4 +1,4 @@
-﻿"""Head / common / tail breakdown of a ScanNet200-SAGA20 evaluation.
+"""Head / common / tail breakdown of a ScanNet200-SAGA20 evaluation.
 
 Reads the ``per_class`` block of an evaluation report and the project's strata
 file, then prints mean AP per frequency stratum. Tail is the seven classes the
@@ -49,10 +49,10 @@ def main() -> int:
                         "gt_instances": gt,
                         "ap_50_90": round(sum(values) / len(values), 4) if values else None}
     payload = {"label": args.label, "metric": ap_key, "strata": result,
-               "overall_ap_50_90": evaluation["aggregate"].get(ap_key),
+               "overall_ap": evaluation["aggregate"].get(ap_key.replace("ap_", "map_")),
                "per_class": {c: per_class[c].get(ap_key) for c in per_class}}
     line = "  ".join(f"{k}={v['ap_50_90']}" for k, v in result.items())
-    print(f"{args.label or args.evaluation.name}: overall={payload['overall_ap_50_90']}  {line}")
+    print(f"{args.label or args.evaluation.name}: overall={payload['overall_ap']}  {line}")
     for name, value in result.items():
         print(f"  {name:7s} n={value['evaluable']:2d} gt={value['gt_instances']:4d} {value['classes']}")
     if args.json:
