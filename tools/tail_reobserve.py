@@ -271,10 +271,10 @@ def main() -> int:
             crop_rgb, valid = crop.extract(rgb)
             predictor.set_image(crop_rgb)
             point_crop = crop.image_to_crop_points([point])
-            box_crop = crop.image_to_crop_box(box, clip=True)
+            prompt_box = crop.image_to_crop_box(box, clip=True)
             masks, scores, _ = predictor.predict(
                 point_coords=point_crop, point_labels=np.array([1]),
-                box=np.asarray(box_crop), multimask_output=True)
+                box=np.asarray(prompt_box), multimask_output=True)
             funnel["sam_masks"] += 1
             pick, pick_score = None, -1.0
             for mask, score in zip(masks, scores):
