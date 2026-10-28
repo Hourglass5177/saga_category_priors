@@ -19,11 +19,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from category_priors.evaluator import evaluate_manifest  # noqa: E402
+from category_priors.evaluator import HISTORICAL_10_OVERLAPS, evaluate_manifest  # noqa: E402
 from category_priors.taxonomy import load_taxonomy  # noqa: E402
 
 REFERENCE = {"source": "results/category_priors_phase1/confirmatory_analysis.json",
-             "condition": "B0-legacy", "map_50_95": 0.0545234117003063, "tolerance": 0.0005}
+             "condition": "B0-legacy", "metric": "historical_map_50_95",
+             "value": 0.0545234117003063, "tolerance": 0.0005}
 
 
 def main() -> int:
@@ -63,12 +64,15 @@ def main() -> int:
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     result = evaluate_manifest(manifest_path, load_taxonomy(), args.report,
-                               radius_m=args.mlp, min_region_size=args.min_region_size)
+                               radius_m=args.mlp, min_region_size=args.min_region_size,
+                               overlaps=HISTORICAL_10_OVERLAPS)
     aggregate = result["aggregate"]
-    print(json.dumps({k: round(v, 6) for k, v in aggregate.items() if v is not None},
-                     ensure_ascii=False))
-    print(f"scenes={len(entries)} mAP50:95={aggregate.get('map_50_95'):.6f} "
-          f"reference={REFERENCE['map_50_95']:.6f}")
+    shown = {k: round(v, 6) for k, v in aggregate.items() if v is not None}
+    print(json.dumps(shown, ensure_ascii=False))
+    reference = aggregate.get(REFERENCE["metric"])
+    print(f"scenes={len(entries)} {REFERENCE['metric']}="
+          f"{reference if reference is None else round(reference, 6)} "
+          f"reference={REFERENCE['value']}")
     return 0
 
 

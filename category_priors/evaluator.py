@@ -594,6 +594,7 @@ def evaluate_manifest(
     output_path: str | Path,
     radius_m: float = 0.05,
     min_region_size: int = 100,
+    overlaps: Sequence[float] = OVERLAPS,
 ) -> dict[str, Any]:
     manifest = load_json(manifest_path)
     minimum_mapped_fraction = float(manifest.get("minimum_mapped_fraction", 0.90))
@@ -631,6 +632,7 @@ def evaluate_manifest(
         ground_truth,
         predictions,
         taxonomy.canonical_classes,
+        overlaps=overlaps,
         min_region_size=min_region_size,
     )
     result["diagnostics"] = diagnostics
