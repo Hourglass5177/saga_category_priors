@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
+from category_priors.prediction_contract import normalize_prediction
+
 OVERLAP_DROP = 0.5
 
 
@@ -73,8 +75,12 @@ def main() -> int:
                       "support_views": candidate.get("support_views", [])})
 
     merged = dict(b0)
-    merged["point_labels"] = labels.tolist()
-    merged["instances"] = {str(k): v for k, v in sorted(instances.items())}
+    # The evaluator contracts declared instances into contiguous ids before
+    # scoring; appending high ids without renumbering makes every recovered
+    # instance invisible to it, so normalise exactly like postprocess does.
+    contracted = normalize_prediction(labels, instances)
+    merged["point_labels"] = contracted.point_labels.tolist()
+    merged["instances"] = contracted.instances
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(merged), encoding="utf-8")
 
