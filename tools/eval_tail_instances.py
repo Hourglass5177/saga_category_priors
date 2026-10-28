@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz  # noqa: E402
 from category_priors.instance_projection import project_declared_instances  # noqa: E402
-from long_tail_stats import gt_frame_transform, apply_transform  # noqa: E402
+
 
 RADIUS = 0.05
 BUCKETS = ((0, 100, "<100"), (100, 500, "100-500"), (500, 1500, "500-1500"),
@@ -62,10 +62,11 @@ def main() -> int:
         projection = project_declared_instances(payload["point_labels"], payload["instances"])
         labels = projection.point_labels
         coords, ground = load_ground_truth_npz(args.gt / f"{scene}.npz", scene)
-        points = apply_transform(
-            load_ply_xyz(args.saga_root / scene /
-                         "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"),
-            gt_frame_transform(args.saga_root / scene))
+        # The GT npz is already expressed in the reconstruction frame (the
+        # alignment is applied when it is built), so the Gaussians need no extra
+        # transform here.
+        points = load_ply_xyz(args.saga_root / scene /
+                              "output_models/point_cloud/iteration_30000/scene_point_cloud.ply")
         tree = cKDTree(coords)
         distance, nearest = tree.query(points, k=1, distance_upper_bound=RADIUS, workers=-1)
         mapped = np.isfinite(distance)
@@ -128,3 +129,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
