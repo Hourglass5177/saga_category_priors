@@ -196,6 +196,8 @@ def main() -> int:
 
     centers = np.stack([c.camera_center.detach().cpu().numpy() for c in cameras])
     results = []
+    funnel = {"candidates": len(candidates), "with_members": 0, "with_view_support": 0,
+              "rejected_size": 0, "accepted": 0}
     for camera, mask, name, area in candidates:
         contributor, valid = get_map(camera)
         inside = np.bincount(contributor[mask & valid], minlength=len(xyz))
@@ -204,6 +206,7 @@ def main() -> int:
         members = np.flatnonzero((inside >= MIN_INSIDE) & (ratio >= MIN_RATIO))
         if len(members) < 3:
             continue
+        funnel["with_members"] += 1
         centroid = xyz[members].mean(0)
         distance = np.linalg.norm(centers - centroid, axis=1)
         order = np.argsort(distance)
@@ -226,17 +229,24 @@ def main() -> int:
             if owned.mean() >= 0.6:
                 support += 1
                 views.append(other.image_name)
-        accepted, evidence = class_accept(xyz[members], name, priors, args.mode)
-        if not accepted or support + 1 < MIN_VIEWS:
+        if support + 1 < MIN_VIEWS:
+            funnel["rejected_views"] = funnel.get("rejected_views", 0) + 1
             continue
+        funnel["with_view_support"] += 1
+        accepted, evidence = class_accept(xyz[members], name, priors, args.mode)
+        if not accepted:
+            funnel["rejected_size"] += 1
+            continue
+        funnel["accepted"] += 1
         results.append({"scene": args.scene, "seed_view": camera.image_name,
                         "class": name, "members": members.tolist(),
                         "support_views": views, **evidence,
                         "pixel_area": area, "inside_ratio": float(ratio[members].mean())})
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({"scene": args.scene, "mode": args.mode,
-                                       "candidates": results}, ensure_ascii=False), encoding="utf-8")
-    print(f"{args.scene}: {len(results)} instances from {len(candidates)} masks ({args.mode})")
+                                       "candidates": results, "funnel": funnel},
+                                      ensure_ascii=False), encoding="utf-8")
+    print(f"{args.scene}: {len(results)} instances | funnel {funnel}")
     return 0
 
 
