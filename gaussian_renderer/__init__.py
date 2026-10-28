@@ -381,7 +381,10 @@ def render_with_max_contributor(viewpoint_camera, pc : GaussianModel, pipe, bg_c
         colors_precomp = override_color
 
     # Rasterize visible Gaussians to image, obtain their radii (on screen). 
-    rendered_image, max_contributor, max_contribute, radii = rasterizer(
+    # The installed extension may append two debug tensors
+    # (historical_max_contributor/contribute) after max_contribute; the leading
+    # three fields and the trailing radii keep their positions in both builds.
+    packed = rasterizer(
         means3D = means3D,
         means2D = means2D,
         shs = shs,
@@ -390,6 +393,7 @@ def render_with_max_contributor(viewpoint_camera, pc : GaussianModel, pipe, bg_c
         scales = scales,
         rotations = rotations,
         cov3D_precomp = cov3D_precomp)
+    rendered_image, max_contributor, max_contribute, radii = packed[0], packed[1], packed[2], packed[-1]
 
     # Those Gaussians that were frustum culled or had a radius of 0 were not visible.
     # They will be excluded from value updates used in the splitting criteria.
