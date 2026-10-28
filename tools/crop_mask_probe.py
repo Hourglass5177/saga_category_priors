@@ -75,7 +75,7 @@ def main() -> int:
             if isinstance(value, torch.Tensor) and value.is_leaf:
                 value.requires_grad_(False)
         background = torch.zeros(3, dtype=torch.float32, device="cuda")
-        xyz = gs_model.get_xyz().detach().cpu().numpy()
+        xyz = gs_model.get_xyz.detach().cpu().numpy()
         coords, ground = load_ground_truth_npz(args.gt / f"{scene}.npz", scene)
         distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
         mapped = np.isfinite(distance)
