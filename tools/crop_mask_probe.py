@@ -45,13 +45,14 @@ def main() -> int:
     parser.add_argument("--scenes", type=Path, default=None)
     parser.add_argument("--points-per-side", type=int, default=16)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--include-covered", action="store_true")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
     from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
     coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
-    rows = [row for row in coverage["rows"] if not row["covered"]]
+    rows = coverage["rows"] if args.include_covered else [row for row in coverage["rows"] if not row["covered"]]
     if args.limit:
         rows = rows[: args.limit]
     by_scene = OrderedDict()
@@ -124,15 +125,28 @@ def main() -> int:
                           0, 255).round().astype(np.uint8)
             crop_rgb, _ = crop.extract(rgb)
             proposals = generator.generate(crop_rgb)
-            best_after = 0.0
+            best_after, best_lift, best_members = 0.0, 0.0, None
             for proposal in proposals:
                 full = crop.mask_to_image(proposal["segmentation"])
                 coverage_value = float((full & visible).sum()) / float(visible.sum())
-                best_after = max(best_after, coverage_value)
+                if coverage_value <= best_after:
+                    continue
+                inside = np.bincount(contributor[full & usable], minlength=len(xyz))
+                total = np.bincount(contributor[usable], minlength=len(xyz))
+                ratio = inside / np.maximum(total, 1)
+                members = np.flatnonzero((inside >= 1) & (ratio >= 0.5))
+                if len(members) < 3:
+                    continue
+                truth = np.flatnonzero(gaussian_gt == item["instance"])
+                iou = np.intersect1d(members, truth).size / max(
+                    np.union1d(members, truth).size, 1)
+                best_after, best_lift, best_members = coverage_value, iou, int(len(members))
             results.append({**item, "status": "probed", "crop_side": int(crop.width),
                             "proposals": len(proposals),
                             "coverage_before": item["best_coverage"],
-                            "coverage_after": round(best_after, 3)})
+                            "coverage_after": round(best_after, 3),
+                            "lift_iou": round(float(best_lift), 3),
+                            "lift_members": best_members})
         print(f"[{index}/{len(by_scene)}] {scene}: {len(items)}", flush=True)
 
     probed = [row for row in results if row["status"] == "probed"]
@@ -143,6 +157,8 @@ def main() -> int:
                "repair_rate": round(len(fixed) / len(probed), 4) if probed else 0.0,
                "median_before": float(np.median([r["coverage_before"] for r in probed])) if probed else 0.0,
                "median_after": float(np.median([r["coverage_after"] for r in probed])) if probed else 0.0,
+               "lift_hit25": sum(1 for r in probed if r.get("lift_iou", 0.0) >= 0.25),
+               "median_lift": float(np.median([r.get("lift_iou", 0.0) for r in probed])) if probed else 0.0,
                "rows": results}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
