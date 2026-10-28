@@ -55,7 +55,6 @@ MAX_VIEW_DISTANCE = 4.0
 GROW_ROUNDS = 3
 GROW_K = 16
 GROW_CAP = 6          # grown set may not exceed this multiple of the seed set
-SIM_FLOOR = 0.35      # never accept below this even if the class quantile is low
 MAP_CACHE = 3
 
 
@@ -245,6 +244,13 @@ def main() -> int:
     print(f"{args.scene}: {len(candidates)} candidate masks", flush=True)
 
     # Pass 2a: seed membership and the similarity each class shows in this scene.
+    # The semantic head is weak in absolute terms (cosines sit near 0 with a thin
+    # tail), so the threshold has to be read off the scene's own distribution for
+    # that class, not a global constant.
+    class_quantile = {}
+    for name in sorted({c[2] for c in candidates}):
+        sim = semantic @ text[class_index[name]]
+        class_quantile[name] = float(np.quantile(sim, 0.995))
     seeds_by_candidate, sims_by_class = [], {}
     for camera, mask, name, area, label in candidates:
         contributor, valid = get_map(camera)
@@ -255,14 +261,13 @@ def main() -> int:
         similarity = semantic @ text[class_index[name]]
         seeds_by_candidate.append((members, similarity))
         if len(members):
-            sims_by_class.setdefault(name, []).append(similarity[members])
+            sims_by_class.setdefault(name, []).append(np.median(similarity[members]))
 
-    pooled = np.concatenate([v for values in sims_by_class.values() for v in values]) \
-        if sims_by_class else np.zeros(1)
-    fallback = float(np.quantile(pooled, 0.25)) if len(pooled) else 0.0
-    thresholds = {name: max(SIM_FLOOR, float(np.quantile(np.concatenate(values), 0.25)))
-                  for name, values in sims_by_class.items()}
-    print(f"{args.scene}: class thresholds "
+    thresholds = {}
+    for name, medians in sims_by_class.items():
+        seed_median = float(np.median(medians))
+        thresholds[name] = max(class_quantile.get(name, 0.0), seed_median)
+    print(f"{args.scene}: thresholds "
           f"{ {k: round(v, 3) for k, v in sorted(thresholds.items())} }", flush=True)
 
     centers = np.stack([c.camera_center.detach().cpu().numpy() for c in cameras])
@@ -273,7 +278,8 @@ def main() -> int:
         if len(members) < 3:
             continue
         funnel["with_members"] += 1
-        threshold = fallback if args.mode == "generic" else thresholds.get(name, fallback)
+        threshold = (float(np.quantile(similarity, 0.995)) if args.mode == "generic"
+                     else thresholds.get(name, float(np.quantile(similarity, 0.995))))
         radius = (float(np.exp(np.max(priors[name]["mean"] + 1.2816 * priors[name]["std"])))
                   if (args.mode == "category" and name in priors and priors[name]["valid"])
                   else 4.0 * float(np.sqrt(area)) * 0.01)
