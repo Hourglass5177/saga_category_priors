@@ -1,4 +1,4 @@
-"""Head / common / tail breakdown of a ScanNet200-SAGA20 evaluation.
+﻿"""Head / common / tail breakdown of a ScanNet200-SAGA20 evaluation.
 
 Reads the ``per_class`` block of an evaluation report and the project's strata
 file, then prints mean AP per frequency stratum. Tail is the seven classes the
@@ -34,7 +34,11 @@ def main() -> int:
     common = set(counts) - head - tail
 
     per_class = evaluation["per_class"]
-    ap_key = "ap_50_90" if "ap_50_90" in next(iter(per_class.values()), {}) else None
+    sample = next(iter(per_class.values()), {})
+    ap_key = next((key for key in ("ap_50_90", "historical_ap_50_95", "ap_mean")
+                   if key in sample), None)
+    if ap_key is None:
+        raise ValueError(f"no mean-AP key in per_class: {sorted(sample)}")
     result = {}
     for name, members in (("head", head), ("common", common), ("tail", tail)):
         values = [per_class[c][ap_key] for c in sorted(members)
