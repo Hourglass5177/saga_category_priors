@@ -102,13 +102,16 @@ def render_map(camera, gs_model, args, background):
 
 
 def project(camera, xyz: np.ndarray):
-    matrix = camera.full_proj_transform.transpose(0, 1).detach().cpu().numpy()
+    """World XYZ -> pixel coordinates. Convention verified empirically: the
+    camera's ``full_proj_transform`` acts on row vectors and the image row index
+    grows with +ndc.y (self-hit check on a known instance)."""
+    matrix = camera.full_proj_transform.detach().cpu().numpy()
     points = np.concatenate((xyz, np.ones((len(xyz), 1))), axis=1) @ matrix
     depth = points[:, 3]
-    front = depth > 1e-6
+    front = np.abs(depth) > 1e-6
     ndc = points[:, :3] / np.where(front, depth, 1.0)[:, None]
     x = (ndc[:, 0] * 0.5 + 0.5) * camera.image_width
-    y = (0.5 - ndc[:, 1] * 0.5) * camera.image_height
+    y = (ndc[:, 1] * 0.5 + 0.5) * camera.image_height
     return x, y, front
 
 
