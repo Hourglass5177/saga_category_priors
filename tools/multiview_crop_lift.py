@@ -44,12 +44,18 @@ def main() -> int:
     parser.add_argument("--views", type=int, default=3)
     parser.add_argument("--points-per-side", type=int, default=24)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--single", type=Path, default=None, help="crop-probe.json for the single-view baseline")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
     from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
     coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
+    single = {}
+    if args.single and args.single.is_file():
+        probe = json.loads(args.single.read_text(encoding="utf-8"))
+        single = {(row["scene"], row["instance"]): row.get("lift_iou", 0.0)
+                  for row in probe.get("rows", [])}
     rows = coverage["rows"]
     if args.limit:
         rows = rows[: args.limit]
@@ -140,7 +146,7 @@ def main() -> int:
             inter = len(union & truth)
             union_iou = inter / max(len(union | truth), 1)
             union_members = len(union)
-            single_iou = item.get("lift_iou", 0.0)
+            single_iou = single.get((item["scene"], item["instance"]), 0.0)
             results.append({**item, "status": "lifted", "views_used": len(per_view),
                             "single_iou": round(float(single_iou), 3),
                             "union_iou": round(float(union_iou), 3),
