@@ -1,0 +1,279 @@
+diff --git a/core/finetuning.py b/core/finetuning.py
+index 44e1486..6a12e1a 100644
+--- a/core/finetuning.py
++++ b/core/finetuning.py
+@@ -509,16 +509,32 @@ def compute_total_loss(
+             if valid_mask_tensor is None and frame_data["valid_mask"] is not None:
+                 valid_mask_tensor = torch.from_numpy(frame_data["valid_mask"]).bool().to(device)
+ 
+-        losses_dict = _compute_frame_loss(
+-            rgb, alpha, gt_image, mask_tensor, losses,
+-            rendered_depth=depth, gt_depth=gt_depth_tensor,
+-            valid_mask=valid_mask_tensor,
+-            bg_color=bg_color_frame,
+-            perceptual_scale=perceptual_scale,
+-            K_matrix=K_tensor,
+-            return_pixelwise=return_pixelwise,
+-            has_background=False,
+-        )
++        observation_weight = frame_data.get("observation_weight")
++        if observation_weight is not None:
++            from genia.core.observation_loss import soft_observation_loss
++            # Use depth even when its loss coefficient is zero: a nearer
++            # observed surface determines whether a negative is trustworthy.
++            observed_depth = frame_data["gt_depth"]
++            observed_valid = frame_data["valid_mask"]
++            losses_dict = soft_observation_loss(
++                rgb, alpha, gt_image,
++                torch.as_tensor(frame_data["mask"], device=device, dtype=torch.float32),
++                torch.as_tensor(observation_weight, device=device, dtype=torch.float32),
++                rendered_depth=depth,
++                depth=None if observed_depth is None else torch.as_tensor(observed_depth, device=device),
++                depth_valid=None if observed_valid is None else torch.as_tensor(observed_valid, device=device),
++            )
++        else:
++            losses_dict = _compute_frame_loss(
++                rgb, alpha, gt_image, mask_tensor, losses,
++                rendered_depth=depth, gt_depth=gt_depth_tensor,
++                valid_mask=valid_mask_tensor,
++                bg_color=bg_color_frame,
++                perceptual_scale=perceptual_scale,
++                K_matrix=K_tensor,
++                return_pixelwise=return_pixelwise,
++                has_background=False,
++            )
+ 
+         # Collect per-pixel data for debug visualization
+         if return_pixelwise:
+diff --git a/core/inference.py b/core/inference.py
+index 51e8c88..74c0653 100644
+--- a/core/inference.py
++++ b/core/inference.py
+@@ -316,17 +316,24 @@ def _consensus_fuse_step(
+ class Inference:
+     # public facing inference API
+     # only put publicly exposed arguments here
+-    def __init__(self, config_file: str, compile: bool = False):
++    def __init__(self, config_file: str, compile: bool = False, *, external_pointmaps: bool = False):
+         # load inference pipeline
+         config = OmegaConf.load(config_file)
+         config.rendering_engine = "pytorch3d"  # overwrite to disable nvdiffrast
+         config.compile_model = compile
+         config.workspace_dir = os.path.dirname(config_file)
++        # In-memory callers already have calibrated depth/pointmaps. Avoid an
++        # unused MoGe weight download; compute_pointmap still requires supplied
++        # geometry explicitly when the depth model is absent.
++        if external_pointmaps:
++            config.depth_model = None
+         check_hydra_safety(config, WHITELIST_FILTERS, BLACKLIST_FILTERS)
+         self._pipeline: InferencePipelinePointMap = instantiate(config)
+ 
+     def merge_mask_to_rgba(self, image, mask):
+-        mask = mask.astype(np.uint8) * 255
++        # Preserve probabilistic member observations; uint8-before-scaling
++        # previously truncated every probability below one to background.
++        mask = np.rint(np.clip(mask, 0, 1) * 255).astype(np.uint8)
+         mask = mask[..., None]
+         # embed mask in alpha channel
+         rgba_image = np.concatenate([image[..., :3], mask], axis=-1)
+@@ -825,6 +832,7 @@ class Inference:
+         # ``entropy_data["slat_ode_snapshots"]`` for the appearance ODE-
+         # step viz.  Off by default — captures cost ~L·8·4 B per step in CPU memory.
+         capture_slat_snapshots: bool = False,
++        frame_chunk: "int | None" = 4,
+     ):
+         """Run Stage 2 (SLAT appearance) with multi-view velocity averaging.
+ 
+@@ -866,6 +874,7 @@ class Inference:
+ 
+         pipeline = self._pipeline
+         N = len(frames)
++        frame_groups = _frame_groups(N, frame_chunk)
+ 
+         # 1. Preprocess all frames
+         preprocessed = []
+@@ -936,7 +945,7 @@ class Inference:
+ 
+                 # 8. Set up visibility cross-attention bias hooks
+                 _vis_bias_hooks = []
+-                if (visibility_pixel_coords is not None
++                if (len(frame_groups) == 1 and visibility_pixel_coords is not None
+                         and visibility_attn_bias_alpha > 0):
+                     _vis_bias_hooks = _install_vis_bias_hooks(
+                         wrapper, frames, visibility_pixel_coords, L, N,
+@@ -1016,34 +1025,44 @@ class Inference:
+                     )
+                     d_tensor = None
+ 
+-                    # x_t: (N, L, D) — all N elements identical
+-                    # Build batched SparseTensor with N batch elements
+-                    x_sparse = sp.SparseTensor(
+-                        feats=x_t.reshape(N * L, -1),
+-                        coords=batched_coords,
+-                    )
+-
+-                    # Conditional forward: each batch element sees its own cond
+-                    for _h in _vis_bias_hooks:
+-                        _h.set_active(True)
+-                    y_cond = SLatFlowModel.forward(
+-                        wrapper, x_sparse, t_tensor, cond_embedded, d_tensor,
+-                    )
+-
+-                    # Unconditional forward: zero conditions (no visibility bias)
+-                    for _h in _vis_bias_hooks:
+-                        _h.set_active(False)
+-                    y_uncond = SLatFlowModel.forward(
+-                        wrapper, x_sparse, t_tensor,
+-                        torch.zeros_like(cond_embedded), d_tensor,
+-                    )
+-
+-                    # CFG combination: (1 + s) * cond - s * uncond
+-                    v = (
+-                        (1 + cfg_strength) * y_cond.feats
+-                        - cfg_strength * y_uncond.feats
+-                    )
+-                    v = v.reshape(N, L, -1)  # (N, L, D)
++                    # All views contribute to the SAME ODE step. Chunk only the
++                    # independent backbone forwards; never subsample views or
++                    # average separately generated final SLATs.
++                    velocities = []
++                    for group in frame_groups:
++                        start, end = group[0], group[-1] + 1
++                        coords_chunk = batched_coords[start * L:end * L].clone()
++                        coords_chunk[:, 0] -= start
++                        x_sparse = sp.SparseTensor(
++                            feats=x_t[start:end].reshape(len(group) * L, -1),
++                            coords=coords_chunk,
++                        )
++                        cond_chunk = cond_embedded[start:end]
++                        hooks = _vis_bias_hooks
++                        local_hooks = len(frame_groups) > 1 and visibility_pixel_coords is not None and visibility_attn_bias_alpha > 0
++                        if local_hooks:
++                            hooks = _install_vis_bias_hooks(
++                                wrapper, frames[start:end], visibility_pixel_coords[start:end], L, len(group),
++                                alpha=visibility_attn_bias_alpha, layers=visibility_attn_bias_layers,
++                                streams=visibility_attn_bias_streams,
++                                compensate_passive_streams=visibility_attn_bias_compensate_passive_streams,
++                                debug=False, verbose=False,
++                            )
++                        try:
++                            for hook in hooks:
++                                hook.set_active(True)
++                            y_cond = SLatFlowModel.forward(wrapper, x_sparse, t_tensor, cond_chunk, d_tensor)
++                            for hook in hooks:
++                                hook.set_active(False)
++                            y_uncond = SLatFlowModel.forward(wrapper, x_sparse, t_tensor,
++                                                            torch.zeros_like(cond_chunk), d_tensor)
++                            velocities.append(((1 + cfg_strength) * y_cond.feats - cfg_strength * y_uncond.feats)
++                                              .reshape(len(group), L, -1))
++                        finally:
++                            if local_hooks:
++                                for hook in hooks:
++                                    hook.remove()
++                    v = torch.cat(velocities, 0)
+ 
+                     # Visibility fusion weights (computed once, frozen): binary
+                     # 0/1 visibility -> softmax over views -> clamp + renorm.
+@@ -1677,6 +1696,7 @@ class Inference:
+         seed: Optional[int] = None,
+         pointmap=None,
+         stage1_only: bool = False,
++        stage1_inference_steps: Optional[int] = None,
+     ) -> dict:
+         image = self.merge_mask_to_rgba(image, mask)
+         return self._pipeline.run(
+@@ -1688,7 +1708,7 @@ class Inference:
+             with_texture_baking=False,
+             with_layout_postprocess=True,
+             use_vertex_color=True,
+-            stage1_inference_steps=None,
++            stage1_inference_steps=stage1_inference_steps,
+             pointmap=pointmap,
+         )
+ 
+diff --git a/core/observation_loss.py b/core/observation_loss.py
+new file mode 100644
+index 0000000..5b0ce17
+--- /dev/null
++++ b/core/observation_loss.py
+@@ -0,0 +1,50 @@
++"""Soft member observations for downstream instance-formation callers.
++
++Unknown pixels have zero observation weight. A nearer measured surface occludes
++the candidate and removes its negative supervision. This path intentionally uses
++only pointwise losses: image-wide SSIM/LPIPS would mix unknown pixels back in.
++"""
++from __future__ import annotations
++
++import torch
++from torch import Tensor
++import torch.nn.functional as F
++
++OBSERVATION_WEIGHT_SUPPORT = 1
++
++
++def soft_observation_loss(rgb: Tensor, alpha: Tensor, image: Tensor, mask: Tensor,
++                          observation_weight: Tensor, *, rendered_depth: Tensor | None = None,
++                          depth: Tensor | None = None, depth_valid: Tensor | None = None,
++                          depth_margin: float = .02) -> dict[str, Tensor]:
++    shape = image.shape[:2]
++    mask = mask.to(rgb).reshape(shape).clamp(0, 1)
++    weight = observation_weight.to(rgb).reshape(shape).clamp(0, 1)
++    alpha = alpha.reshape(shape).clamp(0, 1)
++    depth_keep = torch.zeros(shape, dtype=torch.bool, device=rgb.device)
++    if rendered_depth is not None and depth is not None:
++        rendered_depth, depth = rendered_depth.reshape(shape), depth.to(rgb).reshape(shape)
++        depth_keep = torch.isfinite(depth) & (depth > 0)
++        if depth_valid is not None:
++            depth_keep &= depth_valid.to(device=rgb.device, dtype=torch.bool).reshape(shape)
++        occluded = depth_keep & (rendered_depth.detach() > depth + depth_margin)
++        weight = weight * (~occluded)
++    # Membership confidence and raster opacity have different roles: compare
++    # surface color after unpremultiplication, and use silhouette BCE for missing
++    # coverage. Otherwise a soft target mask and RGB loss demand different alpha.
++    foreground_weight = weight * mask * alpha.detach()
++    surface_rgb = rgb / alpha.clamp_min(.05).unsqueeze(-1)
++    rgb_error = (surface_rgb - image.to(rgb)).abs().mean(-1)
++    rgb_loss = (rgb_error * foreground_weight).sum() / foreground_weight.sum().clamp_min(1)
++    silhouette = F.binary_cross_entropy(alpha.clamp(1e-6, 1 - 1e-6), mask, reduction="none")
++    silhouette_loss = (silhouette * weight).sum() / weight.sum().clamp_min(1)
++    zero = rgb.sum() * 0
++    depth_loss = zero
++    if rendered_depth is not None and depth is not None:
++        depth_weight = foreground_weight * depth_keep
++        depth_error = (rendered_depth - torch.nan_to_num(depth)).abs()
++        depth_loss = (depth_error * depth_weight).sum() / depth_weight.sum().clamp_min(1)
++    return {"rgb_loss": rgb_loss, "ssim_loss": zero, "perceptual_loss": zero,
++            "silhouette_com": zero, "silhouette_sdt": zero,
++            "silhouette_iou": silhouette_loss, "depth_loss": depth_loss,
++            "normals_loss": zero}
+diff --git a/core/utils/refinement.py b/core/utils/refinement.py
+index 00d157f..b19e09c 100644
+--- a/core/utils/refinement.py
++++ b/core/utils/refinement.py
+@@ -1809,6 +1809,9 @@ def _prepare_frame_data_for_refinement(
+         "K_matrix": K_matrix,
+         "gt_depth": frame.depth_map_z,
+         "valid_mask": frame.valid_mask,
++        # Optional per-object observation confidence supplied by a caller.
++        # Missing/occluded pixels carry zero weight, not negative labels.
++        "observation_weight": getattr(frame, "observation_weights", {}).get(obj_idx),
+         "H": image.shape[0],
+         "W": image.shape[1],
+     }
+diff --git a/core/utils/rendering.py b/core/utils/rendering.py
+index 6db590a..909201e 100644
+--- a/core/utils/rendering.py
++++ b/core/utils/rendering.py
+@@ -169,6 +169,11 @@ def render_gaussian_params(
+     if K.dim() == 2:
+         K = K.unsqueeze(0)  # [1, 3, 3]
+ 
++    # GenIA pointmaps and visibility use integer pixel centers. Convert only
++    # this rasterizer input because gsplat samples pixels at x/y + 0.5.
++    K = K.clone()
++    K[..., :2, 2] += 0.5
++
+     # Handle opacity shape
+     if opacities.dim() == 2:
+         opacities = opacities.squeeze(-1)  # (N,)

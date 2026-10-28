@@ -1,0 +1,30 @@
+{
+  "scope": "implementation_pilot_not_formal_scannet200_generalization",
+  "training_scenes": ["scene0191_00", "scene0119_00"],
+  "evaluation_scenes": ["scene0025_01", "scene0645_00"],
+  "seed": 0,
+  "shared_inputs": {
+    "all_gaussians": true,
+    "image_encoder": "facebook/dinov2-small",
+    "views": 8,
+    "sampled_pixels_per_view": 512,
+    "sam_prompt_grid": [8, 8],
+    "alternatives_per_prompt": 3,
+    "exclude_original_diagnostic_holdouts": true
+  },
+  "model": {"objects": 32, "regions": 4, "hidden_dim": 32, "iterations": 2},
+  "training": {
+    "modes": ["category", "generic"],
+    "learning_rate": 0.0003,
+    "maximum_epochs": 500,
+    "maximum_steps": 1000,
+    "equal_steps": true,
+    "step_budget_rule": "Use the same training steps for category and generic, selected from training convergence before inspecting evaluation scores; no elapsed-time cutoff.",
+    "calibration_steps": 50,
+    "view_dropout": 0.2,
+    "ray_dropout": 0.1,
+    "diagnostic_every": 100
+  },
+  "prediction": {"existence_threshold": 0.5, "class_threshold": 0.5},
+  "paired_interventions": ["fixed_training_class_prior", "shuffled_class_structure_binding", "destroy_absolute_scale", "destroy_relations"]
+}

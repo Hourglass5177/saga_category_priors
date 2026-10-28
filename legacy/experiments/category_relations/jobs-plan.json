@@ -1,0 +1,323 @@
+{
+  "code_root": "/home/hust/3dgs-research/runtime/category-relations/code",
+  "host_python": "/home/hust/3dgs-research/runtime/category-relations/venv/bin/python",
+  "jobs": [
+    {
+      "id": "category-relations-20261018-01-bootstrap",
+      "mode": "dev2",
+      "kind": "gpu",
+      "purpose": "Produce the common old-model bootstrap observations.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.legacy",
+        "--stage",
+        "bootstrap",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [],
+      "required_free_mib": 16000,
+      "recovery_reason": "Corrected implementation to exclude every historical diagnostic held-out camera, including scene0025_01 frame-000940 and scene0645_00 frame-000820; retained non-heldout bootstrap caches; no relation decisions or GT evaluation had run."
+    },
+    {
+      "id": "category-relations-20261018-02-shared",
+      "mode": "host",
+      "kind": "gpu",
+      "purpose": "Extract common object context using the fixed Qwen model.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "shared",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [
+        "/home/hust/3dgs-research/runtime/category-relations/environment-ready.json",
+        "/mnt/data/3dgs-research/models/qwen3-vl-8b-instruct/download-complete.json"
+      ],
+      "required_free_mib": 19000,
+      "recovery_reason": "Corrected Qwen multimodal system-message content packaging after all 1444 processor failures before generation; real three-image CPU tokenization passed. Preserved failed records in system-failures/qwen-content-format-20261018. Original cleanup now uses an authenticated privileged inspection helper, keeping models unprivileged. Model, prompt text, precision, and inference budget unchanged. Explicitly disabled Transformers model-default merging to preserve the already specified greedy generation; resource-only diagnostics were not used as predictions. User requested fully server-side continuation before local midnight network outage. Install real-stage memory profiling and evidence-based resource recovery, preserving every completed judgment and all scientific settings.",
+      "resource_measurement_note": "Start with measured same-model Qwen demand, or a model-resident calibration floor for unmeasured stages; record the real workload peak. A verified CUDA allocation failure raises admission from measured live tensors plus failed request before resuming missing records, at most two resource recoveries. This floor is not a claim of peak memory or a reservation.",
+      "measure_memory": true,
+      "memory_stage": "shared"
+    },
+    {
+      "id": "category-relations-20261018-03-identity",
+      "mode": "host",
+      "kind": "gpu",
+      "purpose": "Resolve common object identities before branch-specific observation.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "identity",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [
+        "/home/hust/3dgs-research/runtime/category-relations/environment-ready.json",
+        "/mnt/data/3dgs-research/models/qwen3-vl-8b-instruct/download-complete.json"
+      ],
+      "required_free_mib": 19000,
+      "resource_measurement_note": "Start with measured same-model Qwen demand, or a model-resident calibration floor for unmeasured stages; record the real workload peak. A verified CUDA allocation failure raises admission from measured live tensors plus failed request before resuming missing records, at most two resource recoveries. This floor is not a claim of peak memory or a reservation.",
+      "measure_memory": true,
+      "memory_stage": "identity"
+    },
+    {
+      "id": "category-relations-20261018-04-freeze",
+      "mode": "host",
+      "kind": "cpu",
+      "purpose": "Freeze shared identities and branch prompts before comparisons.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "freeze",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": []
+    },
+    {
+      "id": "category-relations-20261018-05-observe-a",
+      "mode": "dev2",
+      "kind": "gpu",
+      "purpose": "Generate A observations with the frozen legacy models.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.legacy",
+        "--stage",
+        "observe_a",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [],
+      "required_free_mib": 7104,
+      "measure_memory": true,
+      "memory_stage": "observe_a",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-06-observe-modern",
+      "mode": "host",
+      "kind": "gpu",
+      "purpose": "Generate B/C/D/E region proposals with the fixed SAM3 model.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "observe-modern",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [
+        "/home/hust/3dgs-research/runtime/category-relations/environment-ready.json",
+        "/mnt/data/3dgs-research/models/sam3/download-complete.json"
+      ],
+      "required_free_mib": 4800,
+      "measure_memory": true,
+      "memory_stage": "observe-modern",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-07-relations",
+      "mode": "host",
+      "kind": "gpu",
+      "purpose": "Judge correct and deterministically shuffled category relations.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "relations",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [
+        "/home/hust/3dgs-research/runtime/category-relations/environment-ready.json",
+        "/mnt/data/3dgs-research/models/qwen3-vl-8b-instruct/download-complete.json"
+      ],
+      "required_free_mib": 19000,
+      "measure_memory": true,
+      "memory_stage": "relations",
+      "resource_measurement_note": "Start with measured same-model Qwen demand, or a model-resident calibration floor for unmeasured stages; record the real workload peak. A verified CUDA allocation failure raises admission from measured live tensors plus failed request before resuming missing records, at most two resource recoveries. This floor is not a claim of peak memory or a reservation.",
+      "recovery_reason": "Resume after observed host reboot on 2026-10-19 at 16:11 Asia/Hong_Kong. Previous relations lease closed interrupted on SIGTERM with already_stopped cleanup and no active lease; current boot ID differs and original processes are absent. User requested continuation. Preserve all completed records and resume missing relations only, with all model, prompt, precision, image/token budgets and accounting unchanged."
+    },
+    {
+      "id": "category-relations-20261018-08-refine-a",
+      "mode": "dev2",
+      "kind": "gpu",
+      "purpose": "Refine the legacy A branch from its fixed observations.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.legacy",
+        "--stage",
+        "refine_a",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [],
+      "required_free_mib": 7104,
+      "measure_memory": true,
+      "memory_stage": "refine_a",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-09-refine-modern",
+      "mode": "host",
+      "kind": "gpu",
+      "purpose": "Refine modern branch masks from their frozen decisions.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.runner",
+        "--stage",
+        "refine-modern",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [
+        "/home/hust/3dgs-research/runtime/category-relations/environment-ready.json",
+        "/mnt/data/3dgs-research/models/sam3/download-complete.json"
+      ],
+      "required_free_mib": 4800,
+      "measure_memory": true,
+      "memory_stage": "refine-modern",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-10-measure",
+      "mode": "dev2",
+      "kind": "gpu",
+      "purpose": "Measure member evidence with frozen Gaussian/SAGA/G2.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.lift",
+        "--stage",
+        "measure",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": [],
+      "required_free_mib": 1408,
+      "measure_memory": true,
+      "memory_stage": "measure",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-11-assemble",
+      "mode": "dev2",
+      "kind": "cpu",
+      "purpose": "Assemble and freeze all complete scene predictions.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.lift",
+        "--stage",
+        "assemble",
+        "--output",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018"
+      ],
+      "required_inputs": []
+    },
+    {
+      "id": "category-relations-20261018-12-evaluate",
+      "mode": "dev2",
+      "kind": "cpu",
+      "purpose": "Evaluate frozen predictions in the historical 38-GT and full 103-GT scopes.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.evaluate",
+        "--manifest",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018/manifest.json"
+      ],
+      "required_inputs": []
+    },
+    {
+      "id": "category-relations-20261018-13-report-render",
+      "mode": "dev2",
+      "kind": "gpu",
+      "purpose": "Render paired final Gaussian results for every branch.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.report",
+        "render",
+        "--manifest",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018/manifest.json"
+      ],
+      "required_inputs": [],
+      "required_free_mib": 1408,
+      "measure_memory": true,
+      "memory_stage": "report-render",
+      "resource_measurement_note": "Measured on both real non-heldout scenes before offline continuation: legacy live peak6400.35MiB+CUDA514; SAM3 live4109.31+CUDA520; native full-Gaussian T-alpha live728.65+CUDA544. Admission adds128MiB and rounds up64. Cached reserved blocks are reclaimable. Full-stage profiling and evidence-based OOM recovery remain enabled."
+    },
+    {
+      "id": "category-relations-20261018-14-report-build",
+      "mode": "dev2",
+      "kind": "cpu",
+      "purpose": "Build the complete comparison report retaining all failures and regressions.",
+      "scenes": [
+        "scene0025_01",
+        "scene0645_00"
+      ],
+      "python_args": [
+        "-m",
+        "experiments.category_relations.report",
+        "build",
+        "--manifest",
+        "/mnt/data/3dgs-research/outputs/category-relations-20261018/manifest.json"
+      ],
+      "required_inputs": []
+    }
+  ]
+}

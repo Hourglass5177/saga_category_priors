@@ -1,0 +1,678 @@
+diff --git a/gaussian_renderer/render.py b/gaussian_renderer/render.py
+index 8f3d9ea..a6d60b4 100755
+--- a/gaussian_renderer/render.py
++++ b/gaussian_renderer/render.py
+@@ -16,113 +16,9 @@ from gsplat.cuda._wrapper import fully_fused_projection, fully_fused_projection_
+ # from gsplat.cuda._torch_impl_2dgs import _fully_fused_projection_2dgs as fully_fused_projection_2dgs
+ 
+ def render(viewpoint_camera, pc, pipe, bg_color, visible_mask=None, training=True, object_mask=None):
+-    """
+-    Render the scene. 
+-    
+-    Background tensor (bg_color) must be on GPU!
+-    """
+-    if pc.explicit_gs:
+-        xyz, color, opacity, scaling, rot, sh_degree, selection_mask = pc.generate_explicit_gaussians(visible_mask)
+-    else:
+-        if object_mask is None:
+-            xyz, offset, color, opacity, scaling, rot, sh_degree, selection_mask, semantics = pc.generate_neural_gaussians(viewpoint_camera, visible_mask, training)
+-        else:
+-            xyz, offset, color, opacity, scaling, rot, sh_degree, selection_mask, semantics = pc.generate_neural_gaussians(viewpoint_camera, visible_mask & object_mask, training)
+-
+-    # Set up rasterization configuration
+-    K = torch.tensor([
+-            [viewpoint_camera.fx, 0, viewpoint_camera.cx],
+-            [0, viewpoint_camera.fy, viewpoint_camera.cy],
+-            [0, 0, 1],
+-        ],dtype=torch.float32, device="cuda")
+-    viewmat = viewpoint_camera.world_view_transform.transpose(0, 1) # [4, 4]
+-    
+-    if pc.gs_attr == "3D":
+-        render_colors, render_alphas, render_semantics, info = gsplat.rasterization(
+-            means=xyz,  # [N, 3]
+-            quats=rot,  # [N, 4]
+-            scales=scaling,  # [N, 3]
+-            opacities=opacity.squeeze(-1),  # [N,]
+-            colors=color,
+-            viewmats=viewmat[None],  # [1, 4, 4]
+-            Ks=K[None],  # [1, 3, 3]
+-            width=int(viewpoint_camera.image_width),
+-            height=int(viewpoint_camera.image_height),            
+-            backgrounds=bg_color[None],
+-            packed=False,
+-            sh_degree=sh_degree,
+-            render_mode=pc.render_mode,
+-            features=semantics.detach()
+-        )
+-    elif pc.gs_attr == "2D":
+-        (render_colors, 
+-        render_alphas,
+-        render_normals,
+-        render_normals_from_depth,
+-        render_distort,
+-        render_median,
+-        render_semantics,
+-        info) = \
+-        gsplat.rasterization_2dgs(
+-            means=xyz,  # [N, 3]
+-            quats=rot,  # [N, 4]
+-            scales=scaling,  # [N, 3]
+-            opacities=opacity.squeeze(-1),  # [N,]
+-            colors=color,
+-            viewmats=viewmat[None],  # [1, 4, 4]
+-            Ks=K[None],  # [1, 3, 3]
+-            width=int(viewpoint_camera.image_width),
+-            height=int(viewpoint_camera.image_height),            
+-            backgrounds=bg_color[None] if pc.render_mode not in ["RGB+D", "RGB+ED"] \
+-                else torch.cat((bg_color[None], torch.zeros((1, 1), device="cuda")), dim=-1),
+-            packed=False,
+-            sh_degree=sh_degree,
+-            render_mode=pc.render_mode,
+-            features=semantics.detach()
+-        )
+-    else:
+-        raise ValueError(f"Unknown gs_attr: {pc.gs_attr}")
+-
+-    # [1, H, W, 3] -> [3, H, W]
+-    if render_colors.shape[-1] == 4:
+-        colors, depths = render_colors[..., 0:3], render_colors[..., 3:4]
+-        depth = depths[0].permute(2, 0, 1)
+-    else:
+-        colors = render_colors
+-        depth = None
+-
+-    rendered_image = colors[0].permute(2, 0, 1)
+-    radii = info["radii"].squeeze(0) # [N,]
+-    try:
+-        info["means2d"].retain_grad() # [1, N, 2]
+-    except:
+-        pass
+-
+-    render_alphas = render_alphas[0].permute(2, 0, 1)
+-
+-    # Those Gaussians that were frustum culled or had a radius of 0 were not visible.
+-    return_dict = {
+-        "render": rendered_image,
+-        "scaling": scaling,
+-        "viewspace_points": info["means2d"],
+-        "visibility_filter" : radii > 0,
+-        "visible_mask": visible_mask,
+-        "selection_mask": selection_mask,
+-        "opacity": opacity,
+-        "render_depth": depth,
+-        "radii": radii,
+-        "render_alphas": render_alphas,
+-        "render_semantics": render_semantics,
+-    }
+-    
+-    if pc.gs_attr == "2D":
+-        return_dict.update({
+-            "render_normals": render_normals,
+-            "render_normals_from_depth": render_normals_from_depth,
+-            "render_distort": render_distort,
+-        })
+-
+-    return return_dict
++    from category_priors.instance_formation.objectgs_adapter import render_objectgs
++    return render_objectgs(viewpoint_camera, pc, pipe, bg_color, visible_mask,
++                           training=training, object_mask=object_mask)
+ 
+ def prefilter_voxel(viewpoint_camera, pc):
+     """
+@@ -139,7 +35,7 @@ def prefilter_voxel(viewpoint_camera, pc):
+             [viewpoint_camera.fx, 0, viewpoint_camera.cx],
+             [0, viewpoint_camera.fy, viewpoint_camera.cy],
+             [0, 0, 1],
+-        ],dtype=torch.float32, device="cuda")[None]
++        ],dtype=torch.float32, device=pc.get_anchor.device)[None]
+     viewmats = viewpoint_camera.world_view_transform.transpose(0, 1)[None]
+ 
+     N = means.shape[0]
+@@ -172,7 +68,7 @@ def prefilter_voxel(viewpoint_camera, pc):
+         )
+     elif pc.gs_attr == "2D":
+         # densifications = (
+-        #     torch.zeros((C, N, 2), dtype=means.dtype, device="cuda")
++        #     torch.zeros((C, N, 2), dtype=means.dtype, device=pc.get_anchor.device)
+         # )
+         # Project Gaussians to 2D. Directly pass in {quats, scales} is faster than precomputing covars.
+         proj_results = fully_fused_projection_2dgs(
+@@ -213,6 +109,9 @@ def prefilter_voxel(viewpoint_camera, pc):
+     camera_ids, gaussian_ids = None, None
+     
+     visible_mask = pc._anchor_mask.clone()
+-    visible_mask[pc._anchor_mask] = radii.squeeze(0) > 0
++    radii = radii.squeeze(0)
++    if radii.ndim == 2:
++        radii = radii.amax(-1)
++    visible_mask[pc._anchor_mask] = radii > 0
+ 
+     return visible_mask
+\ No newline at end of file
+diff --git a/scene/base_model.py b/scene/base_model.py
+index 36237b7..9cd2308 100644
+--- a/scene/base_model.py
++++ b/scene/base_model.py
+@@ -15,17 +15,17 @@ import torch
+ import math
+ import numpy as np
+ from torch import nn
+-from einops import repeat
+ from functools import reduce
+-from torch_scatter import scatter_max
+-from utils.general_utils import get_expon_lr_func, knn
+-from utils.system_utils import mkdir_p
++from ..utils.general_utils import get_expon_lr_func, knn
++from ..utils.system_utils import mkdir_p
+ from plyfile import PlyData, PlyElement
+-from utils.graphics_utils import BasicPointCloud
+-from scene.embedding import Embedding
+-from scene.basic_model import BasicModel
+-from utils.system_utils import searchForMaxIteration
+-from utils.semantic_utils import OneHotEncoder
++from ..utils.graphics_utils import BasicPointCloud
++from .basic_model import BasicModel
++from ..utils.system_utils import searchForMaxIteration
++from ..utils.semantic_utils import OneHotEncoder
++from category_priors.instance_formation.objectgs_adapter import (
++    ObjectGSSoftMembership, spatial_voxels, group_max,
++)
+ 
+ class GaussianModel(BasicModel):
+ 
+@@ -33,6 +33,10 @@ class GaussianModel(BasicModel):
+ 
+         for key, value in model_kwargs.items():
+             setattr(self, key, value)
++        self.device = torch.device(getattr(self, "device", "cuda"))
++        self.soft_membership = getattr(self, "soft_membership", False)
++        self.membership = None
++        self.shared_queries = None
+ 
+         self._anchor = torch.empty(0)
+         self._offset = torch.empty(0)
+@@ -67,19 +71,19 @@ class GaussianModel(BasicModel):
+             nn.ReLU(True),
+             nn.Linear(self.feat_dim, self.n_offsets),
+             nn.Tanh()
+-        ).cuda()
++        ).to(self.device)
+         
+         self.mlp_cov = nn.Sequential(
+             nn.Linear(self.feat_dim+self.view_dim, self.feat_dim),
+             nn.ReLU(True),
+             nn.Linear(self.feat_dim, 7*self.n_offsets),
+-        ).cuda()
++        ).to(self.device)
+ 
+         self.mlp_color = nn.Sequential(
+             nn.Linear(self.feat_dim+self.view_dim+self.appearance_dim, self.feat_dim),
+             nn.ReLU(True),
+             nn.Linear(self.feat_dim, self.color_dim*self.n_offsets),
+-        ).cuda()
++        ).to(self.device)
+ 
+     def eval(self):
+         self.mlp_opacity.eval()
+@@ -166,15 +170,31 @@ class GaussianModel(BasicModel):
+     
+     @property
+     def get_semantic(self):
++        if self.membership is not None:
++            return self.membership(self.shared_queries)
+         return self.id_encoder.transform(self.label_ids.squeeze())
+ 
++    def get_semantics(self, indices):
++        if self.membership is not None:
++            return self.membership(self.shared_queries, indices)
++        return self.get_semantic[indices]
++
++    def enable_soft_membership(self, queries, feature_dim=32):
++        self.soft_membership = True
++        self.shared_queries = queries
++        self.membership = ObjectGSSoftMembership(
++            len(self.get_anchor), queries.shape[-1], len(queries),
++            feature_dim=feature_dim, device=self.device, dtype=self.get_anchor.dtype,
++        )
++
+     @property
+     def get_rotation(self):
+         return self.rotation_activation(self._rotation)
+ 
+     def set_appearance(self, num_cameras):
+         if self.appearance_dim > 0:
+-            self.embedding_appearance = Embedding(num_cameras, self.appearance_dim).cuda()
++            from .embedding import Embedding
++            self.embedding_appearance = Embedding(num_cameras, self.appearance_dim).to(self.device)
+         else:
+             self.embedding_appearance = None
+             
+@@ -199,6 +219,9 @@ class GaussianModel(BasicModel):
+         return self.mlp_feature_bank
+ 
+     def voxelize_sample(self, points=None, label_ids=None, voxel_size=0.001):
++        if self.soft_membership:
++            points, self.seed_voxel_inverse = spatial_voxels(points, voxel_size)
++            return points, torch.zeros(len(points), dtype=torch.long, device=points.device)
+         # Normalize coordinates to grid units and convert to integer indices
+         coords = torch.round(points / voxel_size).to(torch.int32)
+ 
+@@ -220,25 +243,26 @@ class GaussianModel(BasicModel):
+     def create_from_pcd(self, pcd, spatial_lr_scale, global_appearance, logger):
+         self.spatial_lr_scale = spatial_lr_scale
+         self.training_stage = "coarse"
+-        points = torch.tensor(pcd.points).float().cuda()
+-        label_ids = torch.tensor(pcd.label_ids).cuda()
++        points = torch.tensor(pcd.points).float().to(self.device)
++        label_ids = (torch.zeros(len(points), dtype=torch.long, device=self.device)
++                     if self.soft_membership else torch.tensor(pcd.label_ids, device=self.device))
+         if self.voxel_size <= 0:
+-            init_dist = (knn(points, 4)[:, 1:] ** 2).mean(dim=-1).float().cuda()
++            init_dist = (knn(points, 4)[:, 1:] ** 2).mean(dim=-1).float().to(self.device)
+             median_dist, _ = torch.kthvalue(init_dist, int(init_dist.shape[0]*0.5))
+             self.voxel_size = median_dist.item()
+             del init_dist
+             torch.cuda.empty_cache()
+                         
+         fused_point_cloud, label_ids = self.voxelize_sample(points, label_ids, voxel_size=self.voxel_size)
+-        offsets = torch.zeros((fused_point_cloud.shape[0], self.n_offsets, 3)).float().cuda()
+-        anchors_feat = torch.zeros((fused_point_cloud.shape[0], self.feat_dim)).float().cuda()
++        offsets = torch.zeros((fused_point_cloud.shape[0], self.n_offsets, 3)).float().to(self.device)
++        anchors_feat = torch.zeros((fused_point_cloud.shape[0], self.feat_dim)).float().to(self.device)
+         
+         logger.info(f'Initial Voxel Number: {fused_point_cloud.shape[0]}')
+         logger.info(f'Voxel Size: {self.voxel_size}')
+ 
+         dist2 = (knn(fused_point_cloud, 4)[:, 1:] ** 2).mean(dim=-1)  # [N,]
+         scales = torch.log(torch.sqrt(dist2))[...,None].repeat(1, 6)
+-        rots = torch.zeros((fused_point_cloud.shape[0], 4), device="cuda")
++        rots = torch.zeros((fused_point_cloud.shape[0], 4), device=self.device)
+         rots[:, 0] = 1
+ 
+         self._anchor = nn.Parameter(fused_point_cloud.requires_grad_(True))
+@@ -246,8 +270,8 @@ class GaussianModel(BasicModel):
+         self._anchor_feat = nn.Parameter(anchors_feat.requires_grad_(True))
+         self._scaling = nn.Parameter(scales.requires_grad_(True))
+         self._rotation = nn.Parameter(rots.requires_grad_(False))
+-        self._anchor_mask = torch.ones(self._anchor.shape[0], dtype=torch.bool, device="cuda")
+-        self.label_ids = label_ids.view(-1, 1).cuda()
++        self._anchor_mask = torch.ones(self._anchor.shape[0], dtype=torch.bool, device=self.device)
++        self.label_ids = label_ids.view(-1, 1).to(self.device)
+         self.id_encoder = OneHotEncoder(self.label_ids)
+ 
+         if global_appearance != "":
+@@ -257,12 +281,12 @@ class GaussianModel(BasicModel):
+ 
+     def training_setup(self, training_args):
+         
+-        self.anchor_opacity_accum = torch.zeros((self.get_anchor.shape[0], 1), device="cuda")
+-        self.offset_opacity_accum = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device="cuda")
+-        self.offset_gradient_accum = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device="cuda")
+-        self.offset_denom = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device="cuda")
+-        self.anchor_demon = torch.zeros((self.get_anchor.shape[0], 1), device="cuda")
+-        self.max_radii2D = torch.zeros(self.get_anchor.shape[0]*self.n_offsets, dtype=torch.float, device="cuda")
++        self.anchor_opacity_accum = torch.zeros((self.get_anchor.shape[0], 1), device=self.device)
++        self.offset_opacity_accum = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device=self.device)
++        self.offset_gradient_accum = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device=self.device)
++        self.offset_denom = torch.zeros((self.get_anchor.shape[0]*self.n_offsets, 1), device=self.device)
++        self.anchor_demon = torch.zeros((self.get_anchor.shape[0], 1), device=self.device)
++        self.max_radii2D = torch.zeros(self.get_anchor.shape[0]*self.n_offsets, dtype=torch.float, device=self.device)
+         
+         l = [
+             {'params': [self._anchor], 'lr': training_args.position_lr_init * self.spatial_lr_scale, "name": "anchor"},
+@@ -276,6 +300,8 @@ class GaussianModel(BasicModel):
+         ]
+         if self.appearance_dim > 0:
+             l.append({'params': self.embedding_appearance.parameters(), 'lr': training_args.appearance_lr_init, "name": "embedding_appearance"})
++        if self.membership is not None:
++            l.extend(self.membership.optimizer_groups(getattr(training_args, "member_lr", training_args.feature_lr)))
+ 
+         self.optimizer = torch.optim.Adam(l, lr=0.0, eps=1e-15)
+         self.anchor_scheduler_args = get_expon_lr_func(lr_init=training_args.position_lr_init*self.spatial_lr_scale,
+@@ -350,7 +376,8 @@ class GaussianModel(BasicModel):
+         offset = self._offset.detach().transpose(1, 2).flatten(start_dim=1).contiguous().cpu().numpy()
+         scale = self._scaling.detach().cpu().numpy()
+         rotation = self._rotation.detach().cpu().numpy()
+-        label_ids = self.label_ids.detach().cpu().numpy()
++        label_ids = (self.membership(self.shared_queries).argmax(-1, keepdim=True)
++                     if self.membership is not None else self.label_ids).detach().cpu().numpy()
+ 
+         dtype_full = [(attribute, 'f4') for attribute in construct_list_of_attributes()]
+ 
+@@ -371,7 +398,7 @@ class GaussianModel(BasicModel):
+                         np.asarray(plydata.elements[0]["z"])),  axis=1).astype(np.float32)
+ 
+         label_ids = np.asarray(plydata.elements[0]["label"])[..., np.newaxis].astype(np.uint8)
+-        self.label_ids = torch.tensor(label_ids).view(-1, 1).cuda()
++        self.label_ids = torch.tensor(label_ids).view(-1, 1).to(self.device)
+         self.id_encoder = OneHotEncoder(self.label_ids)
+ 
+         scale_names = [p.name for p in plydata.elements[0].properties if p.name.startswith("scale_")]
+@@ -400,24 +427,13 @@ class GaussianModel(BasicModel):
+             offsets[:, idx] = np.asarray(plydata.elements[0][attr_name]).astype(np.float32)
+         offsets = offsets.reshape((offsets.shape[0], 3, -1))
+     
+-        self._anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
+-        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device="cuda").requires_grad_(False))
++        self._anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device=self.device).transpose(1, 2).contiguous().requires_grad_(True))
++        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device=self.device).requires_grad_(False))
+         self.active_sh_degree = self.max_sh_degree
+     
+-    def prune_anchor(self, mask):
+-        valid_points_mask = ~mask
+-
+-        optimizable_tensors = self._prune_anchor_optimizer(valid_points_mask)
+-
+-        self._anchor = optimizable_tensors["anchor"]
+-        self._offset = optimizable_tensors["offset"]
+-        self._anchor_feat = optimizable_tensors["anchor_feat"]
+-        self._scaling = optimizable_tensors["scaling"]
+-        self._rotation = optimizable_tensors["rotation"]
+-
+     def anchor_growing(self, grads, opt, offset_mask, iteration):
+         init_length = self.get_anchor.shape[0]*self.n_offsets
+         for i in range(self.update_depth):
+@@ -429,7 +445,7 @@ class GaussianModel(BasicModel):
+             
+             # random pick
+             rand_mask = torch.rand_like(candidate_mask.float())>(0.5**(i+1))
+-            rand_mask = rand_mask.cuda()
++            rand_mask = rand_mask.to(self.device)
+             candidate_mask = torch.logical_and(candidate_mask, rand_mask)
+             
+             length_inc = self.get_anchor.shape[0]*self.n_offsets - init_length
+@@ -437,7 +453,7 @@ class GaussianModel(BasicModel):
+                 if i > 0:
+                     continue
+             else:
+-                candidate_mask = torch.cat([candidate_mask, torch.zeros(length_inc, dtype=torch.bool, device='cuda')], dim=0)
++                candidate_mask = torch.cat([candidate_mask, torch.zeros(length_inc, dtype=torch.bool, device=self.device)], dim=0)
+ 
+             all_xyz = self.get_anchor.unsqueeze(dim=1) + self._offset * self.get_scaling[:,:3].unsqueeze(dim=1)
+             size_factor = self.update_init_factor // (self.update_hierachy_factor**i)
+@@ -448,24 +464,24 @@ class GaussianModel(BasicModel):
+             selected_grid_coords = torch.round(selected_xyz / cur_size - self.padding).int()
+             selected_grid_coords_unique, inverse_indices = torch.unique(selected_grid_coords, return_inverse=True, dim=0)
+             if opt.overlap:
+-                remove_duplicates = torch.ones(selected_grid_coords_unique.shape[0], dtype=torch.bool, device="cuda")
++                remove_duplicates = torch.ones(selected_grid_coords_unique.shape[0], dtype=torch.bool, device=self.device)
+                 candidate_anchor = selected_grid_coords_unique[remove_duplicates] * cur_size + self.padding * cur_size
+             elif selected_grid_coords_unique.shape[0] > 0 and grid_coords.shape[0] > 0:
+                 remove_duplicates = self.get_remove_duplicates(grid_coords, selected_grid_coords_unique)
+                 remove_duplicates = ~remove_duplicates
+                 candidate_anchor = selected_grid_coords_unique[remove_duplicates]*cur_size + self.padding * cur_size
+             else:
+-                candidate_anchor = torch.zeros([0, 3], dtype=torch.float, device='cuda')
+-                remove_duplicates = torch.ones([0], dtype=torch.bool, device='cuda')
++                candidate_anchor = torch.zeros([0, 3], dtype=torch.float, device=self.device)
++                remove_duplicates = torch.ones([0], dtype=torch.bool, device=self.device)
+ 
+             if candidate_anchor.shape[0] > 0:
+-                new_scaling = torch.ones_like(candidate_anchor).repeat([1,2]).float().cuda()*cur_size # *0.05
++                new_scaling = torch.ones_like(candidate_anchor).repeat([1,2]).float().to(self.device)*cur_size # *0.05
+                 new_scaling = torch.log(new_scaling)
+                 new_rotation = torch.zeros([candidate_anchor.shape[0], 4], device=candidate_anchor.device).float()
+                 new_rotation[:,0] = 1.0
+                 new_feat = self._anchor_feat.unsqueeze(dim=1).repeat([1, self.n_offsets, 1]).view([-1, self.feat_dim])[candidate_mask]
+-                new_feat = scatter_max(new_feat, inverse_indices.unsqueeze(1).expand(-1, new_feat.size(1)), dim=0)[0][remove_duplicates]
+-                new_offsets = torch.zeros_like(candidate_anchor).unsqueeze(dim=1).repeat([1,self.n_offsets,1]).float().cuda()
++                new_feat = group_max(new_feat, inverse_indices, len(selected_grid_coords_unique))[remove_duplicates]
++                new_offsets = torch.zeros_like(candidate_anchor).unsqueeze(dim=1).repeat([1,self.n_offsets,1]).float().to(self.device)
+ 
+                 d = {
+                     "anchor": candidate_anchor,
+@@ -475,15 +491,23 @@ class GaussianModel(BasicModel):
+                     "offset": new_offsets,
+                 }
+ 
+-                temp_label_ids = self.label_ids.repeat([1, self.n_offsets]).view(-1, 1)[candidate_mask]
+-                temp_label_ids = scatter_max(temp_label_ids, inverse_indices.unsqueeze(1), dim=0)[0][remove_duplicates]
++                if self.membership is not None:
++                    parent_ids = torch.arange(len(self.get_anchor), device=self.device).repeat_interleave(self.n_offsets)[candidate_mask]
++                    member_features, member_prior = self.membership.growth_values(
++                        parent_ids, inverse_indices, remove_duplicates, self.shared_queries)
++                    d["member_features"] = member_features
++                    self.membership.log_prior = torch.cat((self.membership.log_prior, member_prior))
++                    temp_label_ids = torch.zeros((len(candidate_anchor), 1), dtype=torch.long, device=self.device)
++                else:
++                    temp_label_ids = self.label_ids.repeat([1, self.n_offsets]).view(-1, 1)[candidate_mask]
++                    temp_label_ids = group_max(temp_label_ids.float(), inverse_indices, len(selected_grid_coords_unique))[remove_duplicates].long()
+                 self.label_ids = torch.cat([self.label_ids, temp_label_ids], dim=0)
+ 
+-                temp_anchor_demon = torch.cat([self.anchor_demon, torch.zeros([candidate_anchor.shape[0], 1], device='cuda').float()], dim=0)
++                temp_anchor_demon = torch.cat([self.anchor_demon, torch.zeros([candidate_anchor.shape[0], 1], device=self.device).float()], dim=0)
+                 del self.anchor_demon
+                 self.anchor_demon = temp_anchor_demon
+ 
+-                temp_opacity_accum = torch.cat([self.anchor_opacity_accum, torch.zeros([candidate_anchor.shape[0], 1], device='cuda').float()], dim=0)
++                temp_opacity_accum = torch.cat([self.anchor_opacity_accum, torch.zeros([candidate_anchor.shape[0], 1], device=self.device).float()], dim=0)
+                 del self.anchor_opacity_accum
+                 self.anchor_opacity_accum = temp_opacity_accum
+ 
+@@ -495,18 +519,21 @@ class GaussianModel(BasicModel):
+                 self._rotation = optimizable_tensors["rotation"]
+                 self._anchor_feat = optimizable_tensors["anchor_feat"]
+                 self._offset = optimizable_tensors["offset"]
++                if self.membership is not None:
++                    self.membership.features = optimizable_tensors["member_features"]
++                self.set_anchor_mask()
+     
+     def save_mlp_checkpoints(self, path):#split or unite
+         mkdir_p(os.path.dirname(path))
+         self.eval()
+-        opacity_mlp = torch.jit.trace(self.mlp_opacity, (torch.rand(1, self.feat_dim+self.view_dim).cuda()))
++        opacity_mlp = torch.jit.trace(self.mlp_opacity, (torch.rand(1, self.feat_dim+self.view_dim).to(self.device)))
+         opacity_mlp.save(os.path.join(path, 'opacity_mlp.pt'))
+-        cov_mlp = torch.jit.trace(self.mlp_cov, (torch.rand(1, self.feat_dim+self.view_dim).cuda()))
++        cov_mlp = torch.jit.trace(self.mlp_cov, (torch.rand(1, self.feat_dim+self.view_dim).to(self.device)))
+         cov_mlp.save(os.path.join(path, 'cov_mlp.pt'))
+-        color_mlp = torch.jit.trace(self.mlp_color, (torch.rand(1, self.feat_dim+self.view_dim+self.appearance_dim).cuda()))
++        color_mlp = torch.jit.trace(self.mlp_color, (torch.rand(1, self.feat_dim+self.view_dim+self.appearance_dim).to(self.device)))
+         color_mlp.save(os.path.join(path, 'color_mlp.pt'))
+         if self.appearance_dim > 0:
+-            emd = torch.jit.trace(self.embedding_appearance, (torch.zeros((1,), dtype=torch.long).cuda()))
++            emd = torch.jit.trace(self.embedding_appearance, (torch.zeros((1,), dtype=torch.long).to(self.device)))
+             emd.save(os.path.join(path, 'embedding_appearance.pt'))
+         self.train()
+ 
+@@ -521,16 +548,19 @@ class GaussianModel(BasicModel):
+         self._rotation = optimizable_tensors["rotation"]
+ 
+         self.label_ids = self.label_ids[valid_points_mask]
+-
++        if self.membership is not None:
++            self.membership.features = optimizable_tensors["member_features"]
++            self.membership.log_prior = self.membership.log_prior[valid_points_mask]
++        self.set_anchor_mask()
+         return mask
+ 
+ 
+     def load_mlp_checkpoints(self, path):
+-        self.mlp_opacity = torch.jit.load(os.path.join(path, 'opacity_mlp.pt')).cuda()
+-        self.mlp_cov = torch.jit.load(os.path.join(path, 'cov_mlp.pt')).cuda()
+-        self.mlp_color = torch.jit.load(os.path.join(path, 'color_mlp.pt')).cuda()
++        self.mlp_opacity = torch.jit.load(os.path.join(path, 'opacity_mlp.pt')).to(self.device)
++        self.mlp_cov = torch.jit.load(os.path.join(path, 'cov_mlp.pt')).to(self.device)
++        self.mlp_color = torch.jit.load(os.path.join(path, 'color_mlp.pt')).to(self.device)
+         if self.appearance_dim > 0:
+-            self.embedding_appearance = torch.jit.load(os.path.join(path, 'embedding_appearance.pt')).cuda()
++            self.embedding_appearance = torch.jit.load(os.path.join(path, 'embedding_appearance.pt')).to(self.device)
+     
+     def load_pretrained_gs(self, path):
+         plydata = PlyData.read(path)
+@@ -580,22 +610,22 @@ class GaussianModel(BasicModel):
+ 
+         anchor, anchor_feats, scales, rots, offsets, label_ids = self.load_pretrained_gs(ply_path)
+         if label_ids is not None:
+-            self.label_ids = torch.tensor(label_ids).view(-1, 1).cuda()
++            self.label_ids = torch.tensor(label_ids).view(-1, 1).to(self.device)
+             self.id_encoder = OneHotEncoder(self.label_ids)
+ 
+         self.base_gs_num = anchor.shape[0]
+         self.active_sh_degree = self.max_sh_degree
+-        self.base_anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self.base_anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self.base_offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
+-        self.base_scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self.base_rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device="cuda").requires_grad_(False))
+-
+-        self._anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
+-        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device="cuda").requires_grad_(False))
++        self.base_anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device=self.device).requires_grad_(True))
++        self.base_anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device=self.device).requires_grad_(True))
++        self.base_offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device=self.device).transpose(1, 2).contiguous().requires_grad_(True))
++        self.base_scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device=self.device).requires_grad_(True))
++        self.base_rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device=self.device).requires_grad_(False))
++
++        self._anchor = nn.Parameter(torch.tensor(anchor, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._anchor_feat = nn.Parameter(torch.tensor(anchor_feats, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._offset = nn.Parameter(torch.tensor(offsets, dtype=torch.float, device=self.device).transpose(1, 2).contiguous().requires_grad_(True))
++        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device=self.device).requires_grad_(False))
+ 
+     def roll_back(self):
+         self._anchor[:self.base_gs_num, :] = self.base_anchor
+@@ -660,7 +690,7 @@ class GaussianModel(BasicModel):
+         
+         # combine for parallel masking
+         concatenated = torch.cat([grid_scaling, anchor], dim=-1)
+-        concatenated_repeated = repeat(concatenated, 'n (c) -> (n k) (c)', k=self.n_offsets)
++        concatenated_repeated = concatenated.repeat_interleave(self.n_offsets, dim=0)
+         concatenated_all = torch.cat([concatenated_repeated, color, scale_rot, offsets], dim=-1)
+         masked = concatenated_all[mask]
+         
+@@ -728,11 +758,11 @@ class GaussianModel(BasicModel):
+         for idx, attr_name in enumerate(rot_names):
+             rots[:, idx] = np.asarray(plydata.elements[0][attr_name])
+ 
+-        self._xyz = nn.Parameter(torch.tensor(xyz, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._features_dc = nn.Parameter(torch.tensor(features_dc, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
+-        self._features_rest = nn.Parameter(torch.tensor(features_extra, dtype=torch.float, device="cuda").transpose(1, 2).contiguous().requires_grad_(True))
+-        self._opacity = nn.Parameter(torch.tensor(opacities, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device="cuda").requires_grad_(True))
+-        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device="cuda").requires_grad_(True))
++        self._xyz = nn.Parameter(torch.tensor(xyz, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._features_dc = nn.Parameter(torch.tensor(features_dc, dtype=torch.float, device=self.device).transpose(1, 2).contiguous().requires_grad_(True))
++        self._features_rest = nn.Parameter(torch.tensor(features_extra, dtype=torch.float, device=self.device).transpose(1, 2).contiguous().requires_grad_(True))
++        self._opacity = nn.Parameter(torch.tensor(opacities, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._scaling = nn.Parameter(torch.tensor(scales, dtype=torch.float, device=self.device).requires_grad_(True))
++        self._rotation = nn.Parameter(torch.tensor(rots, dtype=torch.float, device=self.device).requires_grad_(True))
+ 
+-        self.active_sh_degree = self.max_sh_degree
+\ No newline at end of file
++        self.active_sh_degree = self.max_sh_degree
+diff --git a/scene/basic_model.py b/scene/basic_model.py
+index d665d2b..b79f39b 100644
+--- a/scene/basic_model.py
++++ b/scene/basic_model.py
+@@ -14,10 +14,9 @@ import torch
+ import numpy as np
+ from torch import nn
+ from functools import reduce
+-from einops import repeat
+ from plyfile import PlyData, PlyElement
+-from utils.general_utils import inverse_sigmoid
+-from utils.general_utils import parse_cfg
++from ..utils.general_utils import inverse_sigmoid
++from ..utils.general_utils import parse_cfg
+ import yaml    
+ 
+ class BasicModel:
+@@ -43,13 +42,13 @@ class BasicModel:
+             self.active_sh_degree += 1
+ 
+     def smooth_complement(self, visible_mask): 
+-        return torch.ones((visible_mask.sum(), 1), dtype=torch.float, device="cuda")
++        return torch.ones((visible_mask.sum(), 1), dtype=torch.float, device=self.device)
+ 
+     def set_anchor_mask(self, *args):
+-        self._anchor_mask = torch.ones(self._anchor.shape[0], dtype=torch.bool, device="cuda")
++        self._anchor_mask = torch.ones(self._anchor.shape[0], dtype=torch.bool, device=self.device)
+     
+     def set_gs_mask(self, *args):
+-        self._gs_mask = torch.ones(self._xyz.shape[0], dtype=torch.bool, device="cuda")
++        self._gs_mask = torch.ones(self._xyz.shape[0], dtype=torch.bool, device=self.device)
+ 
+     def replace_tensor_to_optimizer(self, tensor, name):
+         optimizable_tensors = {}
+@@ -104,14 +103,14 @@ class BasicModel:
+         radii = render_pkg["radii"]
+         
+         # update opacity stats
+-        temp_opacity = torch.zeros(offset_selection_mask.shape[0], dtype=torch.float32, device="cuda")
++        temp_opacity = torch.zeros(offset_selection_mask.shape[0], dtype=torch.float32, device=self.device)
+         temp_opacity[offset_selection_mask] = opacity.clone().view(-1).detach()
+         
+         temp_opacity = temp_opacity.view([-1, self.n_offsets])
+         if opt.pruning_type=="mean":
+             temp_mask = offset_selection_mask.view([-1, self.n_offsets])
+-            sum_of_elements = temp_opacity.sum(dim=1, keepdim=True).cuda()
+-            count_of_elements = temp_mask.sum(dim=1, keepdim=True).float().cuda()
++            sum_of_elements = temp_opacity.sum(dim=1, keepdim=True).to(self.device)
++            count_of_elements = temp_mask.sum(dim=1, keepdim=True).float().to(self.device)
+             average = sum_of_elements / torch.clamp(count_of_elements, min=1.0)
+             average[count_of_elements == 0] = 0 # avoid nan
+             self.anchor_opacity_accum[anchor_visible_mask] += average
+@@ -283,8 +282,8 @@ class BasicModel:
+         
+         # update opacity accum 
+         if anchors_mask.sum()>0:
+-            self.anchor_opacity_accum[anchors_mask] = torch.zeros([anchors_mask.sum(), 1], device='cuda').float()
+-            self.anchor_demon[anchors_mask] = torch.zeros([anchors_mask.sum(), 1], device='cuda').float()
++            self.anchor_opacity_accum[anchors_mask] = torch.zeros([anchors_mask.sum(), 1], device=self.device).float()
++            self.anchor_demon[anchors_mask] = torch.zeros([anchors_mask.sum(), 1], device=self.device).float()
+         
+         temp_opacity_accum = self.anchor_opacity_accum[~prune_mask]
+         del self.anchor_opacity_accum
+@@ -294,7 +293,7 @@ class BasicModel:
+         del self.anchor_demon
+         self.anchor_demon = temp_anchor_demon
+         
+-        self.max_radii2D = torch.zeros(self.get_anchor.shape[0]*self.n_offsets, dtype=torch.float, device="cuda")
++        self.max_radii2D = torch.zeros(self.get_anchor.shape[0]*self.n_offsets, dtype=torch.float, device=self.device)
+ 
+     def generate_neural_gaussians(self, viewpoint_camera, visible_mask=None, training=True):
+         ## view frustum filtering for acceleration    
+@@ -305,7 +304,7 @@ class BasicModel:
+         feat = self.get_anchor_feat[visible_mask]
+         grid_offsets = self.get_offset[visible_mask]
+         grid_scaling = self.get_scaling[visible_mask]
+-        semantics = self.get_semantic[visible_mask]
++        semantics = self.get_semantics(visible_mask)
+ 
+         ## get view properties for anchor
+         ob_view = anchor - viewpoint_camera.camera_center
+@@ -365,7 +364,7 @@ class BasicModel:
+         
+         # combine for parallel masking
+         concatenated = torch.cat([grid_scaling, anchor, semantics], dim=-1)
+-        concatenated_repeated = repeat(concatenated, 'n (c) -> (n k) (c)', k=self.n_offsets)
++        concatenated_repeated = concatenated.repeat_interleave(self.n_offsets, dim=0)
+         concatenated_all = torch.cat([concatenated_repeated, color, scale_rot, offsets], dim=-1)
+         masked = concatenated_all[mask]
+         scaling_repeat, repeat_anchor, semantics, color, scale_rot, offsets = masked.split([6, 3, object_num, self.color_dim, 7, 3], dim=-1)
+@@ -392,7 +391,7 @@ class BasicModel:
+         opacity = self._opacity[visible_mask]
+         scaling = self._scaling[visible_mask]
+         rot = self._rotation[visible_mask]
+-        mask = torch.ones(self._xyz.shape[0], dtype=torch.bool, device="cuda")
++        mask = torch.ones(self._xyz.shape[0], dtype=torch.bool, device=self.device)
+         return xyz, color, opacity, scaling, rot, self.active_sh_degree, mask
+ 
+     def load_config(self, model_path):
+@@ -415,4 +414,4 @@ class BasicModel:
+         del self.offset_gradient_accum
+         del self.offset_denom
+         del self.max_radii2D
+-        torch.cuda.empty_cache()
+\ No newline at end of file
++        torch.cuda.empty_cache()
