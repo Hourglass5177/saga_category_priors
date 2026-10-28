@@ -100,10 +100,12 @@ def main() -> int:
 
     summary = dict(base=str(args.base), output=str(args.output), scenes=len(scenes),
                    done=len(done), failures=failures)
-    (args.output / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
-                                              encoding="utf-8")
+    complete = len(done) == len(scenes) and not failures
+    name = "summary.json" if complete else "summary-partial.json"
+    (args.output / name).write_text(json.dumps(summary, ensure_ascii=False, indent=2),
+                                    encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False))
-    return 0 if not failures else 1
+    return 0 if complete else 1
 
 
 if __name__ == "__main__":
