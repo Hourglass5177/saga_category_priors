@@ -1,4 +1,4 @@
-﻿"""Recover instances that the global clustering never formed.
+"""Recover instances that the global clustering never formed.
 
 The teacher's recipe: take the 2D mask of a small object, lift it with the other
 views, and decide with the class prior whether what came back is plausible. B0
@@ -43,6 +43,8 @@ BORDER = 8
 MIN_INSIDE = 1
 MIN_RATIO = 0.5
 MIN_VIEWS = 2
+MAX_VIEWS = 5
+MAX_VIEW_DISTANCE = 3.0
 
 
 def build_args(scene_root: Path):
@@ -158,9 +160,16 @@ def main() -> int:
     xyz = gs_model.get_xyz.detach().cpu().numpy()
     priors = load_priors(args.priors) if args.priors else {}
 
-    maps, loaded = {}, []
-    results = []
-    processed = 0
+    maps = {}
+
+    def get_map(camera):
+        if camera.image_name not in maps:
+            maps[camera.image_name] = render_map(camera, gs_model, argv, background)
+        return maps[camera.image_name]
+
+    # Pass 1: candidate masks, no rendering yet. A scene with nothing small and
+    # class-relevant costs only the mask loading.
+    candidates = []
     for camera in cameras:
         pair = load_mask_and_labels(argv, camera)
         if pair is None:
@@ -168,61 +177,66 @@ def main() -> int:
         masks, labels = pair
         masks = masks.numpy()
         labels = labels.numpy()
-        contributor, valid = render_map(camera, gs_model, argv, background)
-        maps[camera.image_name] = (contributor, valid)
         for index, mask in enumerate(masks):
-            if processed >= args.max_masks:
-                break
             area = int(mask.sum())
-            name = DEFAULT_CLASSES[int(labels[index])]
-            if area < MIN_AREA or area > MAX_AREA or name not in SAGA20_CLASSES:
+            if area < MIN_AREA or area > MAX_AREA:
                 continue
-            rows = np.where(mask)[0]
-            cols = np.where(mask)[1]
+            name = DEFAULT_CLASSES[int(labels[index])]
+            if name not in SAGA20_CLASSES:
+                continue
+            rows, cols = np.where(mask)
             if (rows.min() < BORDER or cols.min() < BORDER
                     or rows.max() >= mask.shape[0] - BORDER
                     or cols.max() >= mask.shape[1] - BORDER):
                 continue
-            processed += 1
-            inside = np.bincount(contributor[mask & valid], minlength=len(xyz))
-            total = np.bincount(contributor[valid], minlength=len(xyz))
-            ratio = inside / np.maximum(total, 1)
-            members = np.flatnonzero((inside >= MIN_INSIDE) & (ratio >= MIN_RATIO))
-            if len(members) < 3:
+            candidates.append((camera, mask, name, area))
+    if args.max_masks:
+        candidates = candidates[: args.max_masks]
+    print(f"{args.scene}: {len(candidates)} candidate masks", flush=True)
+
+    centers = np.stack([c.camera_center.detach().cpu().numpy() for c in cameras])
+    results = []
+    for camera, mask, name, area in candidates:
+        contributor, valid = get_map(camera)
+        inside = np.bincount(contributor[mask & valid], minlength=len(xyz))
+        total = np.bincount(contributor[valid], minlength=len(xyz))
+        ratio = inside / np.maximum(total, 1)
+        members = np.flatnonzero((inside >= MIN_INSIDE) & (ratio >= MIN_RATIO))
+        if len(members) < 3:
+            continue
+        centroid = xyz[members].mean(0)
+        distance = np.linalg.norm(centers - centroid, axis=1)
+        order = np.argsort(distance)
+        support, views = 0, []
+        for position in order:
+            if distance[position] > MAX_VIEW_DISTANCE or support >= MAX_VIEWS:
+                break
+            other = cameras[position]
+            if other.image_name == camera.image_name:
                 continue
-            support, views = 0, []
-            for other in cameras:
-                data = maps.get(other.image_name)
-                if data is None:
-                    pair = load_mask_and_labels(argv, other)
-                    if pair is None:
-                        continue
-                    maps[other.image_name] = data = render_map(other, gs_model, argv, background)
-                contributor_b, valid_b = data
-                x, y, front = project(other, xyz[members])
-                ok = front & (x >= 0) & (x < other.image_width) & (y >= 0) & (y < other.image_height)
-                if ok.sum() < 3:
-                    continue
-                xs = np.clip(x[ok].astype(int), 0, other.image_width - 1)
-                ys = np.clip(y[ok].astype(int), 0, other.image_height - 1)
-                ids = contributor_b[ys, xs]
-                owned = np.isin(ids, members) & valid_b[ys, xs]
-                if owned.mean() >= 0.6:
-                    support += 1
-                    views.append(other.image_name)
-                if support >= 3:
-                    break
-            accepted, evidence = class_accept(xyz[members], name, priors, args.mode)
-            if not accepted or support < MIN_VIEWS:
+            contributor_b, valid_b = get_map(other)
+            x, y, front = project(other, xyz[members])
+            ok = front & (x >= 0) & (x < other.image_width) & (y >= 0) & (y < other.image_height)
+            if ok.sum() < 3:
                 continue
-            results.append({"scene": args.scene, "seed_view": camera.image_name,
-                            "class": name, "members": members.tolist(),
-                            "support_views": views, **evidence,
-                            "pixel_area": area, "inside_ratio": float(ratio[members].mean())})
+            xs = np.clip(x[ok].astype(int), 0, other.image_width - 1)
+            ys = np.clip(y[ok].astype(int), 0, other.image_height - 1)
+            ids = contributor_b[ys, xs]
+            owned = np.isin(ids, members) & valid_b[ys, xs]
+            if owned.mean() >= 0.6:
+                support += 1
+                views.append(other.image_name)
+        accepted, evidence = class_accept(xyz[members], name, priors, args.mode)
+        if not accepted or support + 1 < MIN_VIEWS:
+            continue
+        results.append({"scene": args.scene, "seed_view": camera.image_name,
+                        "class": name, "members": members.tolist(),
+                        "support_views": views, **evidence,
+                        "pixel_area": area, "inside_ratio": float(ratio[members].mean())})
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({"scene": args.scene, "mode": args.mode,
                                        "candidates": results}, ensure_ascii=False), encoding="utf-8")
-    print(f"{args.scene}: {len(results)} candidates from {processed} masks ({args.mode})")
+    print(f"{args.scene}: {len(results)} instances from {len(candidates)} masks ({args.mode})")
     return 0
 
 
