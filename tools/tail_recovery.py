@@ -1,4 +1,4 @@
-"""Recover instances that the global clustering never formed.
+﻿"""Recover instances that the global clustering never formed.
 
 The teacher's recipe: take the 2D mask of a small object, lift it with the other
 views, and decide with the class prior whether what came back is plausible. B0
@@ -49,8 +49,9 @@ def build_args(scene_root: Path):
     parser = argparse.ArgumentParser()
     model = ModelParams(parser)
     pipeline = PipelineParams(parser)
-    args = parser.parse_args([])
-    args = model.extract(args)
+    parsed = parser.parse_args([])
+    args = argparse.Namespace(**vars(model.extract(parsed)))
+    args.__dict__.update(vars(pipeline.extract(parsed)))
     args.sh_degree = 0
     args.feature_dim = 32
     args.images_path = str(scene_root / "fastRecon/dense/sparse/0/images")
@@ -59,7 +60,7 @@ def build_args(scene_root: Path):
     args.labels_path = str(scene_root / "saga/labels")
     args.white_background = False
     args.classes = list(DEFAULT_CLASSES)
-    return args, pipeline.extract(args)
+    return args
 
 
 def load_priors(path: Path) -> dict:
@@ -145,8 +146,8 @@ def main() -> int:
     args = parser.parse_args()
 
     scene_root = args.saga_root / args.scene
-    argv, pipeline = build_args(scene_root)
-    cameras = camera_from_args(argv, pipeline)
+    argv = build_args(scene_root)
+    cameras = _load_cameras(argv)
     gs_model = GaussianModel(0)
     gs_model.load_ply(str(scene_root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"))
     for value in vars(gs_model).values():
