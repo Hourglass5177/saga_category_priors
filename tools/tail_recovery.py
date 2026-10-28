@@ -58,6 +58,7 @@ def build_args(scene_root: Path):
     args.masks_path = str(scene_root / "saga/masks")
     args.labels_path = str(scene_root / "saga/labels")
     args.white_background = False
+    args.classes = list(DEFAULT_CLASSES)
     return args, pipeline.extract(args)
 
 
