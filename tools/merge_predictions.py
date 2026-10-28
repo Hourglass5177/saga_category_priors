@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from category_priors.prediction_contract import normalize_prediction
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from category_priors.prediction_contract import normalize_prediction  # noqa: E402
 
 OVERLAP_DROP = 0.5
 
