@@ -31,6 +31,10 @@ from long_tail_stats import read_ply_xyz  # noqa: E402
 
 LEVELS = ("global_full_assignment", "other_class_candidates", "merged_partition",
           "post_global_knn", "post_filter", "exported_prediction")
+# ``other_class_candidates`` is a branch-only map (mostly -1), not a successor of
+# the global assignment, so it is reported but never used as a death level.
+CHAIN = ("global_full_assignment", "merged_partition", "post_global_knn",
+         "post_filter", "exported_prediction")
 RADIUS = 0.05
 MIN_IOU = 0.25
 
@@ -109,11 +113,11 @@ def main() -> int:
                 ious.append(iou)
                 labels.append(label)
             death = "alive"
-            for name, iou in zip(LEVELS, ious):
-                if iou < MIN_IOU:
+            for name in CHAIN:
+                if ious[LEVELS.index(name)] < MIN_IOU:
                     death = name
                     break
-            if death == "alive" and ious[-1] < 0.5:
+            if death == "alive" and ious[LEVELS.index("exported_prediction")] < 0.5:
                 death = "alive_low_iou"
             rows.append(dict(scene=scene, instance=int(value),
                              category=int(class_ids[0]) if len(class_ids) else -1,
