@@ -154,7 +154,8 @@ def main() -> int:
                         diagonal = float(np.linalg.norm(extent))
                         if diagonal <= 1e-4:
                             continue
-                        z = abs(math.log(diagonal) - math.log(prior["diagonal_m"])) / max(prior["std"].mean(), 1e-3)
+                        expected = float(np.linalg.norm(np.exp(prior["mean"])))
+                        z = abs(math.log(diagonal) - math.log(expected)) / max(float(prior["std"].mean()), 1e-3)
                         scored.append((z, value, full))
                     if not scored:
                         continue
