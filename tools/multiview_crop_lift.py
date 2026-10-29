@@ -186,14 +186,14 @@ def main() -> int:
                     counts[member] = counts.get(member, 0) + 1
                 per_view.append({"view": camera.image_name, "coverage": round(float(best[0]), 3),
                                  "members": int(len(members))})
-            if not union:
-                results.append({**item, "status": "no_members", "views_used": 0,
-                                "single_iou": item.get("lift_iou", 0.0), "union_iou": 0.0,
-                                "union_members": 0})
-                continue
             union = set(counts)
             if args.criterion == "intersect":
                 union = {key for key, value in counts.items() if value >= 2}
+            if not union:
+                results.append({**item, "status": "no_members", "views_used": len(per_view),
+                                "single_iou": item.get("lift_iou", 0.0), "union_iou": 0.0,
+                                "union_members": 0})
+                continue
             if priors and item.get("class_name") in priors:
                 limit = priors[item["class_name"]]["radius_m"] * args.radius_scale
                 if union:
