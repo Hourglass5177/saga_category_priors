@@ -139,8 +139,10 @@ def main() -> int:
                 cluster_selection_epsilon=0.01, allow_single_cluster=False,
                 metric="precomputed",
             ).fit_predict(hybrid.numpy().astype(np.float64))
+            # HDBSCAN ran on the sampled subset, so the centres must be built from
+            # that same subset; the full selected set is only used for assignment.
             cluster_ids, feature_centers, xyz_centers = pp._cluster_centers(
-                selected_features, selected_xyz, labels)
+                selected_features[pick], selected_xyz[pick], labels)
             print(f"[tail:{mode}] {class_name}: tau={threshold:.3f} min={minimum} "
                   f"selected={selected_count} clusters={len(cluster_ids)}")
             if not cluster_ids:
