@@ -43,6 +43,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--views", type=int, default=3)
     parser.add_argument("--points-per-side", type=int, default=24)
+    parser.add_argument("--criterion", choices=("union", "intersect"), default="union")
+    parser.add_argument("--mask-choice", choices=("maxcov", "tight"), default="maxcov")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--single", type=Path, default=None, help="crop-probe.json for the single-view baseline")
     args = parser.parse_args()
@@ -109,6 +111,7 @@ def main() -> int:
                 ranked.append((-float(np.ptp(x[ok]) * np.ptp(y[ok])), camera.image_name, camera))
             ranked.sort()
             union: set = set()
+            counts: dict = {}
             per_view = []
             for _, _, camera in ranked[: args.views]:
                 contributor, usable = get_map(camera)
@@ -123,18 +126,26 @@ def main() -> int:
                               0, 255).round().astype(np.uint8)
                 crop_rgb, _ = crop.extract(rgb)
                 proposals = generator.generate(crop_rgb)
-                best = None
+                options = []
                 for proposal in proposals:
                     full = crop.mask_to_image(proposal["segmentation"])
                     value = float((full & visible).sum()) / float(visible.sum())
-                    if best is None or value > best[0]:
-                        best = (value, full)
-                if best is None or best[0] < 0.3:
+                    if value >= 0.5:
+                        options.append((value, int(full.sum()), full))
+                if not options:
                     continue
+                if args.mask_choice == "tight":
+                    options.sort(key=lambda entry: entry[1])
+                    best = (options[0][0], options[0][2])
+                else:
+                    options.sort(key=lambda entry: -entry[0])
+                    best = (options[0][0], options[0][2])
                 inside = np.bincount(contributor[best[1] & usable], minlength=len(xyz))
                 total = np.bincount(contributor[usable], minlength=len(xyz))
                 ratio = inside / np.maximum(total, 1)
                 members = np.flatnonzero((inside >= 1) & (ratio >= 0.5))
+                for member in members.tolist():
+                    counts[member] = counts.get(member, 0) + 1
                 union.update(int(v) for v in members)
                 per_view.append({"view": camera.image_name, "coverage": round(float(best[0]), 3),
                                  "members": int(len(members))})
@@ -143,6 +154,8 @@ def main() -> int:
                                 "single_iou": item.get("lift_iou", 0.0), "union_iou": 0.0,
                                 "union_members": 0})
                 continue
+            if args.criterion == "intersect":
+                union = {key for key, value in counts.items() if value >= 2}
             inter = len(union & truth)
             union_iou = inter / max(len(union | truth), 1)
             union_members = len(union)
