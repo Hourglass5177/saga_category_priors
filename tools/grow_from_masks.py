@@ -59,6 +59,7 @@ def main() -> int:
     parser.add_argument("--seed-mode", choices=("ownership", "projection"), default="ownership")
     parser.add_argument("--min-views", type=int, default=2)
     parser.add_argument("--seed-votes", type=int, default=1, help="frames a Gaussian must own the mask in")
+    parser.add_argument("--adaptive-seeds", action="store_true", help="relax the vote requirement when few frames are usable")
     parser.add_argument("--radius-scale", type=float, default=1.0)
     parser.add_argument("--depth-scale", type=float, default=3.0)
     parser.add_argument("--rounds", type=int, default=2)
@@ -160,6 +161,8 @@ def main() -> int:
                 results.append({**item, "status": "too_few_views", "views": used})
                 continue
             need = args.seed_votes if args.seed_mode == "ownership" else args.min_views
+            if args.adaptive_seeds and args.seed_mode == "ownership":
+                need = min(need, max(2, used - 2))
             seeds = np.flatnonzero(votes >= need)
             if len(seeds) < 5:
                 results.append({**item, "status": "no_seeds", "views": used,
