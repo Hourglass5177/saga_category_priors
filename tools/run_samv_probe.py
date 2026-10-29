@@ -50,6 +50,7 @@ def main() -> int:
     parser.add_argument("--frames", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--amp", default="fp16")
+    parser.add_argument("--prompts", type=int, default=1, help="number of point prompts in the first frame")
     parser.add_argument("--crop-mode", choices=("none", "prior"), default="none", help="feed class-scale crops instead of full frames")
     parser.add_argument("--crop-scale", type=float, default=2.0)
     parser.add_argument("--priors", type=Path, default=None)
@@ -161,14 +162,27 @@ def main() -> int:
                 sizes.append((camera.image_height, camera.image_width))
             contributor, _ = render_map(chosen[0], gs_model, argv, background)
             inside = np.bincount(contributor[visible_maps[0]], minlength=len(xyz))
-            point_index = int(np.argmax(np.where(np.isin(contributor, mine), inside[contributor], 0)))
-            ys, xs = np.divmod(point_index, chosen[0].image_width)
-            if transforms[0] is not None:
-                prompt_point = transforms[0].image_to_crop_points([[xs, ys]])[0]
+            if args.prompts > 1:
+                # The teacher's correction: one peak-contribution point can land on
+                # the child object; spread the prompts over the region instead.
+                from fps_prompt import region_prompts
+                region = visible_maps[0]
+                points = region_prompts(region, contributor, inside,
+                                        np.bincount(contributor[contributor >= 0], minlength=len(xyz)),
+                                        args.prompts)
+                if transforms[0] is not None and len(points):
+                    points = transforms[0].image_to_crop_points(points)
+                prompts = [{"frame_index": 0, "x": float(px), "y": float(py), "label": 1}
+                           for px, py in points]
             else:
-                prompt_point = (float(xs), float(ys))
-            prompts = [{"frame_index": 0, "x": float(prompt_point[0]),
-                        "y": float(prompt_point[1]), "label": 1}]
+                point_index = int(np.argmax(np.where(np.isin(contributor, mine), inside[contributor], 0)))
+                ys, xs = np.divmod(point_index, chosen[0].image_width)
+                if transforms[0] is not None:
+                    prompt_point = transforms[0].image_to_crop_points([[xs, ys]])[0]
+                else:
+                    prompt_point = (float(xs), float(ys))
+                prompts = [{"frame_index": 0, "x": float(prompt_point[0]),
+                            "y": float(prompt_point[1]), "label": 1}]
             sample = build_sample_from_image_arrays(stems, arrays, prompts)
             try:
                 prediction = infer_samvggt(model, sample, device=device, amp_dtype=args.amp)
