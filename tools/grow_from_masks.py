@@ -90,11 +90,12 @@ def main() -> int:
         xyz = gs_model.get_xyz.detach().cpu().numpy()
         tree = cKDTree(xyz)
         coords, ground = load_ground_truth_npz(args.gt / f"{scene}.npz", scene)
-        # Ground-truth vertex -> nearest Gaussian -> that Gaussian's instance.
-        distance, nearest = tree.query(coords, k=1, distance_upper_bound=0.05, workers=-1)
+        # Gaussian -> nearest ground-truth vertex, the convention the rest of the
+        # evaluation uses (tools/tail_recovery.py, tools/eval_tail_instances.py).
+        distance, nearest = tree.query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
         mapped = np.isfinite(distance)
         gaussian_gt = np.zeros(len(xyz), dtype=np.int64)
-        gaussian_gt[nearest[mapped]] = ground.instance[mapped]
+        gaussian_gt[mapped] = ground.instance[nearest[mapped]]
         cache: OrderedDict = OrderedDict()
 
         def get_map(camera):
