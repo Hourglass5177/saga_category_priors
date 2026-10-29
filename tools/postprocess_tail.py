@@ -37,6 +37,8 @@ from class_priors_for_branch import (  # noqa: E402
 )
 
 BRANCH_IDS: tuple[int, ...] = ()
+BRANCH_LABELS = None
+BRANCH_CLASSES: dict[int, str] = {}
 
 
 def _pop_flag(argv: list[str], name: str, default=None):
@@ -74,7 +76,7 @@ def main() -> int:
     from category_priors.legacy_candidate_replay import LegacyKNNFilterResult
 
     priors = load_class_priors(Path(priors_path), ROOT / "category_priors/default_taxonomy.json")
-    protect = mode in ("uniform", "size") if exempt is None else bool(exempt)
+    protect = (mode in ("uniform", "size")) if exempt is None else bool(exempt)
     original_branch = pp.cluster_other_classes
     original_knn = pp.legacy_knn_filter
     original_filter = pp.legacy_filter_small_clusters
@@ -160,14 +162,54 @@ def main() -> int:
                 next_id += 1
         BRANCH_IDS = tuple(instance_to_class)
         print(f"[tail:{mode}] branch created {next_id} instances from {len(SAGA20_CLASSES)} classes")
+        if mode == "addonly":
+            # Hand the main pipeline an empty label map so it cannot touch the
+            # global partition; the instances are merged in after the k-NN vote
+            # and the <10 filter, and only onto points still marked background.
+            global BRANCH_LABELS, BRANCH_CLASSES
+            BRANCH_LABELS = output.clone()
+            BRANCH_CLASSES = dict(instance_to_class)
+            return torch.full_like(output, -1), instance_to_class
         return output, instance_to_class
+
+    def _merge_addonly(base: np.ndarray, source: np.ndarray, target: np.ndarray) -> int:
+        """Write branch labels onto background points only; return how many were written."""
+        if BRANCH_LABELS is None or not BRANCH_CLASSES:
+            return 0
+        maximum_main = int(source.max()) if bool((source >= 0).any()) else -1
+        local = BRANCH_LABELS.detach().cpu().numpy()
+        written = 0
+        for local_id in BRANCH_CLASSES:
+            global_id = maximum_main + 1 + int(local_id)
+            mask = (local == int(local_id)) & (base == -1)
+            if not mask.any():
+                continue
+            target[mask] = global_id
+            written += int(mask.sum())
+        return written
 
     def knn_guard(xyz_scene, source_labels, k=256, min_count=10, **kwargs):
         result = original_knn(xyz_scene, source_labels, k=k, min_count=min_count, **kwargs)
-        if not BRANCH_IDS:
-            return result
         source = np.asarray(source_labels.detach().cpu() if hasattr(source_labels, "detach")
                             else source_labels)
+        if mode == "addonly":
+            after_knn = np.array(result.after_knn, dtype=np.int64, copy=True)
+            after_filter = np.array(result.after_filter, dtype=np.int64, copy=True)
+            before_global = after_filter.copy()
+            written = _merge_addonly(before_global, source, after_filter)
+            comparison = before_global >= 0
+            if not np.array_equal(after_filter[comparison], before_global[comparison]):
+                raise RuntimeError("add-only merge altered a globally labelled point")
+            print(f"[tail:addonly] added {written} points while leaving "
+                  f"{int(comparison.sum())} global points untouched")
+            return LegacyKNNFilterResult(
+                after_knn=after_knn, after_filter=after_filter,
+                k_effective=result.k_effective, min_count=result.min_count,
+                instance_count_before_filter=result.instance_count_before_filter,
+                instance_count_after_filter=int(len(np.unique(after_filter[after_filter >= 0]))),
+                removed_instance_ids=result.removed_instance_ids)
+        if not BRANCH_IDS:
+            return result
         after_knn = np.array(result.after_knn, dtype=np.int64, copy=True)
         after_filter = np.array(result.after_filter, dtype=np.int64, copy=True)
         for branch_id in BRANCH_IDS:
@@ -184,16 +226,23 @@ def main() -> int:
 
     def filter_guard(labels, min_count=10):
         filtered, removed = original_filter(labels, min_count=min_count)
+        source = np.asarray(labels.detach().cpu() if hasattr(labels, "detach") else labels)
+        if mode == "addonly":
+            merged = np.array(filtered, dtype=np.int64, copy=True)
+            _merge_addonly(np.array(filtered, dtype=np.int64, copy=True), source, merged)
+            return merged, removed
         if not BRANCH_IDS:
             return filtered, removed
         filtered = np.array(filtered, dtype=np.int64, copy=True)
-        source = np.asarray(labels.detach().cpu() if hasattr(labels, "detach") else labels)
         for branch_id in BRANCH_IDS:
             filtered[source == branch_id] = branch_id
         return filtered, tuple(value for value in removed if value not in BRANCH_IDS)
 
     pp.cluster_other_classes = branch
     if protect:
+        pp.legacy_knn_filter = knn_guard
+        pp.legacy_filter_small_clusters = filter_guard
+    elif mode == "addonly":
         pp.legacy_knn_filter = knn_guard
         pp.legacy_filter_small_clusters = filter_guard
     sys.argv = [sys.argv[0]] + argv
