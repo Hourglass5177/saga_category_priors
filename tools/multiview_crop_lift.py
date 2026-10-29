@@ -30,7 +30,7 @@ from category_priors.crop_geometry import square_crop  # noqa: E402
 from category_priors.evaluator import load_ground_truth_npz  # noqa: E402
 from postprocess import _load_cameras  # noqa: E402
 from scene.gaussian_model import GaussianModel  # noqa: E402
-from tail_recovery import build_args, project, render_map  # noqa: E402
+from tail_recovery import build_args, load_priors, project, render_map  # noqa: E402
 
 
 def main() -> int:
@@ -45,6 +45,8 @@ def main() -> int:
     parser.add_argument("--points-per-side", type=int, default=24)
     parser.add_argument("--criterion", choices=("union", "intersect"), default="union")
     parser.add_argument("--mask-choice", choices=("maxcov", "tight"), default="maxcov")
+    parser.add_argument("--priors", type=Path, default=None)
+    parser.add_argument("--radius-scale", type=float, default=1.0)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--single", type=Path, default=None, help="crop-probe.json for the single-view baseline")
     args = parser.parse_args()
@@ -52,7 +54,7 @@ def main() -> int:
     from scipy.spatial import cKDTree
     from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
-    coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
+    priors = load_priors(args.priors) if args.priors else {}\n    coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
     single = {}
     if args.single and args.single.is_file():
         probe = json.loads(args.single.read_text(encoding="utf-8"))
@@ -156,6 +158,13 @@ def main() -> int:
                 continue
             if args.criterion == "intersect":
                 union = {key for key, value in counts.items() if value >= 2}
+            if priors and item.get("class_name") in priors:
+                limit = priors[item["class_name"]]["radius_m"] * args.radius_scale
+                if union:
+                    index = np.fromiter(sorted(union), dtype=np.int64)
+                    center = np.median(xyz[index], axis=0)
+                    keep = np.linalg.norm(xyz[index] - center, axis=1) <= limit
+                    union = set(index[keep].tolist())
             inter = len(union & truth)
             union_iou = inter / max(len(union | truth), 1)
             union_members = len(union)
