@@ -55,8 +55,9 @@ def main() -> int:
     parser.add_argument("--postprocess", default=None,
                         help="postprocess entry point, default postprocess.py; use "
                              "tools/postprocess_tail.py for a variant")
-    parser.add_argument("--extra", nargs="*", default=[],
-                        help="extra arguments forwarded to the postprocess entry point")
+    parser.add_argument("--extra", default="",
+                        help="extra arguments forwarded to the postprocess entry point, "
+                             "as one quoted string (e.g. \"--tail-branch size\")")
     args = parser.parse_args()
 
     plan = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
@@ -87,7 +88,7 @@ def main() -> int:
                    "--progress_path", str(folder / "progress.txt"),
                    "--json_path", str(folder / "output.json"),
                    "--stage_trace_path", str(folder / "stage_trace.npz"),
-                   "--sh_degree", "0", "--feature_dim", "32"] + list(args.extra)
+                   "--sh_degree", "0", "--feature_dim", "32"] + str(args.extra).split()
         for name, path in inputs.items():
             command += [f"--{name}", str(path)]
         began = time.monotonic()
