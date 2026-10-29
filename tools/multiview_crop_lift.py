@@ -54,7 +54,8 @@ def main() -> int:
     from scipy.spatial import cKDTree
     from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
-    priors = load_priors(args.priors) if args.priors else {}\n    coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
+    priors = load_priors(args.priors) if args.priors else {}
+    coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
     single = {}
     if args.single and args.single.is_file():
         probe = json.loads(args.single.read_text(encoding="utf-8"))
