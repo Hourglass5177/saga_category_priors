@@ -33,6 +33,7 @@ from category_priors.evaluator import load_ground_truth_npz  # noqa: E402
 from postprocess import _load_cameras  # noqa: E402
 from scene.gaussian_model import GaussianModel  # noqa: E402
 from tail_recovery import build_args, load_priors, render_map  # noqa: E402
+from category_priors.instance_gt import dilate_like, largest_component  # noqa: E402
 
 MIN_VISIBLE = 200
 EXTENT_RATIO_HI = 3.0
@@ -48,6 +49,8 @@ def main() -> int:
     parser.add_argument("--gt", type=Path, required=True)
     parser.add_argument("--priors", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--connectivity", action="store_true", help="keep only the largest 3-D component of each instance")
+    parser.add_argument("--tolerance", type=int, default=0, help="dilate the visible ground truth by this many pixels")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
@@ -86,6 +89,11 @@ def main() -> int:
                 entry["flags"].append("no_gaussians")
                 results.append(entry)
                 continue
+            if args.connectivity and len(mine) >= 5:
+                keep = largest_component(xyz[mine])
+                entry["component_fraction"] = round(float(len(keep)) / len(mine), 3)
+                mine = mine[keep]
+            entry["gaussians_kept"] = int(len(mine))
             span = xyz[mine].max(0) - xyz[mine].min(0)
             extent = float(np.linalg.norm(span))
             entry["extent_m"] = round(extent, 3)
@@ -109,6 +117,8 @@ def main() -> int:
                         continue
                     contributor, usable = render_map(camera, gs_model, argv, background)
                     visible = usable & np.isin(contributor, mine)
+                    if args.tolerance:
+                        visible = dilate_like(visible, args.tolerance)
                     count = int(visible.sum())
                     visible_counts.append(count)
                     if count:
