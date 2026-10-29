@@ -91,8 +91,15 @@ def main() -> int:
                 continue
             if args.connectivity and len(mine) >= 5:
                 keep = largest_component(xyz[mine])
-                entry["component_fraction"] = round(float(len(keep)) / len(mine), 3)
-                mine = mine[keep]
+                fraction = float(len(keep)) / len(mine)
+                entry["component_fraction"] = round(fraction, 3)
+                # Only trim when the object is clearly the dominant blob; a small
+                # "largest" component usually means the visible part is the smaller
+                # one, and trimming then erases the instance entirely.
+                if fraction >= 0.5:
+                    mine = mine[keep]
+                else:
+                    entry["flags"].append("component_below_half")
             entry["gaussians_kept"] = int(len(mine))
             span = xyz[mine].max(0) - xyz[mine].min(0)
             extent = float(np.linalg.norm(span))
