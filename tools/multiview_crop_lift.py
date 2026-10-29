@@ -116,6 +116,7 @@ def main() -> int:
             ranked.sort()
             union: set = set()
             counts: dict = {}
+            seeds: list = []
             per_view = []
             for _, _, camera in ranked[: args.views]:
                 contributor, usable = get_map(camera)
@@ -144,6 +145,10 @@ def main() -> int:
                 else:
                     options.sort(key=lambda entry: -entry[0])
                     best = (options[0][0], options[0][2])
+                inside_seed = np.bincount(contributor[best[1] & usable], minlength=len(xyz))
+                total_seed = np.bincount(contributor[usable], minlength=len(xyz))
+                ratio_seed = inside_seed / np.maximum(total_seed, 1)
+                seeds.extend(np.flatnonzero((inside_seed >= 1) & (ratio_seed >= 0.5)).tolist())
                 if args.membership == "projection":
                     gx, gy, gfront = project(camera, xyz)
                     ok = (gfront & (gx >= 0) & (gx < camera.image_width)
@@ -171,7 +176,10 @@ def main() -> int:
                 limit = priors[item["class_name"]]["radius_m"] * args.radius_scale
                 if union:
                     index = np.fromiter(sorted(union), dtype=np.int64)
-                    center = np.median(xyz[index], axis=0)
+                    if seeds:
+                        center = np.median(xyz[np.asarray(sorted(set(seeds)), dtype=np.int64)], axis=0)
+                    else:
+                        center = np.median(xyz[index], axis=0)
                     keep = np.linalg.norm(xyz[index] - center, axis=1) <= limit
                     union = set(index[keep].tolist())
             inter = len(union & truth)
