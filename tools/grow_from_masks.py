@@ -174,7 +174,9 @@ def main() -> int:
             truth = np.flatnonzero(gaussian_gt == item["instance"])
             intersection = np.intersect1d(grown, truth).size
             union = np.union1d(grown, truth).size
+            truth_seed = np.intersect1d(seeds, np.flatnonzero(gaussian_gt == item["instance"])).size
             results.append({**item, "status": "ok", "views": used, "seeds": int(len(seeds)),
+                            "seed_precision": round(float(truth_seed) / max(len(seeds), 1), 3),
                             "members": int(len(grown)),
                             "iou": round(float(intersection) / max(union, 1), 4),
                             "radius_m": round(radius, 3)})
