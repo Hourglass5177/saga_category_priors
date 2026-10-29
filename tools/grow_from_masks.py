@@ -23,6 +23,7 @@ Scoring is unchanged: union of the grown set against the GT instance's Gaussians
 from __future__ import annotations
 
 import argparse
+import math
 import json
 import sys
 from collections import OrderedDict
@@ -187,8 +188,13 @@ def main() -> int:
             intersection = np.intersect1d(grown, truth).size
             union = np.union1d(grown, truth).size
             truth_seed = np.intersect1d(seeds, np.flatnonzero(gaussian_gt == item["instance"])).size
+            span = xyz[grown].max(0) - xyz[grown].min(0)
+            diagonal = float(np.linalg.norm(span))
+            spread = float(np.exp(prior["mean"]).mean())
+            z_extent = abs(math.log(max(diagonal, 1e-4)) - math.log(max(spread, 1e-4))) / max(float(prior["std"].mean()), 1e-3)
             results.append({**item, "status": "ok", "views": used, "seeds": int(len(seeds)),
                             "seed_precision": round(float(truth_seed) / max(len(seeds), 1), 3),
+                            "diag_m": round(diagonal, 3), "z_extent": round(z_extent, 2),
                             "members": int(len(grown)),
                             "iou": round(float(intersection) / max(union, 1), 4),
                             "radius_m": round(radius, 3)})
