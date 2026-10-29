@@ -50,6 +50,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--amp", default="fp16")
     parser.add_argument("--lift", action="store_true", help="also lift masks to 3D and score against the GT Gaussians")
+    parser.add_argument("--dump-masks", type=Path, default=None, help="write per-instance masks for offline membership experiments")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
@@ -141,6 +142,7 @@ def main() -> int:
                 results.append({**item, "status": "inference_error", "error": str(error)[:200]})
                 continue
             masks = prediction["pred_binary"]
+            resized_masks = []
             per_frame = []
             lifted: set = set()
             for index, visible in enumerate(visible_maps):
@@ -149,6 +151,7 @@ def main() -> int:
                                         size=visible.shape, mode="nearest")[0, 0].numpy() > 0.5
                 intersection = float((resized & visible).sum())
                 union = float((resized | visible).sum())
+                resized_masks.append(resized)
                 per_frame.append({"frame": stems[index],
                                   "iou": round(intersection / max(union, 1.0), 4),
                                   "visible": int(visible.sum()),
@@ -165,6 +168,11 @@ def main() -> int:
             if args.lift and lifted:
                 union_members = lifted | set(mine.tolist())
                 lift_iou = round(len(lifted & set(mine.tolist())) / max(len(union_members), 1), 4)
+            if args.dump_masks is not None:
+                args.dump_masks.mkdir(parents=True, exist_ok=True)
+                np.savez_compressed(
+                    args.dump_masks / f"{scene}__{item['instance']}.npz",
+                    frames=np.asarray(stems), masks=np.asarray(resized_masks, dtype=bool))
             results.append({**item, "status": "ok", "frames": len(chosen),
                             "best_iou": round(best, 4),
                             "lift_iou": lift_iou,
