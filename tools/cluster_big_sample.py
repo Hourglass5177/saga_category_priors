@@ -94,8 +94,8 @@ def cluster_large(features, xyz, count, min_size, seed, weight=0.5):
 
     rng = np.random.default_rng(seed)
     index = rng.choice(len(features), count, replace=False)
-    f = scale_block(features[index], seed) * np.sqrt(0.5)
-    x = scale_block(xyz[index], seed) * np.sqrt(0.5)
+    f = scale_block(features[index], seed) * np.sqrt(weight)
+    x = scale_block(xyz[index], seed) * np.sqrt(1.0 - weight)
     data = np.concatenate([f, x], axis=1).astype(np.float32)
     labels = HDBSCAN(min_cluster_size=min_size, min_samples=min_size,
                      metric="euclidean", allow_single_cluster=False,
