@@ -52,6 +52,11 @@ def main() -> int:
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--only", nargs="+", help="run these scenes instead of the full list")
     parser.add_argument("--force", action="store_true", help="re-run scenes that already finished")
+    parser.add_argument("--postprocess", default=None,
+                        help="postprocess entry point, default postprocess.py; use "
+                             "tools/postprocess_tail.py for a variant")
+    parser.add_argument("--extra", nargs="*", default=[],
+                        help="extra arguments forwarded to the postprocess entry point")
     args = parser.parse_args()
 
     plan = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
@@ -75,11 +80,14 @@ def main() -> int:
         folder = args.output / scene
         folder.mkdir(parents=True, exist_ok=True)
         inputs = scene_inputs(root)
-        command = [args.python, str(SAGA / "postprocess.py"),
+        entry = Path(args.postprocess) if args.postprocess else SAGA / "postprocess.py"
+        if not entry.is_absolute():
+            entry = SAGA / entry
+        command = [args.python, str(entry),
                    "--progress_path", str(folder / "progress.txt"),
                    "--json_path", str(folder / "output.json"),
                    "--stage_trace_path", str(folder / "stage_trace.npz"),
-                   "--sh_degree", "0", "--feature_dim", "32"]
+                   "--sh_degree", "0", "--feature_dim", "32"] + list(args.extra)
         for name, path in inputs.items():
             command += [f"--{name}", str(path)]
         began = time.monotonic()
