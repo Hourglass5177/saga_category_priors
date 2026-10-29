@@ -44,7 +44,7 @@ def main() -> int:
     parser.add_argument("--views", type=int, default=3)
     parser.add_argument("--points-per-side", type=int, default=24)
     parser.add_argument("--criterion", choices=("union", "intersect"), default="union")
-    parser.add_argument("--mask-choice", choices=("maxcov", "tight"), default="maxcov")
+    parser.add_argument("--mask-choice", choices=("maxcov", "tight", "prior"), default="maxcov")
     parser.add_argument("--priors", type=Path, default=None)
     parser.add_argument("--radius-scale", type=float, default=1.0)
     parser.add_argument("--membership", choices=("ownership", "projection"), default="ownership")
@@ -139,7 +139,28 @@ def main() -> int:
                         options.append((value, int(full.sum()), full))
                 if not options:
                     continue
-                if args.mask_choice == "tight":
+                if args.mask_choice == "prior" and priors and item.get("class_name") in priors:
+                    prior = priors[item["class_name"]]
+                    total_seed = np.bincount(contributor[usable], minlength=len(xyz))
+                    scored = []
+                    for value, area, full in options:
+                        mask_in = np.bincount(contributor[full & usable], minlength=len(xyz))
+                        mask_ratio = mask_in / np.maximum(total_seed, 1)
+                        candidate = np.flatnonzero((mask_in >= 1) & (mask_ratio >= 0.5))
+                        if len(candidate) < 3:
+                            continue
+                        spread = candidate if len(candidate) < 4000 else candidate[:: max(len(candidate) // 4000, 1)]
+                        extent = xyz[spread].max(0) - xyz[spread].min(0)
+                        diagonal = float(np.linalg.norm(extent))
+                        if diagonal <= 1e-4:
+                            continue
+                        z = abs(math.log(diagonal) - math.log(prior["diagonal_m"])) / max(prior["std"].mean(), 1e-3)
+                        scored.append((z, value, full))
+                    if not scored:
+                        continue
+                    scored.sort(key=lambda entry: entry[0])
+                    best = (scored[0][1], scored[0][2])
+                elif args.mask_choice == "tight":
                     options.sort(key=lambda entry: entry[1])
                     best = (options[0][0], options[0][2])
                 else:
