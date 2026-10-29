@@ -33,7 +33,9 @@ def main() -> int:
     rows = []
     for row in audit["rows"]:
         key = f"{row['scene']}__{row['instance']}"
-        label = labels.get(key, "unreviewed")
+        raw = labels.get(key, "unreviewed")
+        # Accept either a plain label string or the review-sheet object.
+        label = raw.get("label", "unreviewed") if isinstance(raw, dict) else raw
         entry = {"scene": row["scene"], "instance": row["instance"],
                  "class_name": row["class_name"], "support": row["support"],
                  "measurable": bool(row.get("measurable")),
@@ -50,7 +52,7 @@ def main() -> int:
                 "rate3d": round(three_d / len(subset), 3) if subset else 0.0}
 
     measurable = [row for row in rows if row["measurable"]]
-    clean = [row for row in measurable if row["review"] != "gt_suspect"]
+    clean = [row for row in measurable if row["review"] not in ("gt_suspect", "uncertain")]
     payload = {"all": summarise(rows), "measurable": summarise(measurable),
                "clean": summarise(clean),
                "dropped_unmeasurable": [f"{r['scene']}__{r['instance']}" for r in rows if not r["measurable"]],
