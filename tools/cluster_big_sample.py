@@ -88,7 +88,7 @@ def cluster_small(features, xyz, count, min_size, seed):
     return index, labels
 
 
-def cluster_large(features, xyz, count, min_size, seed):
+def cluster_large(features, xyz, count, min_size, seed, weight=0.5):
     """The proposed scheme: scaled concatenation, euclidean, no N x N matrix."""
     from hdbscan import HDBSCAN
 
@@ -132,6 +132,7 @@ def main() -> int:
     parser.add_argument("--small", type=int, default=10000)
     parser.add_argument("--large", type=int, default=100000)
     parser.add_argument("--min-size", type=int, default=10)
+    parser.add_argument("--feature-weight", type=float, default=0.5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -141,7 +142,10 @@ def main() -> int:
     for name, function, count in (("small", cluster_small, args.small),
                                   ("large", cluster_large, args.large)):
         began = time.time()
-        index, labels = function(features, xyz, count, args.min_size, args.seed)
+        if function is cluster_large:
+            index, labels = function(features, xyz, count, args.min_size, args.seed, args.feature_weight)
+        else:
+            index, labels = function(features, xyz, count, args.min_size, args.seed)
         clusters = [value for value in np.unique(labels) if value >= 0]
         rows = score_sampled(index, labels, gaussian_gt, min_support=5)
         hit = sum(1 for row in rows if row["iou"] >= 0.25)
