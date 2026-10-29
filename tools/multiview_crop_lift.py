@@ -43,6 +43,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--views", type=int, default=3)
     parser.add_argument("--points-per-side", type=int, default=24)
+    parser.add_argument("--prompt-mode", choices=("grid", "fps"), default="grid")
+    parser.add_argument("--prompts", type=int, default=8)
     parser.add_argument("--criterion", choices=("union", "intersect"), default="union")
     parser.add_argument("--mask-choice", choices=("maxcov", "tight", "prior"), default="maxcov")
     parser.add_argument("--priors", type=Path, default=None)
@@ -53,7 +55,9 @@ def main() -> int:
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
-    from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
+    from segment_anything import SamAutomaticMaskGenerator, SamPredictor, sam_model_registry
+
+    from fps_prompt import region_prompts
 
     priors = load_priors(args.priors) if args.priors else {}
     coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
@@ -73,6 +77,7 @@ def main() -> int:
     generator = SamAutomaticMaskGenerator(
         sam, points_per_side=args.points_per_side, pred_iou_thresh=0.7,
         stability_score_thresh=0.85, min_mask_region_area=16)
+    predictor = SamPredictor(sam) if args.prompt_mode == "fps" else None
 
     results = []
     for scene, items in by_scene.items():
@@ -130,7 +135,22 @@ def main() -> int:
                 rgb = np.clip(camera.original_image.detach().permute(1, 2, 0).cpu().numpy() * 255.0,
                               0, 255).round().astype(np.uint8)
                 crop_rgb, _ = crop.extract(rgb)
-                proposals = generator.generate(crop_rgb)
+                proposals = []
+                if predictor is not None:
+                    inside_region = np.bincount(contributor[visible & usable], minlength=len(xyz))
+                    total_region = np.bincount(contributor[usable], minlength=len(xyz))
+                    prompts = region_prompts(visible, contributor, inside_region, total_region,
+                                             args.prompts)
+                    if len(prompts):
+                        predictor.set_image(crop_rgb)
+                        for point in crop.image_to_crop_points(prompts):
+                            masks, scores, _ = predictor.predict(
+                                point_coords=np.asarray([point]), point_labels=np.array([1]),
+                                multimask_output=True)
+                            for mask, score in zip(masks, scores):
+                                proposals.append({"segmentation": mask, "score": float(score)})
+                else:
+                    proposals = generator.generate(crop_rgb)
                 options = []
                 for proposal in proposals:
                     full = crop.mask_to_image(proposal["segmentation"])
