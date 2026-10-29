@@ -47,6 +47,7 @@ def main() -> int:
     parser.add_argument("--mask-choice", choices=("maxcov", "tight"), default="maxcov")
     parser.add_argument("--priors", type=Path, default=None)
     parser.add_argument("--radius-scale", type=float, default=1.0)
+    parser.add_argument("--membership", choices=("ownership", "projection"), default="ownership")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--single", type=Path, default=None, help="crop-probe.json for the single-view baseline")
     args = parser.parse_args()
@@ -143,13 +144,19 @@ def main() -> int:
                 else:
                     options.sort(key=lambda entry: -entry[0])
                     best = (options[0][0], options[0][2])
-                inside = np.bincount(contributor[best[1] & usable], minlength=len(xyz))
-                total = np.bincount(contributor[usable], minlength=len(xyz))
-                ratio = inside / np.maximum(total, 1)
-                members = np.flatnonzero((inside >= 1) & (ratio >= 0.5))
+                if args.membership == "projection":
+                    gx, gy, gfront = project(camera, xyz)
+                    ok = (gfront & (gx >= 0) & (gx < camera.image_width)
+                          & (gy >= 0) & (gy < camera.image_height))
+                    members = np.flatnonzero(ok & best[1][np.clip(gy.astype(int), 0, camera.image_height - 1),
+                                                          np.clip(gx.astype(int), 0, camera.image_width - 1)])
+                else:
+                    inside = np.bincount(contributor[best[1] & usable], minlength=len(xyz))
+                    total = np.bincount(contributor[usable], minlength=len(xyz))
+                    ratio = inside / np.maximum(total, 1)
+                    members = np.flatnonzero((inside >= 1) & (ratio >= 0.5))
                 for member in members.tolist():
                     counts[member] = counts.get(member, 0) + 1
-                union.update(int(v) for v in members)
                 per_view.append({"view": camera.image_name, "coverage": round(float(best[0]), 3),
                                  "members": int(len(members))})
             if not union:
@@ -157,6 +164,7 @@ def main() -> int:
                                 "single_iou": item.get("lift_iou", 0.0), "union_iou": 0.0,
                                 "union_members": 0})
                 continue
+            union = set(counts)
             if args.criterion == "intersect":
                 union = {key for key, value in counts.items() if value >= 2}
             if priors and item.get("class_name") in priors:
