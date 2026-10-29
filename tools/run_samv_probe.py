@@ -34,7 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from category_priors.evaluator import load_ground_truth_npz  # noqa: E402
 from postprocess import _load_cameras  # noqa: E402
 from scene.gaussian_model import GaussianModel  # noqa: E402
-from tail_recovery import build_args, project, render_map  # noqa: E402
+from category_priors.crop_geometry import prior_side, square_crop  # noqa: E402
+from tail_recovery import build_args, load_priors, project, render_map  # noqa: E402
 
 
 def main() -> int:
@@ -49,6 +50,9 @@ def main() -> int:
     parser.add_argument("--frames", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--amp", default="fp16")
+    parser.add_argument("--crop-mode", choices=("none", "prior"), default="none", help="feed class-scale crops instead of full frames")
+    parser.add_argument("--crop-scale", type=float, default=2.0)
+    parser.add_argument("--priors", type=Path, default=None)
     parser.add_argument("--lift", action="store_true", help="also lift masks to 3D and score against the GT Gaussians")
     parser.add_argument("--dump-masks", type=Path, default=None, help="write per-instance masks for offline membership experiments")
     args = parser.parse_args()
@@ -71,6 +75,7 @@ def main() -> int:
     load_samvggt_checkpoint(model, str(args.sam_v_ckpt), device)
     model.eval()
 
+    priors = load_priors(args.priors) if args.priors else {}
     coverage = json.loads(args.coverage.read_text(encoding="utf-8"))
     rows = coverage["rows"]
     if args.limit:
@@ -123,18 +128,47 @@ def main() -> int:
             if len(chosen) < 2:
                 results.append({**item, "status": "not_visible"})
                 continue
-            arrays, stems, sizes = [], [], []
+            arrays, stems, sizes, transforms = [], [], [], []
             for camera in chosen:
                 rgb = np.clip(camera.original_image.detach().permute(1, 2, 0).cpu().numpy() * 255.0,
                               0, 255).round().astype(np.uint8)
-                arrays.append(rgb)
+                prior = priors.get(item["class_name"], {}) if priors else {}
+                if args.crop_mode == "prior" and prior:
+                    shot_x, shot_y, shot_front = project(camera, xyz[mine])
+                    shot_ok = (shot_front & (shot_x >= 0) & (shot_x < camera.image_width)
+                               & (shot_y >= 0) & (shot_y < camera.image_height))
+                    if not shot_ok.any():
+                        arrays.append(rgb)
+                        transforms.append(None)
+                        stems.append(camera.image_name)
+                        sizes.append((camera.image_height, camera.image_width))
+                        continue
+                    centre = (float(np.median(shot_x[shot_ok])), float(np.median(shot_y[shot_ok])))
+                    matrix = camera.world_view_transform.detach().cpu().numpy()
+                    depth = float(np.median(np.abs(
+                        (np.concatenate((xyz[mine], np.ones((len(mine), 1))), axis=1) @ matrix)[:, 2])))
+                    focal = camera.image_width / (2 * np.tan(camera.FoVx / 2))
+                    diagonal = float(np.linalg.norm(np.exp(prior["mean"])))
+                    side = prior_side(focal, diagonal, max(depth, 1e-3)) * args.crop_scale
+                    crop = square_crop((camera.image_height, camera.image_width), centre, side)
+                    crop_rgb, _ = crop.extract(rgb)
+                    arrays.append(crop_rgb)
+                    transforms.append(crop)
+                else:
+                    arrays.append(rgb)
+                    transforms.append(None)
                 stems.append(camera.image_name)
                 sizes.append((camera.image_height, camera.image_width))
             contributor, _ = render_map(chosen[0], gs_model, argv, background)
             inside = np.bincount(contributor[visible_maps[0]], minlength=len(xyz))
             point_index = int(np.argmax(np.where(np.isin(contributor, mine), inside[contributor], 0)))
             ys, xs = np.divmod(point_index, chosen[0].image_width)
-            prompts = [{"frame_index": 0, "x": float(xs), "y": float(ys), "label": 1}]
+            if transforms[0] is not None:
+                prompt_point = transforms[0].image_to_crop_points([[xs, ys]])[0]
+            else:
+                prompt_point = (float(xs), float(ys))
+            prompts = [{"frame_index": 0, "x": float(prompt_point[0]),
+                        "y": float(prompt_point[1]), "label": 1}]
             sample = build_sample_from_image_arrays(stems, arrays, prompts)
             try:
                 prediction = infer_samvggt(model, sample, device=device, amp_dtype=args.amp)
@@ -147,8 +181,15 @@ def main() -> int:
             lifted: set = set()
             for index, visible in enumerate(visible_maps):
                 mask = masks[index]
+                transform = transforms[index]
+                if transform is not None:
+                    size = (transform.height, transform.width)
+                else:
+                    size = visible.shape
                 resized = F.interpolate(torch.from_numpy(mask[None, None].astype(np.float32)),
-                                        size=visible.shape, mode="nearest")[0, 0].numpy() > 0.5
+                                        size=size, mode="nearest")[0, 0].numpy() > 0.5
+                if transform is not None:
+                    resized = transform.mask_to_image(resized)
                 intersection = float((resized & visible).sum())
                 union = float((resized | visible).sum())
                 resized_masks.append(resized)
