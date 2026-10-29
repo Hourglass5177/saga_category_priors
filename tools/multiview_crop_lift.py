@@ -43,7 +43,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--views", type=int, default=3)
     parser.add_argument("--points-per-side", type=int, default=24)
-    parser.add_argument("--prompt-mode", choices=("grid", "fps"), default="grid")
+    parser.add_argument("--prompt-mode", choices=("grid", "fps", "both"), default="grid")
     parser.add_argument("--prompts", type=int, default=8)
     parser.add_argument("--criterion", choices=("union", "intersect"), default="union")
     parser.add_argument("--mask-choice", choices=("maxcov", "tight", "prior"), default="maxcov")
@@ -77,7 +77,7 @@ def main() -> int:
     generator = SamAutomaticMaskGenerator(
         sam, points_per_side=args.points_per_side, pred_iou_thresh=0.7,
         stability_score_thresh=0.85, min_mask_region_area=16)
-    predictor = SamPredictor(sam) if args.prompt_mode == "fps" else None
+    predictor = SamPredictor(sam) if args.prompt_mode in ("fps", "both") else None
 
     results = []
     for scene, items in by_scene.items():
@@ -136,6 +136,8 @@ def main() -> int:
                               0, 255).round().astype(np.uint8)
                 crop_rgb, _ = crop.extract(rgb)
                 proposals = []
+                if args.prompt_mode in ("grid", "both"):
+                    proposals.extend(generator.generate(crop_rgb))
                 if predictor is not None:
                     inside_region = np.bincount(contributor[visible & usable], minlength=len(xyz))
                     total_region = np.bincount(contributor[usable], minlength=len(xyz))
@@ -149,8 +151,8 @@ def main() -> int:
                                 multimask_output=True)
                             for mask, score in zip(masks, scores):
                                 proposals.append({"segmentation": mask, "score": float(score)})
-                else:
-                    proposals = generator.generate(crop_rgb)
+                if not proposals:
+                    continue
                 options = []
                 for proposal in proposals:
                     full = crop.mask_to_image(proposal["segmentation"])
