@@ -49,6 +49,7 @@ def main() -> int:
     parser.add_argument("--frames", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--amp", default="fp16")
+    parser.add_argument("--lift", action="store_true", help="also lift masks to 3D and score against the GT Gaussians")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
@@ -141,6 +142,7 @@ def main() -> int:
                 continue
             masks = prediction["pred_binary"]
             per_frame = []
+            lifted: set = set()
             for index, visible in enumerate(visible_maps):
                 mask = masks[index]
                 resized = F.interpolate(torch.from_numpy(mask[None, None].astype(np.float32)),
@@ -151,9 +153,22 @@ def main() -> int:
                                   "iou": round(intersection / max(union, 1.0), 4),
                                   "visible": int(visible.sum()),
                                   "mask": int(resized.sum())})
+                if args.lift:
+                    contributor, usable = render_map(chosen[index], gs_model, argv, background)
+                    inside = np.bincount(contributor[resized & usable], minlength=len(xyz))
+                    total = np.bincount(contributor[usable], minlength=len(xyz))
+                    ratio = inside / np.maximum(total, 1)
+                    members = np.flatnonzero((inside >= 1) & (ratio >= 0.5))
+                    lifted.update(int(v) for v in members)
             best = max(frame["iou"] for frame in per_frame)
+            lift_iou = None
+            if args.lift and lifted:
+                union_members = lifted | set(mine.tolist())
+                lift_iou = round(len(lifted & set(mine.tolist())) / max(len(union_members), 1), 4)
             results.append({**item, "status": "ok", "frames": len(chosen),
                             "best_iou": round(best, 4),
+                            "lift_iou": lift_iou,
+                            "lift_members": len(lifted),
                             "mean_iou": round(float(np.mean([f["iou"] for f in per_frame])), 4),
                             "per_frame": per_frame})
         print(f"{scene}: {len(items)} instances", flush=True)
@@ -163,6 +178,7 @@ def main() -> int:
                "median_best": float(np.median([row["best_iou"] for row in usable])) if usable else 0.0,
                "hit50": sum(1 for row in usable if row["best_iou"] >= 0.5),
                "hit25": sum(1 for row in usable if row["best_iou"] >= 0.25),
+               "lift_rows": [row for row in usable if row.get("lift_iou") is not None],
                "rows": results}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
