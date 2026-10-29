@@ -100,7 +100,7 @@ def main() -> int:
                     entry["flags"].append("extent_too_small")
 
             mask_path = args.masks / f"{scene}__{item['instance']}.npz"
-            visible_counts, best_iou = [], 0.0
+            visible_counts, best_iou, ratios = [], 0.0, []
             if mask_path.is_file():
                 payload = np.load(mask_path, allow_pickle=True)
                 for name, mask in zip([str(n) for n in payload["frames"]], payload["masks"]):
@@ -114,24 +114,37 @@ def main() -> int:
                     if count:
                         iou = float((mask & visible).sum()) / float((mask | visible).sum())
                         best_iou = max(best_iou, iou)
+                        ratios.append(float(mask.sum()) / float(count))
+            entry["visible_p10"] = int(np.percentile(visible_counts, 10)) if visible_counts else 0
             entry["visible_median"] = int(np.median(visible_counts)) if visible_counts else 0
+            entry["visible_p90"] = int(np.percentile(visible_counts, 90)) if visible_counts else 0
             entry["visible_max"] = int(max(visible_counts)) if visible_counts else 0
+            entry["coverage_frames"] = sum(1 for count in visible_counts if count >= MIN_VISIBLE)
+            entry["mask_visible_ratio"] = round(float(np.median(ratios)), 2) if ratios else None
             entry["best_mask_iou"] = round(best_iou, 3)
             if entry["visible_median"] < MIN_VISIBLE:
                 entry["flags"].append("too_few_visible_pixels")
+            if entry["coverage_frames"] < 3:
+                entry["flags"].append("too_few_measurable_frames")
+            if entry["mask_visible_ratio"] is not None and entry["mask_visible_ratio"] > 5.0:
+                entry["flags"].append("mask_far_larger_than_gt")
             entry["trusted"] = not entry["flags"]
+            entry["measurable"] = entry["coverage_frames"] >= 3 and entry["visible_median"] >= MIN_VISIBLE
             results.append(entry)
         print(f"{scene}: {len(items)}", flush=True)
 
     trusted = [row for row in results if row.get("trusted")]
-    payload = {"targets": len(results), "trusted": len(trusted),
+    measurable = [row for row in results if row.get("measurable")]
+    payload = {"targets": len(results), "trusted": len(trusted), "measurable": len(measurable),
                "by_flag": {flag: sum(1 for row in results if flag in row.get("flags", []))
                            for flag in ("no_gaussians", "too_few_visible_pixels",
+                                        "too_few_measurable_frames",
+                                        "mask_far_larger_than_gt",
                                         "extent_too_large", "extent_too_small")},
                "rows": results}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({k: payload[k] for k in ("targets", "trusted", "by_flag")},
+    print(json.dumps({k: payload[k] for k in ("targets", "trusted", "measurable", "by_flag")},
                      ensure_ascii=False))
     return 0
 
