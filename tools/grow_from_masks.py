@@ -56,6 +56,7 @@ def main() -> int:
     parser.add_argument("--gt", type=Path, required=True)
     parser.add_argument("--priors", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--seed-mode", choices=("ownership", "projection"), default="ownership")
     parser.add_argument("--min-views", type=int, default=2)
     parser.add_argument("--radius-scale", type=float, default=1.0)
     parser.add_argument("--depth-scale", type=float, default=3.0)
@@ -143,15 +144,18 @@ def main() -> int:
                 owners = np.flatnonzero((owned >= 1) & (ratio >= 0.5))
                 if len(owners) < 3:
                     continue
-                anchor = float(np.median(depth_of(camera, xyz[owners])))
-                depth = depth_of(camera, xyz)
-                inside &= np.abs(depth - anchor) <= depth_band
-                votes += inside.astype(np.int16)
+                if args.seed_mode == "ownership":
+                    votes[owners] += 1
+                else:
+                    anchor = float(np.median(depth_of(camera, xyz[owners])))
+                    depth = depth_of(camera, xyz)
+                    inside &= np.abs(depth - anchor) <= depth_band
+                    votes += inside.astype(np.int16)
                 used += 1
             if used < args.min_views:
                 results.append({**item, "status": "too_few_views", "views": used})
                 continue
-            seeds = np.flatnonzero(votes >= args.min_views)
+            seeds = np.flatnonzero(votes >= (1 if args.seed_mode == "ownership" else args.min_views))
             if len(seeds) < 5:
                 results.append({**item, "status": "no_seeds", "views": used,
                                 "seeds": int(len(seeds))})
