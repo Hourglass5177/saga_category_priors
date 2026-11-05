@@ -275,7 +275,7 @@ def main() -> int:
     for row, expected in zip(report, predicted):
         accepted = True
         reason = []
-        if row["connectivity"] < args.connectivity:
+        if args.mode != "a0" and row["connectivity"] < args.connectivity:
             accepted = False
             reason.append("fragmented")
         if args.mode in ("a2", "a3") and row["support"] < args.alpha * expected:
