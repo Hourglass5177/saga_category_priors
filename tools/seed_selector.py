@@ -29,7 +29,7 @@ from category_priors.class_posterior import load_fusion_priors  # noqa: E402
 
 
 def candidate_features(xyz, features, semantic, members, label_features, priors, frames,
-                       sam_quality=None):
+                       sam_quality=None, reobservations=0.0):
     from tools.auto_tail_recovery import components_ratio
     from category_priors.class_posterior import gaussian_logpdf
 
@@ -62,6 +62,7 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
         "semantic_max": float(ordered[0]),
         "semantic_margin": float(ordered[0] - ordered[1]),
         "frames": float(len(frames)),
+        "reobservations": float(reobservations),
         "compactness": float(len(members) / max(extent ** 3, 1e-6)),
         "linearity": linearity,
         "planarity": planarity,
@@ -75,7 +76,7 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
 
 FEATURE_ORDER = ("log_support", "log_extent", "connectivity", "geometry_max",
                  "geometry_mean", "semantic_max", "semantic_margin", "frames", "compactness",
-                 "linearity", "planarity", "scattering",
+                 "linearity", "planarity", "scattering", "reobservations",
                  "sam_iou", "sam_stability", "mask_area")
 
 
@@ -133,6 +134,25 @@ def main() -> int:
         support = np.bincount(truth[truth > 0], minlength=int(truth.max()) + 1)
         scene_scores = np.full(len(payload["candidates"]), -1.0)
         score_cache: dict[str, np.ndarray] = {}
+        # how many *other frames* independently proposed substantially the same region
+        candidates = payload["candidates"]
+        inverted: dict[int, list[int]] = {}
+        for position, entry in enumerate(candidates):
+            for member in entry["members"]:
+                inverted.setdefault(int(member), []).append(position)
+        reobservations = np.zeros(len(candidates), dtype=np.float32)
+        for position, entry in enumerate(candidates):
+            members = entry["members"]
+            if len(members) < args.min_support:
+                continue
+            shared: dict[int, int] = {}
+            for member in members:
+                for other in inverted[int(member)]:
+                    if other != position:
+                        shared[other] = shared.get(other, 0) + 1
+            reobservations[position] = sum(
+                1 for other, count in shared.items()
+                if count / len(members) >= 0.5 and candidates[other].get("frame") != entry.get("frame"))
         for candidate_index, candidate in enumerate(payload["candidates"]):
             members = np.asarray(candidate["members"], dtype=np.int64)
             if len(members) < args.min_support:
@@ -150,7 +170,8 @@ def main() -> int:
                                "stability": float(table[int(mask_index), 1]),
                                "area": float(candidate.get("area", 0.0))}
             feature = candidate_features(xyz, None, semantic, members, label_features,
-                                         priors, candidate.get("frames", []), quality)
+                                         priors, candidate.get("frames", []), quality,
+                                         reobservations=float(reobservations[candidate_index]))
             values, counts = np.unique(truth[members], return_counts=True)
             # A seed is good when it is *mostly* one object, not when it already covers
             # the whole instance: raw mask lifts are small, so IoU is the wrong label.
