@@ -181,9 +181,19 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     score_dir = args.output.parent / "seed-scores"
     score_dir.mkdir(parents=True, exist_ok=True)
-    for scene, array in per_scene_scores.items():
-        if array is None:
+    # one score per candidate, in the same order as the candidates file, so the
+    # recovery tool can rank seeds without re-deriving features
+    by_scene: dict[str, list] = {}
+    for row in rows:
+        by_scene.setdefault(row["scene"], []).append(row)
+    for scene, scene_rows in by_scene.items():
+        candidate_path = args.candidates / f"{scene}.json"
+        if not candidate_path.is_file():
             continue
+        count = len(json.loads(candidate_path.read_text(encoding="utf-8"))["candidates"])
+        array = np.full(count, -1.0)
+        for row in scene_rows:
+            array[int(row["index"])] = float(row["score"])
         np.save(score_dir / f"{scene}.npy", array)
     args.output.write_text(json.dumps({"summary": summary, "rows": rows,
                                        "features": list(FEATURE_ORDER)},
