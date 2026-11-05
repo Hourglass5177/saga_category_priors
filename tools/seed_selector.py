@@ -45,6 +45,12 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
     prototype = prototype / max(np.linalg.norm(prototype), 1e-8)
     similarity = (label_features @ prototype)[priors.semantic_columns]
     ordered = np.sort(similarity)[::-1]
+    # local PCA shape: surfaces are planar, objects are not
+    covariance = centred.T @ centred / max(len(points), 1)
+    eigenvalues = np.sort(np.linalg.eigvalsh(covariance))[::-1] + 1e-12
+    linearity = float((eigenvalues[0] - eigenvalues[1]) / eigenvalues[0])
+    planarity = float((eigenvalues[1] - eigenvalues[2]) / eigenvalues[0])
+    scattering = float(eigenvalues[2] / eigenvalues[0])
     quality = sam_quality or {}
     return {
         "log_support": float(np.log(max(len(members), 1))),
@@ -57,6 +63,9 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
         "semantic_margin": float(ordered[0] - ordered[1]),
         "frames": float(len(frames)),
         "compactness": float(len(members) / max(extent ** 3, 1e-6)),
+        "linearity": linearity,
+        "planarity": planarity,
+        "scattering": scattering,
         # SAM's own judgement that this region is one object
         "sam_iou": float(quality.get("predicted_iou", 0.0)),
         "sam_stability": float(quality.get("stability", 0.0)),
@@ -66,6 +75,7 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
 
 FEATURE_ORDER = ("log_support", "log_extent", "connectivity", "geometry_max",
                  "geometry_mean", "semantic_max", "semantic_margin", "frames", "compactness",
+                 "linearity", "planarity", "scattering",
                  "sam_iou", "sam_stability", "mask_area")
 
 
