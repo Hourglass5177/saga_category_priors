@@ -68,6 +68,8 @@ def main() -> int:
     parser.add_argument("--min-contribution", type=float, default=0.0)
     parser.add_argument("--min-support", type=int, default=40)
     parser.add_argument("--merge-overlap", type=float, default=0.5)
+    parser.add_argument("--masks-dir", type=Path, default=None,
+                        help="override the mask directory (e.g. SAM automatic masks)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -83,7 +85,7 @@ def main() -> int:
                             dtype=torch.float32, device="cuda")
     point_count = int(gs_model.get_xyz.shape[0])
 
-    mask_dir = Path(runtime.masks_path)
+    mask_dir = args.masks_dir if args.masks_dir is not None else Path(runtime.masks_path)
     label_dir = Path(runtime.labels_path)
     selected = []
     for camera in cameras:
@@ -101,7 +103,8 @@ def main() -> int:
             contributor = render["max_contributor"].detach().cpu().numpy()
             contribution = render["max_contribute"].detach().cpu().numpy()
             masks = np.asarray(torch.load(path, map_location="cpu"), dtype=bool)
-            labels = np.asarray(torch.load(label_dir / path.name, map_location="cpu"))
+            label_path = label_dir / path.name
+            labels = np.asarray(torch.load(label_path, map_location="cpu")) if label_path.is_file() else np.full(len(masks), -1)
             valid = (contributor >= 0) & (contributor < point_count) & (contribution > args.min_contribution)
             for position, mask in enumerate(masks):
                 if mask.shape != contributor.shape:
