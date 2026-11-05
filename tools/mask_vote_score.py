@@ -109,6 +109,7 @@ def main() -> int:
     parser.add_argument("--factor", type=int, default=4, help="coarse grid factor")
     parser.add_argument("--min-visible", type=int, default=8, help="visible coarse cells to count a frame")
     parser.add_argument("--coverage", type=float, default=0.5)
+    parser.add_argument("--max-mask-area", type=float, default=0.25, help="masks larger than this fraction of the frame cannot vote")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
@@ -224,11 +225,20 @@ def main() -> int:
             if not len(buffer["masks"]):
                 continue
             best = 0.0
+            best_area = 1.0
             for mask in buffer["masks"]:
-                covered = mask[cells[:, 0], cells[:, 1]].mean()
-                best = max(best, float(covered))
+                area = float(mask.mean())
+                # A floor mask covers most of the frame and would "explain" any
+                # blob by chance; only object-sized masks may cast a vote.
+                if area > args.max_mask_area:
+                    continue
+                covered = float(mask[cells[:, 0], cells[:, 1]].mean())
+                if covered > best:
+                    best, best_area = covered, area
+            if best_area > args.max_mask_area:
+                continue
             scores.append(1.0 if best >= args.coverage else 0.0)
-            details.append(round(best, 2))
+            details.append([round(best, 2), round(best_area, 3)])
         blob["vote"] = float(np.mean(scores)) if scores else 0.0
         blob["frames_seen"] = len(scores)
         blob["coverage"] = details
