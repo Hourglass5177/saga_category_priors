@@ -37,7 +37,7 @@ def build_args(scene_root: Path):
     values.update(vars(model.extract(parsed)))
     values.update(vars(pipeline.extract(parsed)))
     values.update({
-        "sh_degree": values.get("sh_degree", 0),
+        "sh_degree": 3,  # the reconstructed PLYs always carry degree-3 SH
         "images_path": str(scene_root / "fastRecon/dense/images"),
         "sparse_path": str(scene_root / "fastRecon/dense/sparse/0"),
         "point_cloud_path": str(scene_root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"),
