@@ -1,0 +1,178 @@
+"""Can a learned selector pick the right seed among hundreds of mask candidates?
+
+The measured state before this tool: given the *ground-truth* best seed, growing it
+recovers 4 of 6 probe objects; given automatic selection, it recovers 0 of 6. The
+candidates are therefore present and the growth is adequate -- what fails is choosing
+which candidate to grow. Heuristic scores tried so far (support, compactness, size
+plausibility as objectness, semantic margin) do not separate good seeds from bad.
+
+This tool turns the choice into a supervised problem and evaluates it honestly with
+**scene-grouped** cross-validation: features are computed per lifted AMG mask
+candidate, the label is whether that candidate overlaps some GT instance at
+IoU >= 0.25, and the split is by physical scene so no scene appears in both halves.
+
+    python tools/seed_selector.py --output outputs/seed-selector.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from category_priors.class_posterior import load_fusion_priors  # noqa: E402
+
+
+def candidate_features(xyz, features, semantic, members, label_features, priors, frames):
+    from scipy.spatial import cKDTree
+
+    from tools.auto_tail_recovery import components_ratio
+    from category_priors.class_posterior import gaussian_logpdf
+
+    points = xyz[members]
+    extent = float(np.linalg.norm(points.max(axis=0) - points.min(axis=0)))
+    connectivity = components_ratio(points)
+    centred = points - points.mean(axis=0)
+    _, _, vt = np.linalg.svd(centred, full_matrices=False)
+    dims = np.sort((centred @ vt.T).max(axis=0) - (centred @ vt.T).min(axis=0))[::-1]
+    log_dims = np.log(np.maximum(dims, 1e-4))
+    geometry = gaussian_logpdf(log_dims, priors.mean, priors.covariance)[priors.prior_columns]
+    prototype = semantic[members].mean(axis=0)
+    prototype = prototype / max(np.linalg.norm(prototype), 1e-8)
+    similarity = (label_features @ prototype)[priors.semantic_columns]
+    ordered = np.sort(similarity)[::-1]
+    return {
+        "log_support": float(np.log(max(len(members), 1))),
+        "extent": extent,
+        "connectivity": connectivity,
+        "log_extent": float(np.log(max(extent, 1e-3))),
+        "geometry_max": float(geometry.max()),
+        "geometry_mean": float(geometry.mean()),
+        "semantic_max": float(ordered[0]),
+        "semantic_margin": float(ordered[0] - ordered[1]),
+        "frames": float(len(frames)),
+        "compactness": float(len(members) / max(extent ** 3, 1e-6)),
+    }
+
+
+FEATURE_ORDER = ("log_support", "log_extent", "connectivity", "geometry_max",
+                 "geometry_mean", "semantic_max", "semantic_margin", "frames", "compactness")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--candidates", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/amg3d_nomerge"))
+    parser.add_argument("--saga-root", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"))
+    parser.add_argument("--gt", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/outputs/gt"))
+    parser.add_argument("--scenes", type=Path, default=Path("configs/baseline/phase1-scenes.json"))
+    parser.add_argument("--priors", type=Path, default=Path("configs/baseline/metric-priors-train-v2.json"))
+    parser.add_argument("--label-features", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/label_features.npy"))
+    parser.add_argument("--min-support", type=int, default=40)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    from scipy.spatial import cKDTree
+
+    from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
+    from tools.scale_adaptive_cluster import SEMANTIC_PREFIX, read_ply_features
+
+    priors = load_fusion_priors(args.priors)
+    label_features = np.load(args.label_features)
+    label_features = label_features / np.maximum(
+        np.linalg.norm(label_features, axis=1, keepdims=True), 1e-8)
+    scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
+
+    rows = []
+    for scene in scenes:
+        candidate_path = args.candidates / f"{scene}.json"
+        gt_path = args.gt / f"{scene}.npz"
+        root = args.saga_root / scene
+        ply = root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
+        if not (candidate_path.is_file() and gt_path.is_file() and ply.is_file()):
+            continue
+        payload = json.loads(candidate_path.read_text(encoding="utf-8"))
+        xyz = load_ply_xyz(ply)
+        semantic = read_ply_features(root / "saga/contrastive_feature_point_cloud.ply", SEMANTIC_PREFIX)
+        semantic = semantic / np.maximum(np.linalg.norm(semantic, axis=1, keepdims=True), 1e-8)
+        coords, ground = load_ground_truth_npz(gt_path, scene)
+        distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
+        mapped = np.isfinite(distance)
+        truth = np.zeros(len(xyz), dtype=np.int64)
+        truth[mapped] = ground.instance[nearest[mapped]]
+        support = np.bincount(truth[truth > 0], minlength=int(truth.max()) + 1)
+        for candidate in payload["candidates"]:
+            members = np.asarray(candidate["members"], dtype=np.int64)
+            if len(members) < args.min_support:
+                continue
+            feature = candidate_features(xyz, None, semantic, members, label_features,
+                                         priors, candidate.get("frames", []))
+            values, counts = np.unique(truth[members], return_counts=True)
+            best = 0.0
+            for value, count in zip(values, counts):
+                if value <= 0:
+                    continue
+                best = max(best, float(count) / (len(members) + int(support[value]) - count))
+            feature["scene"] = scene
+            feature["iou"] = round(best, 3)
+            feature["good"] = bool(best >= 0.25)
+            rows.append(feature)
+        print(f"{scene}: {len(rows)}", flush=True)
+
+    if not rows:
+        raise SystemExit("no candidates collected")
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    features = np.array([[row[key] for key in FEATURE_ORDER] for row in rows])
+    labels = np.array([row["good"] for row in rows])
+    scene_ids = np.array([row["scene"] for row in rows])
+    unique_scenes = sorted(set(scene_ids))
+    folds = [unique_scenes[i::5] for i in range(5)]
+
+    scores = np.zeros(len(rows))
+    for fold in folds:
+        test = np.isin(scene_ids, fold)
+        if not test.any() or test.all():
+            continue
+        model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced"))
+        model.fit(features[~test], labels[~test])
+        scores[test] = model.predict_proba(features[test])[:, 1]
+
+    summary = {"candidates": len(rows), "positives": int(labels.sum()),
+               "base_rate": round(float(labels.mean()), 4),
+               "auc": round(float(roc_auc_score(labels, scores)), 4)}
+    # per-scene top-K evaluation
+    for k in (1, 2, 4, 8):
+        hits = 0
+        kept = 0
+        for scene in unique_scenes:
+            index = np.flatnonzero(scene_ids == scene)
+            if not len(index):
+                continue
+            best = index[np.argsort(-scores[index])[:k]]
+            kept += len(best)
+            hits += int(labels[best].sum())
+        summary[f"precision_top{k}"] = round(hits / max(kept, 1), 4)
+        summary[f"recall_top{k}"] = round(hits / max(int(labels.sum()), 1), 4)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({"summary": summary, "rows": rows,
+                                       "features": list(FEATURE_ORDER)},
+                                      ensure_ascii=False, indent=2), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
