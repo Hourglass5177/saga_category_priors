@@ -73,7 +73,13 @@ def main() -> int:
             continue
         stacked = np.stack([entry["segmentation"] for entry in masks]).astype(bool)
         torch.save(torch.from_numpy(stacked), args.output_dir / f"{path.stem}.pt")
+        # SAM's own judgement of each mask; the only quality signal not yet used
+        quality = np.array([[float(entry.get("predicted_iou", 0.0)),
+                             float(entry.get("stability_score", 0.0))] for entry in masks],
+                           dtype=np.float32)
+        np.save(args.output_dir / f"{path.stem}.scores.npy", quality)
         summary.append({"frame": path.stem, "masks": int(len(masks)),
+                        "quality": [round(float(entry.get("predicted_iou", 0.0)), 4) for entry in masks],
                         "areas": [round(float(entry["segmentation"].mean()), 4) for entry in masks]})
         print(f"[{position}/{len(paths)}] {path.stem}: {len(masks)} masks", flush=True)
 
