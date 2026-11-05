@@ -214,6 +214,11 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--label-features", type=Path, default=None,
                         help="npy copy of the 32x32 class text table (convert once from label_features.pt)")
+    parser.add_argument("--split", action="store_true", help="carve compact, feature-distinct sub-objects out of large instances")
+    parser.add_argument("--split-min-members", type=int, default=5000)
+    parser.add_argument("--split-min-size", type=int, default=5)
+    parser.add_argument("--split-feature-distance", type=float, default=0.15)
+    parser.add_argument("--split-sample", type=int, default=20000)
     parser.add_argument("--two-pass", action="store_true", help="baseline clustering stays as the backbone; a second small-scale pass runs on the leftover points")
     parser.add_argument("--max-clusters", type=int, default=0,
                         help="keep only the largest N accepted clusters (0 = no limit)")
@@ -332,15 +337,64 @@ def main() -> int:
     keeps.sort(key=lambda row: row["members"], reverse=True)
     if args.max_clusters:
         keeps = keeps[: args.max_clusters]
+
+    splits = []
+    if args.split:
+        # Tail objects are usually not missing: they sit inside a much larger
+        # instance (host size median 15,690 Gaussians against 813 for the tail).
+        # Re-cluster each big host and carve out sub-regions that look like an
+        # object of their own: compact, feature-distinct from the host's core and
+        # of a plausible size under the class priors.
+        normalized_semantic = normalize_rows(semantic)
+        for row in keeps:
+            members = member_sets[id(row)]
+            if len(members) < args.split_min_members:
+                continue
+            sub_features = normalized_features[members]
+            sub_xyz = normalized_xyz[members]
+            take = min(len(members), int(args.split_sample))
+            local = rng.choice(len(members), take, replace=False)
+            sub_distance = hybrid_distance(sub_features[local], sub_xyz[local], args.feature_ratio)
+            sub_labels = HDBSCAN(min_cluster_size=int(args.split_min_size),
+                                 min_samples=int(args.split_min_size),
+                                 cluster_selection_epsilon=0.01,
+                                 allow_single_cluster=False,
+                                 metric="precomputed").fit_predict(sub_distance)
+            del sub_distance
+            host_core = normalize_rows(sub_features.mean(0, keepdims=True))[0]
+            for cluster_id in sorted(int(v) for v in np.unique(sub_labels) if v >= 0):
+                picked = local[sub_labels == cluster_id]
+                if len(picked) < args.split_min_size:
+                    continue
+                part = members[picked]
+                points = xyz[part]
+                low = points.min(axis=0)
+                high = points.max(axis=0)
+                extent = float(np.linalg.norm(high - low))
+                if connectivity_ratio(points) < args.connectivity:
+                    continue
+                center = normalize_rows(normalized_features[part].mean(0, keepdims=True))[0]
+                distance_from_host = float(1.0 - center @ host_core)
+                if distance_from_host < args.split_feature_distance:
+                    continue
+                if args.mode == "a3" and size_plausibility(args.priors, extent) < args.plausibility:
+                    continue
+                splits.append({"host": row, "members": part, "extent": round(extent, 4),
+                               "feature_distance": round(distance_from_host, 4),
+                               "boxes": [low.tolist(), high.tolist()]})
+        for entry in splits:
+            host_members = member_sets[id(entry["host"])]
+            member_sets[id(entry["host"])] = np.setdiff1d(host_members, entry["members"])
+
     payload = json.loads((root / "output.json").read_text(encoding="utf-8")) \
         if (root / "output.json").is_file() else {}
     point_labels = np.full(point_count, -1, dtype=np.int64)
     instances = {}
     normalized_semantic = normalize_rows(semantic)
-    for new_id, row in enumerate(keeps):
-        members = member_sets[id(row)]
+
+    def write_instance(new_id: int, members: np.ndarray, boxes) -> None:
         point_labels[members] = new_id
-        low, high = row["boxes"]
+        low, high = boxes
         corners = []
         for corner_x in (low[0], high[0]):
             for corner_y in (low[1], high[1]):
@@ -349,20 +403,31 @@ def main() -> int:
         class_name, confidence = assign_classes(normalized_semantic, label_features, members)
         instances[str(new_id)] = {"bbox": corners, "class": class_name,
                                   "score": round(max(confidence, 0.0), 4)}
+
+    next_id = 0
+    for row in keeps:
+        members = member_sets[id(row)]
+        if len(members) == 0:
+            continue
+        write_instance(next_id, members, row["boxes"])
+        next_id += 1
+    for entry in splits:
+        write_instance(next_id, entry["members"], entry["boxes"])
+        next_id += 1
     payload["point_labels"] = point_labels.tolist()
     payload["instances"] = instances
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "output.json").write_text(json.dumps(payload), encoding="utf-8")
     summary = {"scene": args.scene, "mode": args.mode, "two_pass": bool(args.two_pass),
                "gaussians": int(point_count), "clusters": len(report),
-               "accepted": len(keeps), "second_stage": stage2_note,
+               "accepted": len(keeps), "second_stage": stage2_note, "splits": len(splits),
                "k_hat": {"intercept": round(intercept, 4), "slope": round(slope, 4)},
                "rows": report}
     (args.out / "clusters.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                             encoding="utf-8")
     print(json.dumps({"scene": args.scene, "mode": args.mode, "two_pass": bool(args.two_pass),
                       "clusters": len(report), "accepted": len(keeps),
-                      "stage2": stage2_note,
+                      "stage2": stage2_note, "splits": len(splits),
                       "support_median": float(np.median([row["support"] for row in report])) if report else 0.0},
                      ensure_ascii=False))
     return 0
