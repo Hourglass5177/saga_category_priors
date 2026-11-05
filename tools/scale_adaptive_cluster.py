@@ -153,27 +153,46 @@ def fit_k_hat(sizes: np.ndarray, supports: np.ndarray) -> tuple[float, float]:
     return float(coefficients[0]), float(coefficients[1])
 
 
-def size_plausibility(priors_path: Path, extent: float) -> float:
-    """Density of ``extent`` under the pooled class size mixture."""
+def size_plausibility(priors_path: Path, extent: float, class_name: str | None = None) -> float:
+    """Density of ``extent`` under the size prior of one class, or the mixture.
+
+    The first version of this函数 ignored ``class_name`` entirely: it always
+    returned the class-frequency-weighted mixture, so the "class-conditioned" arm
+    never actually used the candidate's class. That is fixed here -- passing a
+    class name evaluates that class's own size distribution.
+
+    An independent audit also caught the density being scaled by the number of
+    Monte-Carlo samples per class; each class now contributes a normalised kernel.
+    """
     payload = json.loads(priors_path.read_text(encoding="utf-8"))
     means = np.asarray(payload["log_dimensions_mean"], dtype=np.float64)
     stds = np.asarray(payload["log_dimensions_std"], dtype=np.float64)
     counts = np.asarray(payload.get("counts", np.ones(len(means))), dtype=np.float64)
     valid = np.asarray(payload.get("valid", np.ones(len(means), dtype=bool)), dtype=bool)
+    names = [str(name).lower() for name in payload.get("class_names", [])]
     keep = valid & np.isfinite(means).all(axis=1) & (counts > 0)
+
+    if class_name is not None and names:
+        target = str(class_name).lower()
+        matches = [index for index, name in enumerate(names) if name == target and keep[index]]
+        if matches:
+            keep = np.zeros_like(keep)
+            keep[matches[0]] = True
+
     means, stds, counts = means[keep], stds[keep], counts[keep]
+    if not len(means):
+        return 0.0
     rng = np.random.default_rng(0)
+    samples_per_class = 256
     samples = rng.normal(means[:, None, :], np.maximum(stds[:, None, :], 1e-3),
-                         size=(len(means), 64, 3))
-    diagonals = np.linalg.norm(np.exp(samples), axis=-1)  # (classes, 64)
-    log_diagonals = np.log(np.maximum(diagonals, 1e-6))
+                         size=(len(means), samples_per_class, 3))
+    log_diagonals = np.log(np.maximum(np.linalg.norm(np.exp(samples), axis=-1), 1e-6))
     weights = counts / counts.sum()
-    # Gaussian kernel density over pooled log-diagonal samples.
-    pooled = log_diagonals.reshape(-1)
-    pooled_weights = np.repeat(weights, log_diagonals.shape[1])
     bandwidth = 0.25
-    kernel = np.exp(-0.5 * ((math.log(max(extent, 1e-6)) - pooled) / bandwidth) ** 2)
-    return float((kernel * pooled_weights).sum() / (bandwidth * math.sqrt(2 * math.pi)))
+    kernel = np.exp(-0.5 * ((math.log(max(extent, 1e-6)) - log_diagonals) / bandwidth) ** 2)
+    # per-class mean kernel, then the weighted mixture: no sample-count inflation
+    per_class = kernel.mean(axis=1) / (bandwidth * math.sqrt(2 * math.pi))
+    return float((weights * per_class).sum())
 
 
 CLASSES = (
@@ -209,7 +228,10 @@ def main() -> int:
     parser.add_argument("--instance-threshold", type=float, default=0.3)
     parser.add_argument("--min-size", type=int, default=3)
     parser.add_argument("--alpha", type=float, default=0.5)
-    parser.add_argument("--connectivity", type=float, default=0.8)
+    parser.add_argument("--min-samples", type=int, default=None,
+                        help="HDBSCAN min_samples; default follows --min-size. Fix it to isolate min_cluster_size")
+    parser.add_argument("--connectivity", type=float, default=0.0,
+                        help="reject clusters whose largest connected component is smaller (0 disables)")
     parser.add_argument("--plausibility", type=float, default=0.02)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--label-features", type=Path, default=None,
@@ -247,7 +269,8 @@ def main() -> int:
 
     minimum = 10 if (args.mode == "a0" or args.two_pass) else int(args.min_size)
     distance = hybrid_distance(sampled_features, sampled_xyz, args.feature_ratio)
-    labels = HDBSCAN(min_cluster_size=minimum, min_samples=minimum,
+    min_samples = minimum if args.min_samples is None else int(args.min_samples)
+    labels = HDBSCAN(min_cluster_size=minimum, min_samples=min_samples,
                      cluster_selection_epsilon=0.01, allow_single_cluster=False,
                      metric="precomputed").fit_predict(distance)
     del distance
@@ -313,21 +336,30 @@ def main() -> int:
     predicted = np.exp(intercept) * np.power(np.maximum(np.array([row["extent"] for row in report]), 1e-3), slope) \
         if report else np.zeros(0)
 
+    normalized_semantic = normalize_rows(semantic)
     for row, expected in zip(report, predicted):
         accepted = True
         reason = []
         # In the two-pass design the first stage stays exactly as the baseline
         # produced it; only the second stage is judged.
         judged = (args.mode != "a0") and (not args.two_pass or row["stage"] == 2)
-        if judged and row["connectivity"] < args.connectivity:
+        # Connectivity is a separate factor: the earlier A0/A1 comparison silently
+        # enabled it for A1 only, so it could not isolate min_cluster_size.
+        if args.connectivity > 0.0 and row["connectivity"] < args.connectivity:
             accepted = False
             reason.append("fragmented")
         if judged and args.mode in ("a2", "a3") and row["support"] < args.alpha * expected:
             accepted = False
             reason.append("undersupported")
-        if judged and args.mode == "a3":
-            plausibility = size_plausibility(args.priors, row["extent"])
-            row["plausibility"] = round(plausibility, 4)
+        if judged and args.mode in ("a2", "a3"):
+            members = member_sets[id(row)]
+            class_name, confidence = assign_classes(normalized_semantic, label_features, members)
+            row["class"] = class_name
+            row["class_score"] = round(confidence, 3)
+            # A2: unconditional size mixture.  A3: the candidate's own class prior.
+            use_class = class_name if args.mode == "a3" else None
+            plausibility = size_plausibility(args.priors, row["extent"], use_class)
+            row["plausibility"] = round(plausibility, 6)
             if plausibility < args.plausibility:
                 accepted = False
                 reason.append("implausible_size")

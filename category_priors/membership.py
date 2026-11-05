@@ -150,9 +150,12 @@ def release_mask(xyz: np.ndarray, features: np.ndarray, labels: np.ndarray,
                     score[start:start + chunk] = model.mahalanobis(features[block])
             else:
                 score = model.surface.distance(xyz[members])
-            order = np.argsort(-score[flag])
-            keep = np.zeros(len(members), dtype=bool)
-            keep[order[:budget]] = True
-            flag &= keep
+            # ``flag`` indexes members; argsort over the flagged subset must be
+            # mapped back through the subset's own indices (audit finding).
+            flagged = np.flatnonzero(flag)
+            chosen = flagged[np.argsort(-score[flag])[:budget]]
+            kept = np.zeros(len(members), dtype=bool)
+            kept[chosen] = True
+            flag &= kept
         released[members[flag]] = True
     return released

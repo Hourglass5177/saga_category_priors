@@ -93,7 +93,10 @@ def main() -> int:
                          "baseline": round(before, 3), "candidate": round(after, 3)})
 
     for name, block in tally.items():
-        block["recall_baseline"] = round(block["kept"] / block["total"], 4) if block["total"] else 0.0
+        # Baseline recall counts the instances the baseline already reached, which
+        # is kept + lost: an auditor caught the earlier kept/total hiding losses.
+        block["recall_baseline"] = round((block["kept"] + block["lost"]) / block["total"], 4) \
+            if block["total"] else 0.0
         block["recall_candidate"] = round((block["kept"] + block["new"]) / block["total"], 4) \
             if block["total"] else 0.0
     print(json.dumps(tally, ensure_ascii=False, indent=2))

@@ -87,12 +87,24 @@ def main() -> int:
             values = values[values >= 0]
             host = int(np.bincount(values).argmax()) if len(values) else -1
             assigned[instance] = host
-        hosts = {host for host in assigned.values() if host >= 0}
+        # A predicted instance is a *host of others* only when it also holds a
+        # substantial share of some other GT instance.  The first version treated
+        # every instance that appeared as anybody's host, which marked all rows.
+        shared_hosts = set()
+        for instance, host in assigned.items():
+            if host < 0:
+                continue
+            for other in assigned:
+                if other == instance:
+                    continue
+                overlap = int(np.sum((truth == other) & (labels == host)))
+                if overlap >= 0.2 * max(int(support[other]), 1):
+                    shared_hosts.add(host)
 
         for instance in sorted(int(v) for v in np.unique(truth) if v > 0):
             own = truth == instance
             row = {"scene": scene, "instance": instance, "support": int(support[instance]),
-                   "host": assigned[instance], "is_host_of_others": assigned[instance] in hosts}
+                   "host": assigned[instance], "is_host_of_others": assigned[instance] in shared_hosts}
             for mode, mask in results.items():
                 row[f"released_{mode}"] = round(float(mask[own].mean()), 4)
             rows.append(row)
