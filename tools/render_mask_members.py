@@ -136,7 +136,9 @@ def main() -> int:
                 break
         if not placed:
             merged.append({"members": candidate["members"], "class": candidate["class"],
-                           "frames": [candidate["frame"]]})
+                           "frames": [candidate["frame"]],
+                           "frame": candidate["frame"], "mask": candidate.get("mask"),
+                           "area": candidate.get("area")})
 
     xyz = gs_model.get_xyz.detach().cpu().numpy()
     payload = {"scene": str(args.scene_root), "frames_used": len(selected),
@@ -149,6 +151,8 @@ def main() -> int:
             "frames": sorted(set(entry["frames"])),
             "extent": round(float(np.linalg.norm(high - low)), 4),
             "boxes": [low.tolist(), high.tolist()],
+            "frame": entry.get("frame"), "mask": entry.get("mask"),
+            "area": entry.get("area"),
             "members": [int(v) for v in entry["members"]],
         })
     args.output.parent.mkdir(parents=True, exist_ok=True)
