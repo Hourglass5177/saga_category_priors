@@ -117,14 +117,20 @@ def main() -> int:
             feature = candidate_features(xyz, None, semantic, members, label_features,
                                          priors, candidate.get("frames", []))
             values, counts = np.unique(truth[members], return_counts=True)
-            best = 0.0
+            # A seed is good when it is *mostly* one object, not when it already covers
+            # the whole instance: raw mask lifts are small, so IoU is the wrong label.
+            purity, coverage, best_gt = 0.0, 0.0, -1
             for value, count in zip(values, counts):
                 if value <= 0:
                     continue
-                best = max(best, float(count) / (len(members) + int(support[value]) - count))
+                candidate_purity = count / len(members)
+                candidate_coverage = count / int(support[value])
+                if candidate_purity > purity:
+                    purity, coverage, best_gt = candidate_purity, candidate_coverage, int(value)
             feature["scene"] = scene
-            feature["iou"] = round(best, 3)
-            feature["good"] = bool(best >= 0.25)
+            feature["purity"] = round(float(purity), 3)
+            feature["coverage"] = round(float(coverage), 3)
+            feature["good"] = bool(purity >= 0.7 and coverage >= 0.05)
             rows.append(feature)
         print(f"{scene}: {len(rows)}", flush=True)
 
