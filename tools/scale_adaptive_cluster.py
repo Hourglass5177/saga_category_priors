@@ -214,6 +214,7 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--label-features", type=Path, default=None,
                         help="npy copy of the 32x32 class text table (convert once from label_features.pt)")
+    parser.add_argument("--two-pass", action="store_true", help="baseline clustering stays as the backbone; a second small-scale pass runs on the leftover points")
     parser.add_argument("--max-clusters", type=int, default=0,
                         help="keep only the largest N accepted clusters (0 = no limit)")
     parser.add_argument("--out", type=Path, required=True)
@@ -246,22 +247,54 @@ def main() -> int:
     assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
                       args.feature_ratio, args.instance_threshold)
 
-    report, keeps = [], []
-    for center_index, cluster_id in enumerate(ids):
-        members = np.flatnonzero(assigned == center_index)
-        count = int(len(members))
-        if count == 0:
-            continue
-        points = xyz[members]
-        minimum_corner = points.min(axis=0)
-        maximum_corner = points.max(axis=0)
-        extent = float(np.linalg.norm(maximum_corner - minimum_corner))
-        support = int((labels == cluster_id).sum())
-        connected = connectivity_ratio(points)
-        report.append({"center": center_index, "cluster": int(cluster_id),
-                       "support": support, "members": count, "extent": round(extent, 4),
-                       "connectivity": round(connected, 3),
-                       "boxes": [minimum_corner.tolist(), maximum_corner.tolist()]})
+    report, keeps, member_sets = [], [], {}
+
+    def collect(assigned_map: np.ndarray, cluster_ids, sampled_labels, stage: int) -> None:
+        for center_index, cluster_id in enumerate(cluster_ids):
+            members = np.flatnonzero(assigned_map == center_index)
+            count = int(len(members))
+            if count == 0:
+                continue
+            points = xyz[members]
+            low = points.min(axis=0)
+            high = points.max(axis=0)
+            extent = float(np.linalg.norm(high - low))
+            support = int((sampled_labels == cluster_id).sum())
+            row = {"center": center_index, "cluster": int(cluster_id), "stage": stage,
+                   "support": support, "members": count, "extent": round(extent, 4),
+                   "connectivity": round(connectivity_ratio(points), 3),
+                   "boxes": [low.tolist(), high.tolist()]}
+            member_sets[id(row)] = members
+            report.append(row)
+
+    collect(assigned, ids, labels, 1)
+
+    stage2_note = None
+    if args.two_pass:
+        free = np.flatnonzero(assigned < 0)
+        if len(free) >= max(500, args.min_size * 20):
+            free_features = normalized_features[free]
+            free_xyz = normalized_xyz[free]
+            take = min(int(args.sample_num), len(free))
+            local_pick = rng.choice(len(free), take, replace=False)
+            second_distance = hybrid_distance(free_features[local_pick], free_xyz[local_pick],
+                                              args.feature_ratio)
+            second_labels = HDBSCAN(min_cluster_size=int(args.min_size),
+                                    min_samples=int(args.min_size),
+                                    cluster_selection_epsilon=0.01,
+                                    allow_single_cluster=False,
+                                    metric="precomputed").fit_predict(second_distance)
+            del second_distance
+            ids2, fc2, xc2 = centers_of(free_features[local_pick], free_xyz[local_pick],
+                                        second_labels)
+            local_assignment = assign(free_features, free_xyz, fc2, xc2,
+                                      args.feature_ratio, args.instance_threshold)
+            assigned2 = np.full(point_count, -1, dtype=np.int64)
+            assigned2[free] = local_assignment
+            collect(assigned2, ids2, second_labels, 2)
+            stage2_note = {"free_points": int(len(free)), "clusters": len(ids2)}
+        else:
+            stage2_note = {"free_points": int(len(free)), "clusters": 0}
 
     if report:
         sizes = np.array([row["extent"] for row in report])
@@ -275,13 +308,16 @@ def main() -> int:
     for row, expected in zip(report, predicted):
         accepted = True
         reason = []
-        if args.mode != "a0" and row["connectivity"] < args.connectivity:
+        # In the two-pass design the first stage stays exactly as the baseline
+        # produced it; only the second stage is judged.
+        judged = (args.mode != "a0") and (not args.two_pass or row["stage"] == 2)
+        if judged and row["connectivity"] < args.connectivity:
             accepted = False
             reason.append("fragmented")
-        if args.mode in ("a2", "a3") and row["support"] < args.alpha * expected:
+        if judged and args.mode in ("a2", "a3") and row["support"] < args.alpha * expected:
             accepted = False
             reason.append("undersupported")
-        if args.mode == "a3":
+        if judged and args.mode == "a3":
             plausibility = size_plausibility(args.priors, row["extent"])
             row["plausibility"] = round(plausibility, 4)
             if plausibility < args.plausibility:
@@ -300,8 +336,9 @@ def main() -> int:
         if (root / "output.json").is_file() else {}
     point_labels = np.full(point_count, -1, dtype=np.int64)
     instances = {}
+    normalized_semantic = normalize_rows(semantic)
     for new_id, row in enumerate(keeps):
-        members = np.flatnonzero(assigned == row["center"])
+        members = member_sets[id(row)]
         point_labels[members] = new_id
         low, high = row["boxes"]
         corners = []
@@ -309,21 +346,23 @@ def main() -> int:
             for corner_y in (low[1], high[1]):
                 for corner_z in (low[2], high[2]):
                     corners.extend([corner_x, corner_y, corner_z])
-        class_name, confidence = assign_classes(normalize_rows(semantic), label_features, members)
+        class_name, confidence = assign_classes(normalized_semantic, label_features, members)
         instances[str(new_id)] = {"bbox": corners, "class": class_name,
                                   "score": round(max(confidence, 0.0), 4)}
     payload["point_labels"] = point_labels.tolist()
     payload["instances"] = instances
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "output.json").write_text(json.dumps(payload), encoding="utf-8")
-    summary = {"scene": args.scene, "mode": args.mode, "gaussians": int(point_count),
-               "clusters": len(report), "accepted": len(keeps),
+    summary = {"scene": args.scene, "mode": args.mode, "two_pass": bool(args.two_pass),
+               "gaussians": int(point_count), "clusters": len(report),
+               "accepted": len(keeps), "second_stage": stage2_note,
                "k_hat": {"intercept": round(intercept, 4), "slope": round(slope, 4)},
                "rows": report}
     (args.out / "clusters.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
                                             encoding="utf-8")
-    print(json.dumps({"scene": args.scene, "mode": args.mode, "clusters": len(report),
-                      "accepted": len(keeps),
+    print(json.dumps({"scene": args.scene, "mode": args.mode, "two_pass": bool(args.two_pass),
+                      "clusters": len(report), "accepted": len(keeps),
+                      "stage2": stage2_note,
                       "support_median": float(np.median([row["support"] for row in report])) if report else 0.0},
                      ensure_ascii=False))
     return 0
