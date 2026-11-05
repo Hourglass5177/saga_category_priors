@@ -1,0 +1,333 @@
+"""Cluster with a minimum size that adapts to each candidate's 3-D extent.
+
+The teacher baseline demands ``min_cluster_size=10`` on a 10k uniform sample.
+Measured on the 48 development scenes, the 28 ground-truth instances with fewer
+than 1500 Gaussians receive 1.2-22.3 sample points (median 6.3), so that absolute
+threshold removes most of them before any class knowledge could help. Raising the
+sample to 100k does not rescue them either: the threshold is absolute while the
+sample budget is not, so the clustering either shatters or collapses.
+
+This tool keeps the sample at 10k and changes only the acceptance rule. HDBSCAN
+runs permissively (``--min-size``), and each candidate is then accepted when its
+support is compatible with the support its own size implies:
+
+    k >= alpha * k_hat(L)
+
+``k_hat`` is fitted *inside the same scene* from the candidates that are already
+obviously whole (well connected, non-tiny), so no external assumption about
+density is needed. The class-conditioned arm additionally requires that ``L`` be
+a plausible diagonal under the training size priors of some ScanNet200 class.
+
+    python tools/scale_adaptive_cluster.py --saga-root ... --scene scene0019_01 \
+        --mode a2 --out outputs/scale/A2/scene0019_01
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+FEATURE_PREFIX = "f_"
+SEMANTIC_PREFIX = "sf_"
+
+
+def read_ply_columns(path: Path, names: list[str]) -> np.ndarray:
+    from plyfile import PlyData
+
+    ply = PlyData.read(str(path))
+    vertex = ply["vertex"]
+    return np.column_stack([np.asarray(vertex[name], dtype=np.float64) for name in names])
+
+
+def read_ply_features(path: Path, prefix: str, dims: int = 32) -> np.ndarray:
+    return read_ply_columns(path, [f"{prefix}{index}" for index in range(dims)])
+
+
+def unit_cube(points: np.ndarray) -> np.ndarray:
+    minimum = points.min(axis=0)
+    maximum = points.max(axis=0)
+    span = np.where((maximum - minimum) > 1e-12, maximum - minimum, 1.0)
+    return (points - minimum) / span
+
+
+def normalize_rows(array: np.ndarray) -> np.ndarray:
+    norm = np.linalg.norm(array, axis=1, keepdims=True)
+    return array / np.maximum(norm, 1e-8)
+
+
+def hybrid_distance(features: np.ndarray, xyz: np.ndarray, ratio: float) -> np.ndarray:
+    similarity = features @ features.T
+    feature_distance = np.clip(1.0 - similarity, 0.0, None)
+    spatial = np.linalg.norm(xyz[:, None, :] - xyz[None, :, :], axis=-1)
+    feature_distance = feature_distance / max(float(feature_distance.max()), 1e-8)
+    spatial = spatial / max(float(spatial.max()), 1e-8)
+    return ratio * feature_distance + (1.0 - ratio) * spatial
+
+
+def centers_of(features: np.ndarray, xyz: np.ndarray, labels: np.ndarray):
+    ids = sorted(int(value) for value in np.unique(labels) if value >= 0)
+    if not ids:
+        return [], np.zeros((0, features.shape[1])), np.zeros((0, xyz.shape[1]))
+    feature_centers = np.stack([normalize_rows(features[labels == c].mean(0, keepdims=True))[0]
+                                for c in ids])
+    xyz_centers = np.stack([xyz[labels == c].mean(0) for c in ids])
+    return ids, feature_centers, xyz_centers
+
+
+def assign(features: np.ndarray, xyz: np.ndarray, feature_centers: np.ndarray,
+           xyz_centers: np.ndarray, ratio: float, threshold: float,
+           chunk: int = 200_000) -> np.ndarray:
+    """Replicate postprocess._assign_to_centers without torch."""
+    if len(feature_centers) == 0:
+        return np.full(len(features), -1, dtype=np.int64)
+    labels = np.empty(len(features), dtype=np.int64)
+    for start in range(0, len(features), chunk):
+        stop = min(start + chunk, len(features))
+        feature_similarity = np.clip(features[start:stop] @ feature_centers.T, -1.0, 1.0)
+        spatial = np.exp(-np.linalg.norm(
+            xyz[start:stop, None, :] - xyz_centers[None, :, :], axis=-1))
+        hybrid = ratio * feature_similarity + (1.0 - ratio) * np.clip(spatial, 0.0, 1.0)
+        logits = hybrid * 10.0
+        logits -= logits.max(axis=1, keepdims=True)
+        confidence = np.exp(logits)
+        confidence /= confidence.sum(axis=1, keepdims=True)
+        best = confidence.max(axis=1)
+        choice = confidence.argmax(axis=1)
+        out = np.where(best < threshold, -1, choice)
+        labels[start:stop] = out
+    return labels
+
+
+def connectivity_ratio(xyz: np.ndarray, voxel: float = 0.02) -> float:
+    """Largest 6-connected component's share of the members."""
+    if len(xyz) == 0:
+        return 0.0
+    cells = np.floor(xyz / voxel).astype(np.int64)
+    unique, inverse = np.unique(cells, axis=0, return_inverse=True)
+    inverse = np.asarray(inverse).reshape(-1)
+    index = {tuple(cell): position for position, cell in enumerate(unique)}
+    parent = list(range(len(unique)))
+
+    def find(value: int) -> int:
+        while parent[value] != value:
+            parent[value] = parent[parent[value]]
+            value = parent[value]
+        return value
+
+    def union(left: int, right: int) -> None:
+        a, b = find(left), find(right)
+        if a != b:
+            parent[b] = a
+
+    for position, cell in enumerate(unique):
+        for axis in range(3):
+            neighbour = list(cell)
+            neighbour[axis] += 1
+            other = index.get(tuple(neighbour))
+            if other is not None:
+                union(position, other)
+    roots = np.array([find(value) for value in inverse])
+    counts = np.bincount(roots)
+    return float(counts.max() / max(len(inverse), 1))
+
+
+def fit_k_hat(sizes: np.ndarray, supports: np.ndarray) -> tuple[float, float]:
+    """Robust power law ``k ~ exp(a) * L**b`` over well-formed candidates."""
+    mask = (supports >= 8) & (sizes > 0.02)
+    if mask.sum() < 5:
+        return math.log(10.0), 0.0
+    x = np.log(sizes[mask])
+    y = np.log(supports[mask])
+    design = np.column_stack([np.ones_like(x), x])
+    weights = np.ones_like(x)
+    coefficients = np.linalg.lstsq(design, y, rcond=None)[0]
+    for _ in range(8):  # IRLS with Huber weights, so a few huge blobs cannot dominate
+        residual = y - design @ coefficients
+        scale = max(np.median(np.abs(residual)) * 1.4826, 1e-3)
+        weights = np.minimum(1.0, 1.345 * scale / np.maximum(np.abs(residual), 1e-6))
+        weighted = design * weights[:, None]
+        coefficients = np.linalg.lstsq(weighted.T @ design, weighted.T @ y, rcond=None)[0]
+    return float(coefficients[0]), float(coefficients[1])
+
+
+def size_plausibility(priors_path: Path, extent: float) -> float:
+    """Density of ``extent`` under the pooled class size mixture."""
+    payload = json.loads(priors_path.read_text(encoding="utf-8"))
+    means = np.asarray(payload["log_dimensions_mean"], dtype=np.float64)
+    stds = np.asarray(payload["log_dimensions_std"], dtype=np.float64)
+    counts = np.asarray(payload.get("counts", np.ones(len(means))), dtype=np.float64)
+    valid = np.asarray(payload.get("valid", np.ones(len(means), dtype=bool)), dtype=bool)
+    keep = valid & np.isfinite(means).all(axis=1) & (counts > 0)
+    means, stds, counts = means[keep], stds[keep], counts[keep]
+    rng = np.random.default_rng(0)
+    samples = rng.normal(means[:, None, :], np.maximum(stds[:, None, :], 1e-3),
+                         size=(len(means), 64, 3))
+    diagonals = np.linalg.norm(np.exp(samples), axis=-1)  # (classes, 64)
+    log_diagonals = np.log(np.maximum(diagonals, 1e-6))
+    weights = counts / counts.sum()
+    # Gaussian kernel density over pooled log-diagonal samples.
+    pooled = log_diagonals.reshape(-1)
+    pooled_weights = np.repeat(weights, log_diagonals.shape[1])
+    bandwidth = 0.25
+    kernel = np.exp(-0.5 * ((math.log(max(extent, 1e-6)) - pooled) / bandwidth) ** 2)
+    return float((kernel * pooled_weights).sum() / (bandwidth * math.sqrt(2 * math.pi)))
+
+
+CLASSES = (
+    "chair", "table", "plant", "flower", "foliage", "tv", "painting",
+    "sofa", "cabinet", "bed", "wall", "floor", "ceiling", "person",
+    "socket", "remote", "key", "book", "lighting", "switch", "door",
+    "window", "lamp", "speaker", "computer", "fan", "refrigerator",
+    "robot", "cup", "vase", "phone", "trash can",
+)
+
+
+def assign_classes(semantic: np.ndarray, label_features: np.ndarray,
+                   members: np.ndarray) -> tuple[str, float]:
+    """Pick the class whose text prototype best matches the instance's semantics."""
+    if not len(members) or label_features is None:
+        return "object", 0.0
+    prototype = normalize_rows(semantic[members].mean(0, keepdims=True))[0]
+    similarity = normalize_rows(label_features) @ prototype
+    best = int(similarity.argmax())
+    return CLASSES[best], float(similarity[best])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--saga-root", type=Path, required=True)
+    parser.add_argument("--scene", required=True)
+    parser.add_argument("--priors", type=Path,
+                        default=Path(__file__).resolve().parents[1] / "configs/baseline/metric-priors-train.json")
+    parser.add_argument("--mode", choices=("a0", "a1", "a2", "a3"), required=True)
+    parser.add_argument("--sample-num", type=int, default=10000)
+    parser.add_argument("--feature-ratio", type=float, default=0.5)
+    parser.add_argument("--instance-threshold", type=float, default=0.3)
+    parser.add_argument("--min-size", type=int, default=3)
+    parser.add_argument("--alpha", type=float, default=0.5)
+    parser.add_argument("--connectivity", type=float, default=0.8)
+    parser.add_argument("--plausibility", type=float, default=0.02)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--label-features", type=Path, default=None,
+                        help="npy copy of the 32x32 class text table (convert once from label_features.pt)")
+    parser.add_argument("--max-clusters", type=int, default=0,
+                        help="keep only the largest N accepted clusters (0 = no limit)")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+
+    from hdbscan import HDBSCAN
+
+    root = args.saga_root / args.scene
+    xyz = read_ply_columns(root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+                           ["x", "y", "z"])
+    features = read_ply_features(root / "saga/contrastive_feature_point_cloud.ply", FEATURE_PREFIX)
+    semantic = read_ply_features(root / "saga/contrastive_feature_point_cloud.ply", SEMANTIC_PREFIX)
+    label_features = np.load(args.label_features) if args.label_features else None
+    point_count = len(xyz)
+    normalized_features = normalize_rows(features)
+    normalized_xyz = unit_cube(xyz)
+
+    rng = np.random.default_rng(args.seed)
+    picked = rng.choice(point_count, int(args.sample_num), replace=False)
+    sampled_features = normalized_features[picked]
+    sampled_xyz = normalized_xyz[picked]
+
+    minimum = 10 if args.mode == "a0" else int(args.min_size)
+    distance = hybrid_distance(sampled_features, sampled_xyz, args.feature_ratio)
+    labels = HDBSCAN(min_cluster_size=minimum, min_samples=minimum,
+                     cluster_selection_epsilon=0.01, allow_single_cluster=False,
+                     metric="precomputed").fit_predict(distance)
+    del distance
+    ids, feature_centers, xyz_centers = centers_of(sampled_features, sampled_xyz, labels)
+    assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
+                      args.feature_ratio, args.instance_threshold)
+
+    report, keeps = [], []
+    for center_index, cluster_id in enumerate(ids):
+        members = np.flatnonzero(assigned == center_index)
+        count = int(len(members))
+        if count == 0:
+            continue
+        points = xyz[members]
+        minimum_corner = points.min(axis=0)
+        maximum_corner = points.max(axis=0)
+        extent = float(np.linalg.norm(maximum_corner - minimum_corner))
+        support = int((labels == cluster_id).sum())
+        connected = connectivity_ratio(points)
+        report.append({"center": center_index, "cluster": int(cluster_id),
+                       "support": support, "members": count, "extent": round(extent, 4),
+                       "connectivity": round(connected, 3),
+                       "boxes": [minimum_corner.tolist(), maximum_corner.tolist()]})
+
+    if report:
+        sizes = np.array([row["extent"] for row in report])
+        supports = np.array([row["support"] for row in report])
+        intercept, slope = fit_k_hat(sizes, supports)
+    else:
+        intercept, slope = math.log(10.0), 0.0
+    predicted = np.exp(intercept) * np.power(np.maximum(np.array([row["extent"] for row in report]), 1e-3), slope) \
+        if report else np.zeros(0)
+
+    for row, expected in zip(report, predicted):
+        accepted = True
+        reason = []
+        if row["connectivity"] < args.connectivity:
+            accepted = False
+            reason.append("fragmented")
+        if args.mode in ("a2", "a3") and row["support"] < args.alpha * expected:
+            accepted = False
+            reason.append("undersupported")
+        if args.mode == "a3":
+            plausibility = size_plausibility(args.priors, row["extent"])
+            row["plausibility"] = round(plausibility, 4)
+            if plausibility < args.plausibility:
+                accepted = False
+                reason.append("implausible_size")
+        row["expected"] = round(float(expected), 2)
+        row["accepted"] = accepted
+        row["reason"] = ",".join(reason)
+        if accepted:
+            keeps.append(row)
+
+    keeps.sort(key=lambda row: row["members"], reverse=True)
+    if args.max_clusters:
+        keeps = keeps[: args.max_clusters]
+    payload = json.loads((root / "output.json").read_text(encoding="utf-8")) \
+        if (root / "output.json").is_file() else {}
+    point_labels = np.full(point_count, -1, dtype=np.int64)
+    instances = {}
+    for new_id, row in enumerate(keeps):
+        members = np.flatnonzero(assigned == row["center"])
+        point_labels[members] = new_id
+        low, high = row["boxes"]
+        corners = []
+        for corner_x in (low[0], high[0]):
+            for corner_y in (low[1], high[1]):
+                for corner_z in (low[2], high[2]):
+                    corners.extend([corner_x, corner_y, corner_z])
+        class_name, confidence = assign_classes(normalize_rows(semantic), label_features, members)
+        instances[str(new_id)] = {"bbox": corners, "class": class_name,
+                                  "score": round(max(confidence, 0.0), 4)}
+    payload["point_labels"] = point_labels.tolist()
+    payload["instances"] = instances
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "output.json").write_text(json.dumps(payload), encoding="utf-8")
+    summary = {"scene": args.scene, "mode": args.mode, "gaussians": int(point_count),
+               "clusters": len(report), "accepted": len(keeps),
+               "k_hat": {"intercept": round(intercept, 4), "slope": round(slope, 4)},
+               "rows": report}
+    (args.out / "clusters.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
+                                            encoding="utf-8")
+    print(json.dumps({"scene": args.scene, "mode": args.mode, "clusters": len(report),
+                      "accepted": len(keeps),
+                      "support_median": float(np.median([row["support"] for row in report])) if report else 0.0},
+                     ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
