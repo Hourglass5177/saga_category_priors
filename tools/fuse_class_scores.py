@@ -174,7 +174,7 @@ def main() -> int:
                 key = (weight, temperature, power)
                 fold_scores = []
                 for fold in folds:
-                    held_out = {record["scene"] for record in fold}
+                    held_out = set(fold)
                     test = [record for record in records if record["scene"] in held_out]
                     if not test:
                         continue
