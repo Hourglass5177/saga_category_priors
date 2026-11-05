@@ -120,7 +120,8 @@ def main() -> int:
                     continue
                 label = int(labels[position]) if position < len(labels) else -1
                 name = CLASSES[label] if 0 <= label < len(CLASSES) else "object"
-                collected.append({"members": members, "class": name, "frame": camera.image_name})
+                collected.append({"members": members, "class": name, "frame": camera.image_name,
+                                  "mask": int(position), "area": round(float(mask.mean()), 5)})
 
     # merge per-frame mask sets that cover the same Gaussians
     merged: list[dict] = []
