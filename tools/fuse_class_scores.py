@@ -49,7 +49,11 @@ def collect_instances(scenes, saga_root, gt_root, priors, label_features, radius
     canonical = [name.lower() for name in taxonomy.canonical_classes]
     index = priors["index"]
     keep = [index.get(ALIAS.get(name.lower(), name.lower()), -1) for name in CLASSES]
-    resolved = [position for position in keep if position >= 0]
+    # one hypothesis per SAGA class that has a size prior; plant/flower/foliage share one
+    pairs = [(position, prior) for position, prior in enumerate(keep) if prior >= 0]
+    semantic_columns = [position for position, _ in pairs]
+    prior_columns = [prior for _, prior in pairs]
+    resolved = prior_columns
     freq = np.log(np.maximum(priors["counts"], 1.0) / priors["counts"].sum())
     normalised_table = label_features / np.maximum(
         np.linalg.norm(label_features, axis=1, keepdims=True), 1e-8)
@@ -88,11 +92,11 @@ def collect_instances(scenes, saga_root, gt_root, priors, label_features, radius
             projected = centred @ vt.T
             extents = np.sort(projected.max(axis=0) - projected.min(axis=0))[::-1]
             size_terms = gaussian_logpdf(np.log(np.maximum(extents, 1e-4)),
-                                         priors["mean"], priors["cov"])[resolved]
+                                         priors["mean"], priors["cov"])[prior_columns]
             prototype = semantic[own].mean(axis=0)
             prototype /= max(np.linalg.norm(prototype), 1e-8)
-            similarity = normalised_table @ prototype
-            target_names = [priors["names"][position] for position in resolved]
+            similarity = (normalised_table @ prototype)[semantic_columns]
+            target_names = [priors["names"][position] for position in prior_columns]
             if alias not in target_names:
                 continue
             records.append({
@@ -102,7 +106,7 @@ def collect_instances(scenes, saga_root, gt_root, priors, label_features, radius
                 "target": target_names.index(alias),
                 "size": size_terms.astype(np.float32),
                 "semantic": similarity.astype(np.float32),
-                "frequency": freq[resolved].astype(np.float32),
+                "frequency": freq[prior_columns].astype(np.float32),
             })
         print(f"{scene}: {len(records)}", flush=True)
     return records, [priors["names"][position] for position in resolved]
