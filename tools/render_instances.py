@@ -102,21 +102,13 @@ def main() -> int:
         colours[labels == instance_id] = np.array(colorsys.hsv_to_rgb(hue, 0.75, 0.95),
                                                   dtype=np.float32)
 
-    with torch.no_grad():
-        from utils.sh_utils import C0
-
-        features = model.get_features.detach()
-        features.fill_(0.0)
-        # degree-0 SH: colour = SH_C0 * f_dc + 0.5, so invert it to land on the palette
-        encoded = (torch.from_numpy(colours) - 0.5) / C0
-        features[:, 0, :] = encoded.to(features.device)
-
-        selection = cameras if args.frames <= 0 else cameras[:: max(1, len(cameras) // args.frames)]
-        args.out_dir.mkdir(parents=True, exist_ok=True)
+    override = torch.from_numpy(colours).cuda()
+    selection = cameras if args.frames <= 0 else cameras[:: max(1, len(cameras) // args.frames)]
+    args.out_dir.mkdir(parents=True, exist_ok=True)
     with torch.no_grad():
         for index, camera in enumerate(selection[: args.frames]):
             background = torch.zeros(3, dtype=torch.float32, device="cuda")
-            image = render(camera, model, runtime, background)["render"]
+            image = render(camera, model, runtime, background, override_color=override)["render"]
             array = (image.detach().clamp(0, 1).permute(1, 2, 0).cpu().numpy() * 255).astype(np.uint8)
             target = args.out_dir / f"{args.scene}_view{index:02d}.png"
             Image.fromarray(array).save(target)
