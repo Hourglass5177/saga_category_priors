@@ -28,9 +28,8 @@ sys.path.insert(0, str(ROOT))
 from category_priors.class_posterior import load_fusion_priors  # noqa: E402
 
 
-def candidate_features(xyz, features, semantic, members, label_features, priors, frames):
-    from scipy.spatial import cKDTree
-
+def candidate_features(xyz, features, semantic, members, label_features, priors, frames,
+                       sam_quality=None):
     from tools.auto_tail_recovery import components_ratio
     from category_priors.class_posterior import gaussian_logpdf
 
@@ -46,6 +45,7 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
     prototype = prototype / max(np.linalg.norm(prototype), 1e-8)
     similarity = (label_features @ prototype)[priors.semantic_columns]
     ordered = np.sort(similarity)[::-1]
+    quality = sam_quality or {}
     return {
         "log_support": float(np.log(max(len(members), 1))),
         "extent": extent,
@@ -57,11 +57,16 @@ def candidate_features(xyz, features, semantic, members, label_features, priors,
         "semantic_margin": float(ordered[0] - ordered[1]),
         "frames": float(len(frames)),
         "compactness": float(len(members) / max(extent ** 3, 1e-6)),
+        # SAM's own judgement that this region is one object
+        "sam_iou": float(quality.get("predicted_iou", 0.0)),
+        "sam_stability": float(quality.get("stability", 0.0)),
+        "mask_area": float(quality.get("area", 0.0)),
     }
 
 
 FEATURE_ORDER = ("log_support", "log_extent", "connectivity", "geometry_max",
-                 "geometry_mean", "semantic_max", "semantic_margin", "frames", "compactness")
+                 "geometry_mean", "semantic_max", "semantic_margin", "frames", "compactness",
+                 "sam_iou", "sam_stability", "mask_area")
 
 
 def main() -> int:
@@ -78,6 +83,9 @@ def main() -> int:
     parser.add_argument("--label-features", type=Path,
                         default=Path("/mnt/data/3dgs-research/project/work/scale/label_features.npy"))
     parser.add_argument("--min-support", type=int, default=40)
+    parser.add_argument("--amg-masks", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/amg_masks"),
+                        help="directory holding the per-frame SAM scores written by run_amg.py")
     parser.add_argument("--focus-support", type=int, default=0,
                         help="only count a seed as positive when the matched GT has fewer Gaussians than this")
     parser.add_argument("--output", type=Path, required=True)
@@ -114,12 +122,25 @@ def main() -> int:
         truth[mapped] = ground.instance[nearest[mapped]]
         support = np.bincount(truth[truth > 0], minlength=int(truth.max()) + 1)
         scene_scores = np.full(len(payload["candidates"]), -1.0)
+        score_cache: dict[str, np.ndarray] = {}
         for candidate_index, candidate in enumerate(payload["candidates"]):
             members = np.asarray(candidate["members"], dtype=np.int64)
             if len(members) < args.min_support:
                 continue
+            quality = None
+            frame = candidate.get("frame")
+            mask_index = candidate.get("mask")
+            if frame is not None and mask_index is not None:
+                if frame not in score_cache:
+                    score_path = args.amg_masks / scene / f"{frame}.scores.npy"
+                    score_cache[frame] = np.load(score_path) if score_path.is_file() else None
+                table = score_cache[frame]
+                if table is not None and 0 <= int(mask_index) < len(table):
+                    quality = {"predicted_iou": float(table[int(mask_index), 0]),
+                               "stability": float(table[int(mask_index), 1]),
+                               "area": float(candidate.get("area", 0.0))}
             feature = candidate_features(xyz, None, semantic, members, label_features,
-                                         priors, candidate.get("frames", []))
+                                         priors, candidate.get("frames", []), quality)
             values, counts = np.unique(truth[members], return_counts=True)
             # A seed is good when it is *mostly* one object, not when it already covers
             # the whole instance: raw mask lifts are small, so IoU is the wrong label.
