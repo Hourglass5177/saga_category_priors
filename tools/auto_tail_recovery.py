@@ -187,7 +187,9 @@ def main() -> int:
         if components_ratio(pts) < args.min_connectivity:
             continue
         duplicate = False
-        for value in existing.values():
+        # An absorbed object necessarily overlaps its host, so when splitting is
+        # allowed overlap cannot be treated as "already discovered".
+        for value in ({} if args.allow_split else existing).values():
             if not len(value):
                 continue
             shared = len(np.intersect1d(members, value))
