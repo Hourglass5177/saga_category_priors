@@ -38,7 +38,8 @@ def build_args(scene_root: Path):
     values.update(vars(pipeline.extract(parsed)))
     values.update({
         "sh_degree": 0,  # the reconstructed PLYs carry no f_rest, i.e. degree-0 SH
-        "images_path": str(scene_root / "fastRecon/dense/images"),
+        # the reconstructions keep their frames beside the sparse model, not in dense/images
+        "images_path": str(scene_root / "fastRecon/dense/sparse/0/images"),
         "sparse_path": str(scene_root / "fastRecon/dense/sparse/0"),
         "point_cloud_path": str(scene_root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"),
         "contrastive_feature_point_cloud_path": str(scene_root / "saga/contrastive_feature_point_cloud.ply"),
