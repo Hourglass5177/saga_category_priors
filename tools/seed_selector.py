@@ -93,6 +93,7 @@ def main() -> int:
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
 
     rows = []
+    per_scene_scores: dict[str, np.ndarray] = {}
     for scene in scenes:
         candidate_path = args.candidates / f"{scene}.json"
         gt_path = args.gt / f"{scene}.npz"
@@ -110,7 +111,8 @@ def main() -> int:
         truth = np.zeros(len(xyz), dtype=np.int64)
         truth[mapped] = ground.instance[nearest[mapped]]
         support = np.bincount(truth[truth > 0], minlength=int(truth.max()) + 1)
-        for candidate in payload["candidates"]:
+        scene_scores = np.full(len(payload["candidates"]), -1.0)
+        for candidate_index, candidate in enumerate(payload["candidates"]):
             members = np.asarray(candidate["members"], dtype=np.int64)
             if len(members) < args.min_support:
                 continue
@@ -128,6 +130,7 @@ def main() -> int:
                 if candidate_purity > purity:
                     purity, coverage, best_gt = candidate_purity, candidate_coverage, int(value)
             feature["scene"] = scene
+            feature["index"] = candidate_index
             feature["purity"] = round(float(purity), 3)
             feature["coverage"] = round(float(coverage), 3)
             feature["good"] = bool(purity >= 0.7 and coverage >= 0.05)
@@ -176,6 +179,12 @@ def main() -> int:
         summary[f"recall_top{k}"] = round(hits / max(int(labels.sum()), 1), 4)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    score_dir = args.output.parent / "seed-scores"
+    score_dir.mkdir(parents=True, exist_ok=True)
+    for scene, array in per_scene_scores.items():
+        if array is None:
+            continue
+        np.save(score_dir / f"{scene}.npy", array)
     args.output.write_text(json.dumps({"summary": summary, "rows": rows,
                                        "features": list(FEATURE_ORDER)},
                                       ensure_ascii=False, indent=2), encoding="utf-8")

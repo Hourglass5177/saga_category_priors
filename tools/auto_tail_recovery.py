@@ -149,6 +149,10 @@ def main() -> int:
     parser.add_argument("--host-connectivity", type=float, default=0.9,
                         help="the host must keep this share of its largest component after a split")
     parser.add_argument("--max-splits", type=int, default=20)
+    parser.add_argument("--selector-scores", type=Path, default=None,
+                        help="per-candidate scores from tools/seed_selector.py; seeds are ranked by them")
+    parser.add_argument("--top-seeds", type=int, default=0,
+                        help="keep only the N best-ranked seeds (0 = no limit)")
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
@@ -175,8 +179,11 @@ def main() -> int:
     payload = json.loads(args.candidates.read_text(encoding="utf-8"))
     tree = cKDTree(xyz)
 
+    selector = None
+    if args.selector_scores is not None and args.selector_scores.is_file():
+        selector = np.load(args.selector_scores)
     seeds = []
-    for candidate in payload["candidates"]:
+    for candidate_index, candidate in enumerate(payload["candidates"]):
         members = np.asarray(candidate["members"], dtype=np.int64)
         if len(members) < args.min_support or len(members) > args.max_support:
             continue
@@ -198,10 +205,18 @@ def main() -> int:
                 break
         if duplicate:
             continue
-        seeds.append((len(members), members))
-    seeds.sort(key=lambda item: -item[0])
+        quality = float(selector[candidate_index]) if selector is not None and candidate_index < len(selector) else -1.0
+        if selector is not None and quality < 0:
+            quality = -0.5 - 1e-6 * len(members)   # keep unscreened candidates last
+        seeds.append((quality, len(members), members))
+    if selector is not None:
+        seeds.sort(key=lambda item: -item[0])
+        if args.top_seeds:
+            seeds = seeds[: args.top_seeds]
+    else:
+        seeds.sort(key=lambda item: -item[1])
     kept: list[np.ndarray] = []
-    for _, members in seeds:
+    for *_, members in seeds:
         # When splitting is allowed a small seed often sits inside a big one; dropping
         # it as a duplicate would discard exactly the absorbed objects we are after.
         if not args.allow_split and any(
