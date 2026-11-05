@@ -202,8 +202,11 @@ def main() -> int:
     seeds.sort(key=lambda item: -item[0])
     kept: list[np.ndarray] = []
     for _, members in seeds:
-        if any(len(np.intersect1d(members, other)) / max(len(members), 1) > args.overlap_drop
-               for other in kept):
+        # When splitting is allowed a small seed often sits inside a big one; dropping
+        # it as a duplicate would discard exactly the absorbed objects we are after.
+        if not args.allow_split and any(
+                len(np.intersect1d(members, other)) / max(len(members), 1) > args.overlap_drop
+                for other in kept):
             continue
         kept.append(members)
 
