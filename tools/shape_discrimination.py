@@ -82,6 +82,7 @@ def score_all(priors: dict, log_dims: np.ndarray) -> dict[str, np.ndarray]:
     joint = gaussian_logpdf(log_dims, priors["mean"], priors["cov"])
     frequency = np.log(np.maximum(priors["counts"], 1.0) / max(priors["counts"].sum(), 1.0))
     return {"marginal": marginal, "ratio": ratio_scores, "joint": joint,
+            "marginal+prior": marginal + frequency, "ratio+prior": ratio_scores + frequency,
             "joint+prior": joint + frequency}
 
 
@@ -144,7 +145,8 @@ def main() -> int:
             log_dims = np.log(np.maximum(extents, 1e-4))
             scores = score_all(priors, log_dims)
             entry = {"scene": scene, "instance": value, "support": int(len(own)),
-                     "class": alias, "extent_m": float(np.linalg.norm(extents))}
+                     "class": alias, "extent_m": float(np.linalg.norm(extents)),
+                     "extents_m": [round(float(v), 4) for v in extents]}
             for name, values in scores.items():
                 masked = np.where(priors["valid"], values, -np.inf)
                 entry[f"rank_{name}"] = int(np.argsort(-masked).tolist().index(target))
@@ -152,7 +154,7 @@ def main() -> int:
         print(f"{scene}: {len(rows)}", flush=True)
 
     summary = {}
-    for scorer in ("marginal", "ratio", "joint", "joint+prior"):
+    for scorer in ("marginal", "ratio", "joint", "marginal+prior", "ratio+prior", "joint+prior"):
         ranks = np.array([row[f"rank_{scorer}"] for row in rows])
         if not len(ranks):
             continue
