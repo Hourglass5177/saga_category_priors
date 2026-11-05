@@ -142,6 +142,13 @@ def main() -> int:
     parser.add_argument("--fixed-radius", type=float, default=0.2)
     parser.add_argument("--feature-threshold", type=float, default=0.85)
     parser.add_argument("--min-new-points", type=int, default=30)
+    parser.add_argument("--allow-split", action="store_true",
+                        help="let a seed take points away from an existing instance")
+    parser.add_argument("--host-factor", type=float, default=4.0,
+                        help="the host must be at least this many times larger than the seed")
+    parser.add_argument("--host-connectivity", type=float, default=0.9,
+                        help="the host must keep this share of its largest component after a split")
+    parser.add_argument("--max-splits", type=int, default=20)
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
@@ -200,6 +207,8 @@ def main() -> int:
 
     new_instances = {}
     next_id = max(instances, default=-1) + 1
+    splits = 0
+    claimed: list[np.ndarray] = []
     for members in kept:
         if args.mode == "m0":
             final = members
@@ -207,9 +216,37 @@ def main() -> int:
             radius = args.fixed_radius if args.mode == "m1" else \
                 class_radius(semantic, members, label_features, priors)
             final = grow(xyz, features, members, radius, args.feature_threshold, tree)
-        final = final[points_free[final]]
+        final = final[~np.isin(final, np.concatenate(claimed) if claimed else np.zeros(0, np.int64))]
+        free = final[points_free[final]]
+        stolen = []
+        if args.allow_split and splits < args.max_splits:
+            # the seed grew into a host: carve the grown region out if the host stays intact
+            taken = final[~points_free[final]]
+            if len(taken) >= args.min_new_points:
+                host_ids, host_counts = np.unique(labels[taken], return_counts=True)
+                order = np.argsort(-host_counts)
+                for position in order:
+                    host_id = int(host_ids[position])
+                    if host_id < 0:
+                        continue
+                    region = taken[labels[taken] == host_id]
+                    host_members = existing[host_id]
+                    if len(host_members) < args.host_factor * max(len(region), 1):
+                        continue
+                    remainder = np.setdiff1d(host_members, region)
+                    if len(remainder) < 100:
+                        continue
+                    if components_ratio(xyz[remainder]) < args.host_connectivity:
+                        continue
+                    if components_ratio(xyz[region]) < args.min_connectivity:
+                        continue
+                    stolen.append(region)
+                    splits += 1
+                    break
+        final = np.concatenate([free] + stolen) if stolen else free
         if len(final) < args.min_new_points:
             continue
+        claimed.append(final)
         class_name, confidence = assign_classes(semantic, label_features, final,
                                                 xyz=xyz, fusion=priors)
         new_instances[next_id] = {"members": final, "class": class_name,
@@ -217,10 +254,14 @@ def main() -> int:
         next_id += 1
 
     out_labels = labels.copy()
+    # a split takes points away from a host, so clear every claimed region first
+    for record in new_instances.values():
+        out_labels[record["members"]] = -1
     out_instances = {str(key): value for key, value in instances.items()}
     for new_id, record in new_instances.items():
-        out_labels[record.pop("members")] = new_id
-        pts = xyz[out_labels == new_id]
+        members = record.pop("members")
+        out_labels[members] = new_id
+        pts = xyz[members]
         low, high = pts.min(axis=0), pts.max(axis=0)
         corners = []
         for corner_x in (low[0], high[0]):
@@ -229,6 +270,14 @@ def main() -> int:
                     corners.extend([float(corner_x), float(corner_y), float(corner_z)])
         out_instances[str(new_id)] = {"bbox": corners, "class": record["class"],
                                       "score": record["score"]}
+    # drop baseline instances that a split emptied out
+    survivors = {}
+    for key, value in out_instances.items():
+        instance_id = int(key)
+        if instance_id in instances and not np.any(out_labels == instance_id):
+            continue
+        survivors[key] = value
+    out_instances = survivors
 
     payload_out = dict(baseline)
     payload_out["point_labels"] = out_labels.tolist()
@@ -236,7 +285,7 @@ def main() -> int:
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "output.json").write_text(json.dumps(payload_out), encoding="utf-8")
     print(json.dumps({"scene": args.scene, "mode": args.mode,
-                      "seeds": len(kept), "added": len(new_instances),
+                      "seeds": len(kept), "added": len(new_instances), "splits": splits,
                       "baseline": len(instances)}, ensure_ascii=False))
     return 0
 
