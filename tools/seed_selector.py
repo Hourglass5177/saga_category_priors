@@ -156,6 +156,8 @@ def main() -> int:
         model.fit(features[~test], labels[~test])
         scores[test] = model.predict_proba(features[test])[:, 1]
 
+    for row, score in zip(rows, scores):
+        row["score"] = round(float(score), 5)
     summary = {"candidates": len(rows), "positives": int(labels.sum()),
                "base_rate": round(float(labels.mean()), 4),
                "auc": round(float(roc_auc_score(labels, scores)), 4)}
