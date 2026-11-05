@@ -103,12 +103,12 @@ def main() -> int:
                                                   dtype=np.float32)
 
     with torch.no_grad():
-        from utils.sh_utils import SH_C0
+        from utils.sh_utils import C0
 
         features = model.get_features.detach()
         features.fill_(0.0)
         # degree-0 SH: colour = SH_C0 * f_dc + 0.5, so invert it to land on the palette
-        encoded = (torch.from_numpy(colours) - 0.5) / SH_C0
+        encoded = (torch.from_numpy(colours) - 0.5) / C0
         features[:, 0, :] = encoded.to(features.device)
 
         selection = cameras if args.frames <= 0 else cameras[:: max(1, len(cameras) // args.frames)]
