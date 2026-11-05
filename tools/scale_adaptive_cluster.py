@@ -237,7 +237,7 @@ def main() -> int:
     sampled_features = normalized_features[picked]
     sampled_xyz = normalized_xyz[picked]
 
-    minimum = 10 if args.mode == "a0" else int(args.min_size)
+    minimum = 10 if (args.mode == "a0" or args.two_pass) else int(args.min_size)
     distance = hybrid_distance(sampled_features, sampled_xyz, args.feature_ratio)
     labels = HDBSCAN(min_cluster_size=minimum, min_samples=minimum,
                      cluster_selection_epsilon=0.01, allow_single_cluster=False,
