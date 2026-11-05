@@ -78,6 +78,8 @@ def main() -> int:
     parser.add_argument("--label-features", type=Path,
                         default=Path("/mnt/data/3dgs-research/project/work/scale/label_features.npy"))
     parser.add_argument("--min-support", type=int, default=40)
+    parser.add_argument("--focus-support", type=int, default=0,
+                        help="only count a seed as positive when the matched GT has fewer Gaussians than this")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -133,7 +135,9 @@ def main() -> int:
             feature["index"] = candidate_index
             feature["purity"] = round(float(purity), 3)
             feature["coverage"] = round(float(coverage), 3)
-            feature["good"] = bool(purity >= 0.7 and coverage >= 0.05)
+            feature["gt_support"] = int(support[best_gt]) if best_gt > 0 else 0
+            tail_focus = args.focus_support <= 0 or feature["gt_support"] < args.focus_support
+            feature["good"] = bool(purity >= 0.7 and coverage >= 0.05 and tail_focus)
             rows.append(feature)
         print(f"{scene}: {len(rows)}", flush=True)
 
