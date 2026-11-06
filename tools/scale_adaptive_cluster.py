@@ -231,7 +231,11 @@ def assign_classes(semantic: np.ndarray, label_features: np.ndarray,
         dims = projected.max(axis=0) - projected.min(axis=0)
         name, scores = class_posterior(dims, prototype, label_features, fusion,
                                        truncation=False)
-        return name, float(scores.max())
+        # the evaluator requires a score in [0, 1]; the posterior scores are unbounded
+        # log-likelihoods, so report the softmax probability of the chosen class
+        shifted = np.exp(scores - scores.max())
+        confidence = float(shifted[int(np.argmax(scores))] / max(shifted.sum(), 1e-12))
+        return name, confidence
     similarity = normalize_rows(label_features) @ prototype
     best = int(similarity.argmax())
     return CLASSES[best], float(similarity[best])
