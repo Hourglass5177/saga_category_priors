@@ -220,7 +220,12 @@ def test_cli_writes_consumer_keys_and_summary(tmp_path: Path) -> None:
         "unannotated_vertices",
         "per_class_counts",
         "target_classes_present",
+        "instance_classes",
     }
+    # the evaluator needs to turn a predicted-vs-GT instance id back into a class name
+    assert len(summary["instance_classes"]) == summary["foreground_objects"] + 1
+    assert summary["instance_classes"][0] == "<background>"
+    assert set(summary["instance_classes"][1:]) <= set(summary["classes"])
     assert summary["sid"] == SID and summary["vocab"] == "official84"
     assert summary["raw_groups"] == 3
     assert summary["foreground_objects"] == 2
