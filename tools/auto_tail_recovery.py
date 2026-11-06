@@ -39,85 +39,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from category_priors.class_posterior import ALIAS, load_fusion_priors  # noqa: E402
-
-
-def components_ratio(points: np.ndarray, voxel: float = 0.02) -> float:
-    """Share of the points in the largest 6-connected voxel component."""
-    if len(points) == 0:
-        return 0.0
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-
-    cells = np.floor(points / voxel).astype(np.int64)
-    unique, inverse = np.unique(cells, axis=0, return_inverse=True)
-    inverse = np.asarray(inverse).reshape(-1)
-    lut = {tuple(cell): position for position, cell in enumerate(unique)}
-    rows, cols = [], []
-    for position, cell in enumerate(unique):
-        for axis in range(3):
-            neighbour = list(cell)
-            neighbour[axis] += 1
-            other = lut.get(tuple(neighbour))
-            if other is not None:
-                rows.append(position)
-                cols.append(other)
-    graph = coo_matrix((np.ones(len(rows)), (rows, cols)),
-                       shape=(len(unique), len(unique)))
-    _, label = connected_components(graph, directed=False)
-    counts = np.bincount(label)
-    return float(counts.max() / max(len(unique), 1))
-
-
-def grow(xyz: np.ndarray, features: np.ndarray, seed: np.ndarray, radius: float,
-         threshold: float, tree, step: float = 0.05) -> np.ndarray:
-    """Breadth-first expansion by feature continuity, capped by a radius."""
-    centre = xyz[seed].mean(axis=0)
-    prototype = features[seed].mean(axis=0)
-    prototype = prototype / max(np.linalg.norm(prototype), 1e-8)
-    selected = set(int(value) for value in seed)
-    frontier = list(seed)
-    while frontier:
-        batch = np.asarray(frontier[:1500])
-        frontier = frontier[1500:]
-        if not len(batch):
-            break
-        neighbours = tree.query_ball_point(xyz[batch], r=step)
-        candidates = np.unique(np.concatenate([np.asarray(v) for v in neighbours]))
-        candidates = candidates[~np.isin(candidates, list(selected))]
-        if not len(candidates):
-            continue
-        candidates = candidates[np.linalg.norm(xyz[candidates] - centre, axis=1) <= radius]
-        if not len(candidates):
-            continue
-        accepted = candidates[(features[candidates] @ prototype) >= threshold]
-        if len(accepted):
-            selected.update(int(value) for value in accepted)
-            frontier.extend(accepted.tolist())
-    return np.asarray(sorted(selected))
-
-
-def class_radius(semantic: np.ndarray, members: np.ndarray, label_features: np.ndarray,
-                 priors) -> float:
-    """Half the typical diagonal of the seed's most likely class."""
-    if priors is None or label_features is None:
-        return 0.3
-    prototype = semantic[members].mean(axis=0)
-    prototype = prototype / max(np.linalg.norm(prototype), 1e-8)
-    candidates = priors.candidates
-    index = {name: position for position, name in enumerate(candidates)}
-    best, best_score = None, -np.inf
-    table = label_features / np.maximum(np.linalg.norm(label_features, axis=1, keepdims=True), 1e-8)
-    similarity = table @ prototype
-    for position, name in enumerate(candidates):
-        if name not in index:
-            continue
-        score = float(similarity[priors.semantic_columns[position]])
-        if score > best_score:
-            best, best_score = position, score
-    if best is None:
-        return 0.3
-    diagonal = float(np.linalg.norm(np.exp(priors.mean[priors.prior_columns[best]])))
-    return max(0.08, min(1.0, 0.5 * diagonal))
+from tools.recovery_core import (add_only, class_radius, components_ratio,  # noqa: E402
+                                 grow, protected_split)
 
 
 def main() -> int:
@@ -242,33 +165,19 @@ def main() -> int:
                 class_radius(semantic, members, label_features, priors)
             final = grow(xyz, features, members, radius, args.feature_threshold, tree)
         final = final[~np.isin(final, np.concatenate(claimed) if claimed else np.zeros(0, np.int64))]
-        free = final[points_free[final]]
-        stolen = []
+        free = add_only(final, labels)
+        region = None
         if args.allow_split and splits < args.max_splits:
             # the seed grew into a host: carve the grown region out if the host stays intact
             taken = final[~points_free[final]]
             if len(taken) >= args.min_new_points:
-                host_ids, host_counts = np.unique(labels[taken], return_counts=True)
-                order = np.argsort(-host_counts)
-                for position in order:
-                    host_id = int(host_ids[position])
-                    if host_id < 0:
-                        continue
-                    region = taken[labels[taken] == host_id]
-                    host_members = existing[host_id]
-                    if len(host_members) < args.host_factor * max(len(region), 1):
-                        continue
-                    remainder = np.setdiff1d(host_members, region)
-                    if len(remainder) < 100:
-                        continue
-                    if components_ratio(xyz[remainder]) < args.host_connectivity:
-                        continue
-                    if components_ratio(xyz[region]) < args.min_connectivity:
-                        continue
-                    stolen.append(region)
+                region = protected_split(xyz, labels, taken, existing,
+                                         host_factor=args.host_factor,
+                                         host_connectivity=args.host_connectivity,
+                                         min_connectivity=args.min_connectivity)
+                if region is not None:
                     splits += 1
-                    break
-        final = np.concatenate([free] + stolen) if stolen else free
+        final = np.concatenate([free, region]) if region is not None else free
         if len(final) < args.min_new_points:
             continue
         claimed.append(final)
