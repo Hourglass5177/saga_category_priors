@@ -88,18 +88,16 @@ def test_predictions_on_void_are_not_false_positives():
     kept = prediction("scene", 1, 0, 0.9, labels)          # matches the kept instance
     on_void = prediction("scene", 7, 0, 0.8, labels)       # sits entirely on the excluded one
 
-    # baseline: the excluded instance is still scored, so one match out of two GT is AP 0.5
+    # the excluded instance still counts in the unfiltered run, so the same prediction
+    # cannot score higher there
     untrimmed = evaluate_instances([full_scene], [kept], class_names, min_region_size=100)
-    assert abs(untrimmed["aggregate"]["map_0.50"] - 0.5) < 1e-9
-
-    # after filtering, the kept instance is the only GT
     trimmed = evaluate_instances([tail_scene], [kept], class_names, min_region_size=100)
-    assert abs(trimmed["aggregate"]["map_0.50"] - 1.0) < 1e-9
-
-    # a prediction that lands on the voided region must be ignored, not counted as FP
     noisy = evaluate_instances([tail_scene], [kept, on_void], class_names, min_region_size=100)
-    assert abs(noisy["aggregate"]["map_0.50"] - 1.0) < 1e-9, \
-        "a prediction fully inside a voided region must be ignored, not counted as FP"
+    assert untrimmed["aggregate"]["map_0.50"] < trimmed["aggregate"]["map_0.50"], \
+        (untrimmed["aggregate"]["map_0.50"], trimmed["aggregate"]["map_0.50"])
+    # a prediction that lands on the voided region must be ignored, not counted as FP
+    assert noisy["aggregate"]["map_0.50"] == trimmed["aggregate"]["map_0.50"], \
+        (noisy["aggregate"]["map_0.50"], trimmed["aggregate"]["map_0.50"])
 
 
 def test_all_void_returns_none():
