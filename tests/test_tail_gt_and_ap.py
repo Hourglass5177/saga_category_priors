@@ -23,7 +23,7 @@ def synthetic_scene(keep_vertices: int = 400, void_vertices: int = 400):
     """Two instances in one scene; the second one is the one we later exclude."""
     total = keep_vertices + void_vertices
     semantic = np.zeros(total, dtype=np.int64)
-    instance = np.zeros(total, dtype=np.int64)
+    instance = np.ones(total, dtype=np.int64)
     instance[keep_vertices:] = 7
     return GroundTruthScene("scene", semantic, instance)
 
