@@ -91,10 +91,10 @@ def main() -> int:
                 "dims_m": [round(float(value), 3) for value in dims],
                 "geometry_only": ranked(geometry, names)[:8],
                 "geometry_plus_global": ranked(geometry + 0.5 * global_frequency, names)[:8],
-                "cup_rank_geometry": int(np.argsort(-geometry).tolist().index("cup")) + 1
+                "cup_rank_geometry": int([name for name, _ in ranked(geometry, names)].index("cup")) + 1
                 if "cup" in names else None,
-                "cup_rank_with_frequency": int(np.argsort(
-                    -(geometry + 0.5 * global_frequency)).tolist().index("cup")) + 1
+                "cup_rank_with_frequency": int([name for name, _ in ranked(
+                    geometry + 0.5 * global_frequency, names)].index("cup")) + 1
                 if "cup" in names else None,
             }
 
