@@ -142,6 +142,11 @@ def main() -> int:
     parser.add_argument("--fixed-radius", type=float, default=0.2)
     parser.add_argument("--feature-threshold", type=float, default=0.85)
     parser.add_argument("--min-new-points", type=int, default=30)
+    parser.add_argument("--class-source", choices=("semantic", "fused", "geometry"),
+                        default="semantic",
+                        help="geometry uses the size/shape prior plus class frequency only; "
+                             "the recovered blobs are compact, where that beats the smoothed "
+                             "semantic channel")
     parser.add_argument("--allow-split", action="store_true",
                         help="let a seed take points away from an existing instance")
     parser.add_argument("--host-factor", type=float, default=4.0,
@@ -168,7 +173,7 @@ def main() -> int:
     semantic = read_ply_features(root / "saga/contrastive_feature_point_cloud.ply", SEMANTIC_PREFIX)
     semantic = semantic / np.maximum(np.linalg.norm(semantic, axis=1, keepdims=True), 1e-8)
     label_features = np.load(args.label_features) if args.label_features.is_file() else None
-    priors = load_fusion_priors(args.priors) if args.mode == "m2" else None
+    priors = load_fusion_priors(args.priors) if (args.mode == "m2" or args.class_source != "semantic") else None
 
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     labels = np.asarray(baseline["point_labels"], dtype=np.int64)
@@ -267,8 +272,27 @@ def main() -> int:
         if len(final) < args.min_new_points:
             continue
         claimed.append(final)
-        class_name, confidence = assign_classes(semantic, label_features, final,
-                                                xyz=xyz, fusion=priors)
+        if args.class_source == "geometry" and priors is not None:
+            # the size/shape prior is defined on whole objects and these blobs are compact,
+            # which is exactly the regime where it beats the smoothed semantic channel
+            from category_priors.class_posterior import gaussian_logpdf
+
+            points = xyz[final]
+            centred = points - points.mean(axis=0)
+            _, _, vt = np.linalg.svd(centred, full_matrices=False)
+            projected = centred @ vt.T
+            dims = np.sort(projected.max(axis=0) - projected.min(axis=0))[::-1]
+            geometry = gaussian_logpdf(np.log(np.maximum(dims, 1e-4)),
+                                       priors.mean, priors.covariance)[priors.prior_columns]
+            scores = geometry + priors.frequency
+            best = int(np.argmax(scores))
+            shifted = np.exp(scores - scores.max())
+            class_name = priors.candidates[best]
+            confidence = float(shifted[best] / max(shifted.sum(), 1e-12))
+        else:
+            class_name, confidence = assign_classes(
+                semantic, label_features, final, xyz=xyz,
+                fusion=priors if args.class_source == "fused" else None)
         new_instances[next_id] = {"members": final, "class": class_name,
                                   "score": round(float(confidence), 4)}
         next_id += 1
