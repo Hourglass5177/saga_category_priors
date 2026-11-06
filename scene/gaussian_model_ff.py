@@ -22,18 +22,19 @@ def knn_indices(query: torch.Tensor, reference: torch.Tensor, K: int) -> torch.T
 
     ``pytorch3d`` is not installable on every machine this repository runs on (the
     cluster has no network access), and the feature smoothing only needs the indices.
-    The fallback computes them with chunked ``cdist`` so a 150k-Gaussian scene stays
-    inside a few hundred MB instead of materialising the full Q x R matrix.
+    The fallback builds a scipy KD-tree: these reconstructions reach three million
+    Gaussians, where a dense ``cdist`` would need 9e12 entries, while a KD-tree answers
+    the same query in seconds on the CPU and the indices are small enough to move back.
     """
     if pytorch3d is not None:
         return pytorch3d.ops.knn_points(query.unsqueeze(0), reference.unsqueeze(0),
                                         K=K).idx.squeeze(0)
-    step = max(1, int(50_000_000 // max(reference.shape[0], 1)))
-    out = torch.empty((query.shape[0], K), dtype=torch.long, device=query.device)
-    for start in range(0, query.shape[0], step):
-        block = query[start:start + step]
-        out[start:start + step] = torch.cdist(block, reference).topk(K, largest=False).indices
-    return out
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(reference.detach().cpu().numpy())
+    _, indices = tree.query(query.detach().cpu().numpy(), k=K, workers=-1)
+    indices = np.atleast_2d(np.asarray(indices, dtype=np.int64))
+    return torch.from_numpy(indices).to(query.device)
 
 
 from utils.general_utils import inverse_sigmoid, get_expon_lr_func, build_rotation
