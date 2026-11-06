@@ -96,9 +96,12 @@ def host_scene(with_tiny: bool = False):
     if with_tiny:
         block = grid_box((0.05, 0.05, 0.05), spacing=0.0125, origin=(0.8, 0.05, 0.05))
     else:
-        # 0.24 m longest extent: inside the cup window (0.238 m diagonal) and the
-        # admitted class whose ratio sits closest to 1
-        block = grid_box((0.24, 0.195, 0.12), spacing=0.015, origin=(0.7, 0.02, 0.0))
+        # 0.174 m longest extent == exp(cup.mean[0]), so the block is an exact cup and
+        # no other class sits closer to a ratio of one. The old fixture used 0.24 m,
+        # which only looked like a cup while the rule compared against the cube
+        # diagonal; against the typical longest edge it is 1.38x a cup and 0.78x a
+        # telephone.
+        block = grid_box((0.174, 0.14, 0.09), spacing=0.015, origin=(0.7, 0.02, 0.0))
     groups.append((block, 2))
     points, features, labels = assemble(groups)
     members = np.arange(offset, offset + len(block))
