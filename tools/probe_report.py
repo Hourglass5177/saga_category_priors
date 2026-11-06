@@ -30,6 +30,9 @@ def main() -> int:
     parser.add_argument("--saga-root", type=Path, required=True)
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--iou", type=float, default=0.25)
+    parser.add_argument("--evaluable-only", action="store_true",
+                        help="count only GT instances carrying a taxonomy class; the old "
+                             "behaviour included out-of-vocabulary ones and inflated the tail denominator")
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -52,14 +55,18 @@ def main() -> int:
         mapped = np.isfinite(distance)
         gaussian_instance = np.zeros(len(xyz), dtype=np.int64)
         gaussian_instance[mapped] = ground.instance[nearest[mapped]]
-        prepared[scene] = gaussian_instance
+        # an instance is only evaluable if at least one of its vertices carries a class
+        # from the taxonomy; the rest belong to classes the protocol cannot score
+        evaluable = {int(value) for value in np.unique(ground.instance[ground.instance >= 0])
+                     if np.any((ground.instance == value) & (ground.semantic >= 0))}
+        prepared[scene] = (gaussian_instance, evaluable)
 
     buckets = {"<1500": [0, 1500], "1500-5000": [1500, 5000], ">=5000": [5000, 10 ** 12]}
     report = {}
     for arm in args.arms:
         totals = {"instances": 0, "matched": 0}
         bucket_rows = {name: {"total": 0, "hit": 0} for name in buckets}
-        for scene, truth in prepared.items():
+        for scene, (truth, evaluable) in prepared.items():
             path = args.predictions / arm / scene / "output.json"
             if not path.is_file():
                 continue
@@ -67,6 +74,8 @@ def main() -> int:
             predicted = sorted(int(v) for v in np.unique(labels) if v >= 0)
             support = np.bincount(truth[truth > 0], minlength=int(truth.max()) + 1)
             truth_ids = sorted(int(v) for v in np.unique(truth) if v > 0)
+            if args.evaluable_only:
+                truth_ids = [value for value in truth_ids if value in evaluable]
             intersection = {}
             for instance in predicted:
                 own = labels == instance
