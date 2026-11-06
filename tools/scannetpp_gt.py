@@ -270,6 +270,11 @@ def build_targets(
     counts = Counter(
         item["class_name"] for item in objects if item["class_name"] is not None
     )
+    # instance id -> class name, so an evaluator can ask "is this instance a cup?"
+    # without rebuilding the annotation order itself
+    instance_names = ["<background>"] * (len(objects) + 1)
+    for item in objects:
+        instance_names[item["instance_id"]] = str(item["class_name"])
     per_class_counts: dict[str, int] = {}
     for name in names:
         if counts.get(name):
@@ -288,6 +293,7 @@ def build_targets(
         "ambiguous_vertices": int((lengths > 1).sum()),
         "unannotated_vertices": int((lengths == 0).sum()),
         "per_class_counts": per_class_counts,
+        "instance_classes": list(instance_names),
         "target_classes_present": {
             name: name in names for name in TARGET_CLASSES
         },
