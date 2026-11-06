@@ -46,7 +46,7 @@ def _overlaps(profile: str):
     raise ValueError(f"unknown profile: {profile}")
 
 
-def load(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
+def load(gt_dir: Path, prediction_dir: Path, saga_root: Path, scenes: list[str],
          radius: float) -> tuple[list, list, list[str]]:
     """Load GT and predictions once so the bootstrap only re-runs the AP loop."""
     from category_priors.evaluator import (load_ground_truth_npz, saga_scene_predictions)
@@ -54,10 +54,10 @@ def load(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
 
     taxonomy = load_taxonomy()
     identity = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
-    ground_truth, predictions, missing = [], [], []
+    ground_truth, instances, missing = [], [], []
     for scene in scenes:
         gt_path = gt_dir / f"{scene}.npz"
-        output = predictions / scene / "output.json"
+        output = prediction_dir / scene / "output.json"
         ply = saga_root / scene / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
         if not (gt_path.is_file() and output.is_file() and ply.is_file()):
             missing.append(scene)
@@ -71,8 +71,8 @@ def load(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
             raise SystemExit(f"{scene}: coordinate alignment gate failed "
                              f"({diagnostics['mapped_fraction']:.3f})")
         ground_truth.append(gt_scene)
-        predictions.extend(scene_predictions)
-    return ground_truth, predictions, missing
+        instances.extend(scene_predictions)
+    return ground_truth, instances, missing
 
 
 def bootstrap(ground_truth, predictions, class_names, overlaps, min_region_size: int,
