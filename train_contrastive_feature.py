@@ -26,7 +26,10 @@ import numpy as np
 
 import torch
 from torch import nn
-import pytorch3d.ops
+try:  # optional: the kNN fallback in scene/gaussian_model_ff.py covers its absence
+    import pytorch3d.ops
+except ImportError:
+    pytorch3d = None
 
 
 import time

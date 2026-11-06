@@ -15,6 +15,27 @@ try:
 except ImportError:
     pytorch3d = None
 import numpy as np
+
+
+def knn_indices(query: torch.Tensor, reference: torch.Tensor, K: int) -> torch.Tensor:
+    """K nearest ``reference`` points of every ``query`` point, shape ``(Q, K)``.
+
+    ``pytorch3d`` is not installable on every machine this repository runs on (the
+    cluster has no network access), and the feature smoothing only needs the indices.
+    The fallback computes them with chunked ``cdist`` so a 150k-Gaussian scene stays
+    inside a few hundred MB instead of materialising the full Q x R matrix.
+    """
+    if pytorch3d is not None:
+        return pytorch3d.ops.knn_points(query.unsqueeze(0), reference.unsqueeze(0),
+                                        K=K).idx.squeeze(0)
+    step = max(1, int(50_000_000 // max(reference.shape[0], 1)))
+    out = torch.empty((query.shape[0], K), dtype=torch.long, device=query.device)
+    for start in range(0, query.shape[0], step):
+        block = query[start:start + step]
+        out[start:start + step] = torch.cdist(block, reference).topk(K, largest=False).indices
+    return out
+
+
 from utils.general_utils import inverse_sigmoid, get_expon_lr_func, build_rotation
 from torch import nn
 import os
@@ -338,16 +359,8 @@ class FeatureGaussianModel:
     
     @torch.no_grad()
     def smooth_point_features(self, K = 16, smoothed_dim = 24):
-        if pytorch3d is None:
-            raise ImportError("pytorch3d is required for point-feature smoothing")
         if self.feature_smooth_map is None or self.feature_smooth_map["K"] != K:
-            xyz = self.get_xyz
-            nearest_k_idx = pytorch3d.ops.knn_points(
-                xyz.unsqueeze(0),
-                xyz.unsqueeze(0),
-                K=K,
-            ).idx.squeeze()
-            self.feature_smooth_map = {"K":K, "m":nearest_k_idx}
+            self.feature_smooth_map = {"K":K, "m":knn_indices(self.get_xyz, self.get_xyz, K)}
 
         cur_features = self._point_features
         cur_features[:, :smoothed_dim] = cur_features[self.feature_smooth_map["m"], :smoothed_dim].mean(dim = 1).detach()
@@ -355,8 +368,6 @@ class FeatureGaussianModel:
         self._point_features.data = cur_features
     
     def get_smoothed_point_features(self, K = 16, dropout = 0.5):
-        if pytorch3d is None:
-            raise ImportError("pytorch3d is required for point-feature smoothing")
         if K <= 1:
             return self._point_features
 
@@ -364,13 +375,7 @@ class FeatureGaussianModel:
 
         with torch.no_grad():
             if self.feature_smooth_map is None or self.feature_smooth_map["K"] != K:
-                xyz = self.get_xyz
-                nearest_k_idx = pytorch3d.ops.knn_points(
-                    xyz.unsqueeze(0),
-                    xyz.unsqueeze(0),
-                    K=K,
-                ).idx.squeeze()
-                self.feature_smooth_map = {"K":K, "m":nearest_k_idx}
+                self.feature_smooth_map = {"K":K, "m":knn_indices(self.get_xyz, self.get_xyz, K)}
 
         normed_features = torch.nn.functional.normalize(self._point_features, dim = -1, p = 2)
 
@@ -387,8 +392,6 @@ class FeatureGaussianModel:
     @torch.no_grad()
     def get_smoothed_point_features_chunked_cpu(self, K=16, chunk_size=32768):
         """Return the same KNN-smoothed features without a full-scene GPU map."""
-        if pytorch3d is None:
-            raise ImportError("pytorch3d is required for point-feature smoothing")
         if K <= 1:
             return self._point_features.detach().cpu().numpy()
         if chunk_size <= 0:
@@ -400,11 +403,8 @@ class FeatureGaussianModel:
         )
         for start in range(0, xyz.shape[0], chunk_size):
             stop = min(start + chunk_size, xyz.shape[0])
-            nearest_k_idx = pytorch3d.ops.knn_points(
-                xyz[start:stop].unsqueeze(0),
-                xyz.unsqueeze(0),
-                K=K,
-            ).idx.squeeze(0)
+            nearest_k_idx = knn_indices(xyz[start:stop], xyz, K)
+
             neighbor_features = torch.nn.functional.normalize(
                 self._point_features[nearest_k_idx], dim=-1, p=2
             )
@@ -415,8 +415,6 @@ class FeatureGaussianModel:
         return result
 
     def get_multi_resolution_smoothed_point_features(self, sample_rates = (0.1, 0.5, 1.5), Ks = (4,4,16), smooth_weights = None):
-        if pytorch3d is None:
-            raise ImportError("pytorch3d is required for point-feature smoothing")
         assert len(sample_rates) == len(Ks) and (smooth_weights is None or smooth_weights.shape[1] == len(Ks))
         
 
@@ -430,11 +428,8 @@ class FeatureGaussianModel:
 
                     pm = torch.rand(xyz.shape[0]) < r
 
-                    nearest_k_idx = pytorch3d.ops.knn_points(
-                        xyz.unsqueeze(0),
-                        xyz[pm].unsqueeze(0),
-                        K=k,
-                    ).idx.squeeze()
+                    nearest_k_idx = knn_indices(xyz, xyz[pm], k)
+
 
                     if len(self.multi_res_feature_smooth_map) <= i:
                         self.multi_res_feature_smooth_map.append({"rate":r, "K":k, "point_mask": pm, "m":nearest_k_idx})
