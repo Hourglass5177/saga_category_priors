@@ -80,7 +80,15 @@ def main() -> int:
     import colorsys
 
     runtime = build_args(args.scene_root)
-    model = GaussianModel(runtime.sh_degree)
+    # a scene's spherical-harmonic degree depends on how it was trained; the model rejects a
+    # ply whose f_rest count disagrees, so read the degree from the header instead of assuming
+    degree = runtime.sh_degree
+    with open(runtime.point_cloud_path, "rb") as handle:
+        header = handle.read(4096).decode("latin-1")
+    rest = header.count("f_rest_")
+    if rest:
+        degree = int(round((rest / 3 + 1) ** 0.5)) - 1
+    model = GaussianModel(degree)
     model.load_ply(runtime.point_cloud_path)
     cameras = _load_cameras(runtime)
 
