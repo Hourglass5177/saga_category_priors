@@ -87,22 +87,22 @@ def main() -> int:
     if len(points) == 0:
         raise SystemExit(f"instance {target} has no Gaussians")
 
-    # which camera sees the object best
-    best_camera, best_fraction = None, -1.0
-    for camera in cameras:
-        matrix = camera.world_view_transform.transpose(0, 1).cpu().numpy()
-        rotation, translation = matrix[:3, :3], matrix[:3, 3]
-        in_camera = points @ rotation.T + translation
-        depth = in_camera[:, 2]
-        valid = depth > 0.1
-        if valid.sum() < 10:
-            continue
-        projected = in_camera[valid] @ np.asarray(camera.full_proj_transform.cpu().numpy())[:3, :3].T
-        fraction = float(valid.mean())
-        if fraction > best_fraction:
-            best_fraction, best_camera = fraction, camera
-    if best_camera is None:
-        raise SystemExit("no camera sees this instance")
+    # which camera actually shows the object: render a mask per camera and count its pixels.
+    # Picking by "share of Gaussians in front of the camera" chose views where the object sat
+    # behind a wall or outside the frame, and the crop then failed.
+    target_colours = np.zeros((len(gt), 3), dtype=np.float32)
+    target_colours[gt == target] = np.array([1.0, 1.0, 1.0], dtype=np.float32)
+    target_override = torch.from_numpy(target_colours).cuda()
+    best_camera, best_pixels = None, 0
+    with torch.no_grad():
+        background = torch.zeros(3, dtype=torch.float32, device="cuda")
+        for camera in cameras:
+            mask = render(camera, model, runtime, background, override_color=target_override)["render"]
+            pixels = int((mask[0] > 0.6).sum().item())
+            if pixels > best_pixels:
+                best_pixels, best_camera = pixels, camera
+    if best_camera is None or best_pixels < 30:
+        raise SystemExit(f"instance {target} is not visible in any camera ({best_pixels} px)")
 
     with torch.no_grad():
         background = torch.zeros(3, dtype=torch.float32, device="cuda")
