@@ -49,16 +49,33 @@ def load_holdout(path: Path) -> set[str]:
     return set(scenes)
 
 
-def usable_columns(prior) -> dict[str, int]:
-    """Class name -> column, keeping only classes with real statistics."""
+def usable_columns(prior, path: Path | None = None) -> dict[str, int]:
+    """Class name -> column, keeping only classes with real statistics.
+
+    ``FusionPriors`` carries means and covariances but not the validity flags, so the
+    flags have to come from the file itself. Without this the old prior's wall and floor
+    rows -- zero samples, placeholder means of ``[1,1,1]`` -- keep competing as 1.7 m
+    classes, and a "gain" against them is coverage, not accuracy.
+    """
     import numpy as np
 
+    flags = {}
+    if path is not None and Path(path).is_file():
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        names = [str(name).lower() for name in raw.get("class_names", [])]
+        valid = raw.get("valid")
+        counts = raw.get("counts")
+        for index, name in enumerate(names):
+            usable = True
+            if valid is not None and not bool(valid[index]):
+                usable = False
+            if counts is not None and int(counts[index]) <= 0:
+                usable = False
+            flags.setdefault(name, usable)
     column = {}
-    valid = getattr(prior, "valid", None)
-    names = [str(name).lower() for name in prior.names]
     for name, index in zip(prior.candidates, prior.prior_columns):
-        if valid is not None and not bool(valid[index]):
-            continue                      # e.g. wall/floor in the old prior: no samples
+        if flags.get(name, True) is False:
+            continue
         if not np.isfinite(np.asarray(prior.mean[index], dtype=float)).all():
             continue
         column.setdefault(name, index)
