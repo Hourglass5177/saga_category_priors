@@ -96,7 +96,10 @@ def main() -> int:
             for radius in radii:
                 distance, nearest = cKDTree(coords).query(
                     xyz, k=1, distance_upper_bound=radius, workers=-1)
-                keep = np.isfinite(distance) & (ground.instance[nearest] == instance_id)
+                mapped = np.isfinite(distance)
+                # cKDTree reports len(coords) for the points it could not reach
+                nearest = np.where(mapped, nearest, 0)
+                keep = mapped & (ground.instance[nearest] == instance_id)
                 support = int(keep.sum())
                 extents = pca_extents(xyz[keep]) if support >= 3 else np.zeros(3)
                 entry[f"support_{radius}"] = support
