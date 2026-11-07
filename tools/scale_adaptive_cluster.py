@@ -207,26 +207,34 @@ def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, confi
 def assign(features: np.ndarray, xyz: np.ndarray, feature_centers: np.ndarray,
            xyz_centers: np.ndarray, ratio: float, threshold: float,
            chunk: int = 200_000, radii: np.ndarray | None = None,
-           radius_scale: float = 0.0) -> np.ndarray:
+           radius_scale: float = 0.0, radius_floor: float = 0.0) -> np.ndarray:
     """Replicate postprocess._assign_to_centers without torch.
 
-    ``radii`` caps how far each centre may reach: a cluster knows its own extent, so a cup's
-    centre cannot claim the table it stands on. Without the cap the softmax assigns by
-    relative similarity, and the surface around an object always wins some of its pixels.
+    With ``radii`` the spatial term becomes *relative*: distance is divided by the centre's
+    own radius, so a cup competes with the table it stands on in units of "how far outside my
+    own size am I", not in metres. That is what lets a small centre win its own footprint
+    instead of losing every point to the large neighbour. ``radius_floor`` keeps a handful of
+    points from defining an absurdly small radius.
     """
     if len(feature_centers) == 0:
         return np.full(len(features), -1, dtype=np.int64)
     labels = np.empty(len(features), dtype=np.int64)
-    gated = radii is not None and radius_scale > 0
+    scaled = None
+    if radii is not None:
+        scaled = np.maximum(radii, radius_floor) if radius_floor > 0 else radii
+        scaled = np.maximum(scaled, 1e-6)
     for start in range(0, len(features), chunk):
         stop = min(start + chunk, len(features))
         feature_similarity = np.clip(features[start:stop] @ feature_centers.T, -1.0, 1.0)
         spatial_distance = np.linalg.norm(
             xyz[start:stop, None, :] - xyz_centers[None, :, :], axis=-1)
-        spatial = np.exp(-spatial_distance)
+        if scaled is None:
+            spatial = np.exp(-spatial_distance)
+        else:
+            spatial = np.exp(-spatial_distance / scaled[None, :])
         hybrid = ratio * feature_similarity + (1.0 - ratio) * np.clip(spatial, 0.0, 1.0)
-        if gated:
-            outside = spatial_distance > (radius_scale * radii[None, :])
+        if scaled is not None and radius_scale > 0:
+            outside = (spatial_distance / scaled[None, :]) > radius_scale
             hybrid = np.where(outside, -1e9, hybrid)
         logits = hybrid * 10.0
         logits -= logits.max(axis=1, keepdims=True)
@@ -419,6 +427,8 @@ def main() -> int:
                         help="points sampled per tile (each tile gets its own HDBSCAN)")
     parser.add_argument("--center-merge", type=float, default=0.08,
                         help="hybrid distance below which two tiles' centres are the same object")
+    parser.add_argument("--assign-floor", type=float, default=0.0,
+                        help="minimum influence radius in metres, so a tiny cluster still owns its footprint")
     parser.add_argument("--assign-radius", type=float, default=0.0,
                         help="cap each centre's reach at this multiple of its cluster's own "
                              "radius (0 = off, the original soft assignment)")
@@ -463,10 +473,12 @@ def main() -> int:
         chunk = max(5_000, min(200_000, int(6e7 / max(len(feature_centers), 1))))
         assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
                           args.feature_ratio, args.instance_threshold, chunk=chunk,
-                          radii=tile_radii, radius_scale=args.assign_radius)
+                          radii=tile_radii, radius_scale=args.assign_radius,
+                          radius_floor=(args.assign_floor / max(float(span.max()), 1e-6)
+                                        if args.assign_floor > 0 else 0.0))
         tiling = {"tile_size": args.tile_size, "halo": args.tile_halo,
                   "tile_sample": args.tile_sample, "center_merge": args.center_merge,
-                  "assign_radius": args.assign_radius,
+                  "assign_radius": args.assign_radius, "assign_floor": args.assign_floor,
                   "centres": int(len(feature_centers)), "chunk": int(chunk)}
     else:
         picked = rng.choice(point_count, int(args.sample_num), replace=False)
