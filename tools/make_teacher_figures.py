@@ -87,8 +87,6 @@ def figure_prior(results: Path, output: Path) -> None:
     axis.set_ylim(0, 0.66)
     axis.set_ylabel("判类 top-1")
     axis.set_title("换知识源：总体 +17 点，目标八类 ±0", fontsize=11)
-    axis.text(0, 0.575, "+0.173", ha="center", fontsize=11, color=RED, weight="bold")
-    axis.text(1, 0.605, "±0", ha="center", fontsize=11, color=RED, weight="bold")
     axis.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0.0, 1.0))
     axis.spines[["top", "right"]].set_visible(False)
     figure.tight_layout()
