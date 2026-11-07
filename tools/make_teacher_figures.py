@@ -84,7 +84,7 @@ def figure_prior(results: Path, output: Path) -> None:
                       f"{bar.get_height():.3f}", ha="center", fontsize=9)
     axis.set_xticks(list(positions))
     axis.set_xticklabels(groups)
-    axis.set_ylim(0, 0.66)
+    axis.set_ylim(0, 0.78)
     axis.set_ylabel("判类 top-1")
     axis.set_title("换知识源：总体 +15 点，目标八类 ±0", fontsize=11)
     axis.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0.0, 1.0))
