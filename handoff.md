@@ -4,6 +4,23 @@
 >
 > **固定动作（被用户点过两次，务必执行）**：① 每完成一项立刻改任务清单，不攒到最后；② **每启动一个后台长任务，立即建定时提醒**（`schedule_create`），并在任务完成时删掉提醒；③ 每轮回复前扫一眼任务清单和提醒是否与实际状态一致。
 
+## 2026-11-07 12:30 给老师材料改版：真实渲染图版 + PDF
+
+`docs/给老师的一页材料.md` 已重写，并同时产出 `.docx` / `.pdf`（6 张图、2 张表）。
+**以真实渲染为主**，不只是统计图：
+
+- 图版一（ScanNet++ 人工精标）：RGB ｜ 真值（单独一本书）｜ A0（整个书架一个实例）；
+- 图版二（ScanNet）：RGB ｜ 真值（台面上的一只杯子）｜ A0（两只杯子连同台面一个实例）；
+- 四张统计图：分桶召回、先验换源、损失环节、两个排除性测量。
+
+新增工具：`tools/export_gt_labels.py`、`tools/make_example_plate.py`、`tools/make_teacher_doc.py`、
+`tools/make_teacher_figures.py`。渲染工具修了真问题：**ScanNet++ 模型球谐阶数与默认值不符**，
+改为从 PLY 头推断（`render_instances.py` 与图版工具都改了）。
+
+**数字对齐修正**：先验留出实验的"可用类"过滤器一直空转（`load_fusion_priors` 不暴露 valid/counts，
+调用处又漏传文件路径），wall/floor 这类零样本类仍在参与竞争。修好后分母 662→466，
+**总体增益 +17.3 → +15.0 点**，目标八类 micro 仍为 **±0**，结论不变。图与文档已同步。
+
 **还有个路径坑**：`tools/scale_adaptive_cluster.py` 硬编码读
 `<saga-root>/<scene>/output_models/point_cloud/iteration_30000/scene_point_cloud.ply`，
 而 `train_scene.py -m` 把模型写到我们指定的任意目录。新场景跑 A0 前必须先建软链：
