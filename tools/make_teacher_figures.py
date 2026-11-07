@@ -84,12 +84,12 @@ def figure_prior(results: Path, output: Path) -> None:
                       f"{bar.get_height():.3f}", ha="center", fontsize=9)
     axis.set_xticks(list(positions))
     axis.set_xticklabels(groups)
-    axis.set_ylim(0, 0.62)
+    axis.set_ylim(0, 0.66)
     axis.set_ylabel("判类 top-1")
     axis.set_title("换知识源：总体 +17 点，目标八类 ±0", fontsize=11)
-    axis.annotate("+0.173", xy=(0, 0.5), ha="center", fontsize=10, color=RED)
-    axis.annotate("±0", xy=(1, 0.585), ha="center", fontsize=10, color=RED)
-    axis.legend(frameon=False, fontsize=8, loc="upper left")
+    axis.text(0, 0.575, "+0.173", ha="center", fontsize=11, color=RED, weight="bold")
+    axis.text(1, 0.605, "±0", ha="center", fontsize=11, color=RED, weight="bold")
+    axis.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0.0, 1.0))
     axis.spines[["top", "right"]].set_visible(False)
     figure.tight_layout()
     figure.savefig(output / "fig2_prior.png")
@@ -107,7 +107,7 @@ def figure_funnel(results: Path, output: Path) -> None:
 
     stages = [
         ("A0 实际命中", 100.0 * baseline / total, f"{baseline}/{total}"),
-        ("即使选择完美\n的候选形成率", 100.0 * formation, f"≈{formation * total:.0f}/{total}"),
+        ("即使选择完美\n的候选上限", 100.0 * formation, f"{formation * total:.0f}/{total}（折算）"),
         ("有可用自动种子", 100.0 * usable / total, f"{usable}/{total}"),
     ]
     figure, axis = plt.subplots(figsize=(6.4, 2.8), dpi=200)
