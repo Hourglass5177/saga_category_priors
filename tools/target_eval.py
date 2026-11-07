@@ -89,6 +89,8 @@ def summarise(
     support: int = 1500,
     iou: float = 0.25,
     absorbed_fraction: float = 0.5,
+    formation: bool = False,
+    formation_purity: float = 0.5,
 ) -> dict:
     """Count hit / absorbed / missed per target class and support bucket.
 
@@ -118,6 +120,15 @@ def summarise(
                "missed": 0, "recall": 0.0}
         for name in target_classes
     }
+    if formation:
+        # "Formed" answers a different question than "hit": is there a prediction that is
+        # *mostly this object*, even if it only covers part of it? A long-tail object can be
+        # formed but not yet accurate, and that is the state the clustering experiment is
+        # trying to reach, so it gets its own counter instead of being read off IoU.
+        for bucket in bucket_rows.values():
+            bucket["formed"] = 0
+        for record in per_class.values():
+            record["formed"] = 0
     predicted_total = 0
     predicted_matched = 0
     large_total = 0
@@ -175,6 +186,13 @@ def summarise(
 
         best_iou = iou_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
         best_share = share_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
+        if formation and pred_ids.size:
+            purity_matrix = np.divide(
+                counts, pred_sizes[None, :],
+                out=np.zeros(counts.shape, dtype=np.float64), where=pred_sizes[None, :] > 0)
+            best_purity = purity_matrix.max(axis=1)
+        else:
+            best_purity = np.zeros(len(gt_ids))
 
         # Guardrail: large-instance recall is measured over every GT instance, any class.
         large = support_per_gt >= LARGE_SUPPORT
@@ -204,11 +222,18 @@ def summarise(
             bucket["hit"] += int(hit)
             bucket["absorbed"] += int(absorbed)
             bucket["missed"] += int(missed)
+            if formation:
+                formed = bool(best_purity[row] >= formation_purity)
+                bucket["formed"] += int(formed)
+                record["formed"] += int(formed)
 
     for record in per_class.values():
         record["recall"] = round(record["hit"] / record["gt"], 4) if record["gt"] else 0.0
     for bucket in bucket_rows.values():
         bucket["recall"] = round(bucket["hit"] / bucket["gt"], 4) if bucket["gt"] else 0.0
+        if formation:
+            bucket["formation"] = (round(bucket["formed"] / bucket["gt"], 4)
+                                   if bucket["gt"] else 0.0)
 
     target_instances = sum(record["gt"] for record in per_class.values())
     target_hit = sum(record["hit"] for record in per_class.values())
@@ -218,6 +243,11 @@ def summarise(
         "target_recall": round(target_hit / target_instances, 4) if target_instances else 0.0,
         "large_recall": round(large_hit / large_total, 4) if large_total else 0.0,
     }
+    if formation:
+        formed_total = sum(record["formed"] for record in per_class.values())
+        overall["formed"] = int(formed_total)
+        overall["formation_rate"] = (round(formed_total / target_instances, 4)
+                                     if target_instances else 0.0)
     return {
         "per_class": per_class,
         "buckets": bucket_rows,
@@ -320,6 +350,11 @@ def main() -> int:
     parser.add_argument("--absorbed-fraction", type=float, default=0.5,
                         help="fraction of a GT instance one prediction must cover to count as "
                              "absorption when there is no hit (default: 0.5)")
+    parser.add_argument("--formation", action="store_true",
+                        help="also report 'formed': a prediction that is mostly this target "
+                             "(|GT ∩ pred| / |pred| >= --formation-purity), regardless of IoU")
+    parser.add_argument("--formation-purity", type=float, default=0.5,
+                        help="purity a prediction needs to count as the target being formed")
     parser.add_argument("--output", type=Path, required=True,
                         help="path of the JSON report to write")
     args = parser.parse_args()
@@ -382,6 +417,8 @@ def main() -> int:
         support=args.support,
         iou=args.iou,
         absorbed_fraction=args.absorbed_fraction,
+        formation=args.formation,
+        formation_purity=args.formation_purity,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

@@ -82,6 +82,95 @@ def centers_of(features: np.ndarray, xyz: np.ndarray, labels: np.ndarray):
     return ids, feature_centers, xyz_centers
 
 
+def cluster_centers(features: np.ndarray, xyz: np.ndarray, take: int, minimum: int,
+                    min_samples: int, ratio: float, rng):
+    """Sample ``take`` points, cluster them and return centres with their support."""
+    from hdbscan import HDBSCAN
+
+    take = int(min(take, len(features)))
+    picked = rng.choice(len(features), take, replace=False)
+    distance = hybrid_distance(features[picked], xyz[picked], ratio)
+    labels = HDBSCAN(min_cluster_size=minimum, min_samples=min_samples,
+                     cluster_selection_epsilon=0.01, allow_single_cluster=False,
+                     metric="precomputed").fit_predict(distance)
+    del distance
+    ids, feature_centers, xyz_centers = centers_of(features[picked], xyz[picked], labels)
+    support = np.asarray([int((labels == cluster_id).sum()) for cluster_id in ids],
+                         dtype=np.int64)
+    return ids, feature_centers, xyz_centers, support
+
+
+def center_distance(feature_left: np.ndarray, xyz_left: np.ndarray,
+                    feature_right: np.ndarray, xyz_right: np.ndarray, ratio: float) -> float:
+    """Same hybrid the clustering uses, but between two centres instead of two samples."""
+    return float(ratio * (1.0 - float(feature_left @ feature_right))
+                 + (1.0 - ratio) * float(np.linalg.norm(xyz_left - xyz_right)))
+
+
+def merge_centers(feature_centers: np.ndarray, xyz_centers: np.ndarray, support: np.ndarray,
+                  ratio: float, threshold: float):
+    """Collapse the centres that two overlapping tiles produced for the same object.
+
+    Without this step a large object is cut at every tile boundary: each tile finds its own
+    cluster and the assignment then splits the object between them. Keeping the best
+    supported centre of a group is also what stops the tiled run from inflating the
+    instance count.
+    """
+    if len(feature_centers) == 0:
+        return feature_centers, xyz_centers, support
+    support = support.astype(np.int64).copy()
+    kept: list[int] = []
+    for index in np.argsort(-support, kind="stable"):
+        duplicate = False
+        for other in kept:
+            if center_distance(feature_centers[index], xyz_centers[index],
+                               feature_centers[other], xyz_centers[other], ratio) < threshold:
+                support[other] += support[index]
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append(int(index))
+    kept = np.asarray(kept, dtype=np.int64)
+    return feature_centers[kept], xyz_centers[kept], support[kept]
+
+
+def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, config: dict,
+                  minimum: int, min_samples: int, ratio: float, rng):
+    """Cluster inside metric tiles so a small object is sampled densely enough to form.
+
+    The baseline draws a single sample for the whole scene: at 10k points over 1.37M
+    Gaussians a 500-Gaussian object receives about four, and ``min_cluster_size=10`` then
+    guarantees it can never be a cluster. Sampling per tile raises the local rate by an
+    order of magnitude while keeping HDBSCAN's precomputed distance small. A halo makes an
+    object near a boundary whole on both sides; ``merge_centers`` then folds the duplicate
+    centres back together.
+    """
+    step = np.maximum(config["tile_size"] / np.maximum(span, 1e-6), 1e-9)
+    halo = np.maximum(config["halo"] / np.maximum(span, 1e-6), 0.0)
+    cells = np.floor(xyz / step).astype(np.int64)
+    collected = []
+    for cell in np.unique(cells, axis=0):
+        low = cell * step - halo
+        high = (cell + 1) * step + halo
+        inside = np.flatnonzero(np.all((xyz >= low) & (xyz <= high), axis=1))
+        if len(inside) < max(minimum * 3, 200):
+            continue
+        _, feature_centers, xyz_centers, support = cluster_centers(
+            features[inside], xyz[inside], config["tile_sample"], minimum, min_samples,
+            ratio, rng)
+        if len(feature_centers):
+            collected.append((feature_centers, xyz_centers, support))
+    if not collected:
+        empty = np.zeros((0, features.shape[1]))
+        return [], empty, np.zeros((0, xyz.shape[1])), np.zeros(0, dtype=np.int64)
+    feature_centers = np.concatenate([item[0] for item in collected])
+    xyz_centers = np.concatenate([item[1] for item in collected])
+    support = np.concatenate([item[2] for item in collected])
+    feature_centers, xyz_centers, support = merge_centers(
+        feature_centers, xyz_centers, support, ratio, config["center_merge"])
+    return list(range(len(feature_centers))), feature_centers, xyz_centers, support
+
+
 def assign(features: np.ndarray, xyz: np.ndarray, feature_centers: np.ndarray,
            xyz_centers: np.ndarray, ratio: float, threshold: float,
            chunk: int = 200_000) -> np.ndarray:
@@ -277,6 +366,15 @@ def main() -> int:
     parser.add_argument("--two-pass", action="store_true", help="baseline clustering stays as the backbone; a second small-scale pass runs on the leftover points")
     parser.add_argument("--max-clusters", type=int, default=0,
                         help="keep only the largest N accepted clusters (0 = no limit)")
+    parser.add_argument("--tile-size", type=float, default=0.0,
+                        help="cluster inside metric tiles of this side (metres); 0 = the "
+                             "original whole-scene 10k sample")
+    parser.add_argument("--tile-halo", type=float, default=0.6,
+                        help="metres each tile is grown by, so a boundary object appears whole")
+    parser.add_argument("--tile-sample", type=int, default=2000,
+                        help="points sampled per tile (each tile gets its own HDBSCAN)")
+    parser.add_argument("--center-merge", type=float, default=0.05,
+                        help="hybrid distance below which two tiles' centres are the same object")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -299,24 +397,47 @@ def main() -> int:
     normalized_xyz = unit_cube(xyz)
 
     rng = np.random.default_rng(args.seed)
-    picked = rng.choice(point_count, int(args.sample_num), replace=False)
-    sampled_features = normalized_features[picked]
-    sampled_xyz = normalized_xyz[picked]
 
     minimum = 10 if (args.mode == "a0" or args.two_pass) else int(args.min_size)
-    distance = hybrid_distance(sampled_features, sampled_xyz, args.feature_ratio)
     min_samples = minimum if args.min_samples is None else int(args.min_samples)
-    labels = HDBSCAN(min_cluster_size=minimum, min_samples=min_samples,
-                     cluster_selection_epsilon=0.01, allow_single_cluster=False,
-                     metric="precomputed").fit_predict(distance)
-    del distance
-    ids, feature_centers, xyz_centers = centers_of(sampled_features, sampled_xyz, labels)
-    assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
-                      args.feature_ratio, args.instance_threshold)
+
+    tiling = None
+    if args.tile_size > 0:
+        span = xyz.max(axis=0) - xyz.min(axis=0)
+        ids, feature_centers, xyz_centers, tile_support = tiled_centers(
+            normalized_features, normalized_xyz, span,
+            {"tile_size": args.tile_size, "halo": args.tile_halo,
+             "tile_sample": args.tile_sample, "center_merge": args.center_merge},
+            minimum, min_samples, args.feature_ratio, rng)
+        sampled_labels = None
+        support_override = tile_support
+        # more centres than the baseline, so the assignment is chunked to keep the
+        # per-chunk similarity matrix bounded instead of dropping centres
+        chunk = max(5_000, min(200_000, int(6e7 / max(len(feature_centers), 1))))
+        assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
+                          args.feature_ratio, args.instance_threshold, chunk=chunk)
+        tiling = {"tile_size": args.tile_size, "halo": args.tile_halo,
+                  "tile_sample": args.tile_sample, "center_merge": args.center_merge,
+                  "centres": int(len(feature_centers)), "chunk": int(chunk)}
+    else:
+        picked = rng.choice(point_count, int(args.sample_num), replace=False)
+        sampled_features = normalized_features[picked]
+        sampled_xyz = normalized_xyz[picked]
+        distance = hybrid_distance(sampled_features, sampled_xyz, args.feature_ratio)
+        labels = HDBSCAN(min_cluster_size=minimum, min_samples=min_samples,
+                         cluster_selection_epsilon=0.01, allow_single_cluster=False,
+                         metric="precomputed").fit_predict(distance)
+        del distance
+        ids, feature_centers, xyz_centers = centers_of(sampled_features, sampled_xyz, labels)
+        sampled_labels = labels
+        support_override = None
+        assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
+                          args.feature_ratio, args.instance_threshold)
 
     report, keeps, member_sets = [], [], {}
 
-    def collect(assigned_map: np.ndarray, cluster_ids, sampled_labels, stage: int) -> None:
+    def collect(assigned_map: np.ndarray, cluster_ids, sampled_labels, stage: int,
+                support_override=None) -> None:
         for center_index, cluster_id in enumerate(cluster_ids):
             members = np.flatnonzero(assigned_map == center_index)
             count = int(len(members))
@@ -326,7 +447,10 @@ def main() -> int:
             low = points.min(axis=0)
             high = points.max(axis=0)
             extent = float(np.linalg.norm(high - low))
-            support = int((sampled_labels == cluster_id).sum())
+            if support_override is None:
+                support = int((sampled_labels == cluster_id).sum())
+            else:
+                support = int(support_override[center_index])
             row = {"center": center_index, "cluster": int(cluster_id), "stage": stage,
                    "support": support, "members": count, "extent": round(extent, 4),
                    "connectivity": round(connectivity_ratio(points), 3),
@@ -334,7 +458,7 @@ def main() -> int:
             member_sets[id(row)] = members
             report.append(row)
 
-    collect(assigned, ids, labels, 1)
+    collect(assigned, ids, sampled_labels, 1, support_override=support_override)
 
     stage2_note = None
     if args.two_pass:
@@ -504,11 +628,14 @@ def main() -> int:
         next_id += 1
     payload["point_labels"] = point_labels.tolist()
     payload["instances"] = instances
+    if tiling is not None:
+        payload["tiling"] = tiling
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "output.json").write_text(json.dumps(payload), encoding="utf-8")
     summary = {"scene": args.scene, "mode": args.mode, "two_pass": bool(args.two_pass),
                "gaussians": int(point_count), "clusters": len(report),
                "accepted": len(keeps), "second_stage": stage2_note, "splits": len(splits),
+               "tiling": tiling,
                "k_hat": {"intercept": round(intercept, 4), "slope": round(slope, 4)},
                "rows": report}
     (args.out / "clusters.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
