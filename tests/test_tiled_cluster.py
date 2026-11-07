@@ -142,9 +142,11 @@ def test_a_large_object_keeps_one_instance():
     assigned = run_assign(normalized_xyz, features, ids, fc, xc)
     for value in (1, 2):
         own = np.flatnonzero(labels == value)
-        counts = np.bincount(assigned[own], minlength=len(fc) + 1)
+        inside = assigned[own][assigned[own] >= 0]
+        assert len(inside) > 0, value
+        counts = np.bincount(inside, minlength=len(fc))
         shares = counts / max(len(own), 1)
-        assert len(ids) == 0 or shares.max() >= 0.7, (value, shares.max())
+        assert shares.max() >= 0.7, (value, float(shares.max()))
 
 
 def test_cluster_centers_is_deterministic():
