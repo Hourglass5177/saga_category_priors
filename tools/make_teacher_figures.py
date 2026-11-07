@@ -66,8 +66,8 @@ def figure_buckets(results: Path, output: Path) -> None:
 
 def figure_prior(results: Path, output: Path) -> None:
     """The prior swap: a large overall gain, nothing on the target classes."""
-    block = load(results / "prior-holdout-v2.json")
-    groups = ["全部可打分实例\n(662)", "目标八类\n(122)"]
+    block = load(results / "prior-holdout.json")
+    groups = ["两先验共有的可打分实例\n(466)", "目标八类\n(122)"]
     old = [block["v2"]["top1_micro"], block["v2"]["target_top1_micro"]]
     new = [block["v3_holdout"]["top1_micro"], block["v3_holdout"]["target_top1_micro"]]
 
@@ -86,7 +86,7 @@ def figure_prior(results: Path, output: Path) -> None:
     axis.set_xticklabels(groups)
     axis.set_ylim(0, 0.66)
     axis.set_ylabel("判类 top-1")
-    axis.set_title("换知识源：总体 +17 点，目标八类 ±0", fontsize=11)
+    axis.set_title("换知识源：总体 +15 点，目标八类 ±0", fontsize=11)
     axis.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0.0, 1.0))
     axis.spines[["top", "right"]].set_visible(False)
     figure.tight_layout()
