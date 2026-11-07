@@ -189,8 +189,8 @@ def main() -> int:
     from category_priors.class_posterior import load_fusion_priors
     v2 = load_fusion_priors(args.v2)
     v3 = load_fusion_priors(holdout_path)
-    v2_usable = usable_columns(v2)
-    v3_usable = usable_columns(v3)
+    v2_usable = usable_columns(v2, args.v2)
+    v3_usable = usable_columns(v3, holdout_path)
     # one ruler: only classes both priors can actually score enter the accuracy test.
     # A class the old prior never measured (wall, floor) is coverage, not an error.
     shared = [name for name in v2_usable if name in v3_usable]
