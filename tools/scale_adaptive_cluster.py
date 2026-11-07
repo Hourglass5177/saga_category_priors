@@ -84,7 +84,7 @@ def centers_of(features: np.ndarray, xyz: np.ndarray, labels: np.ndarray):
 
 def cluster_centers(features: np.ndarray, xyz: np.ndarray, take: int, minimum: int,
                     min_samples: int, ratio: float, rng):
-    """Sample ``take`` points, cluster them and return centres with their support."""
+    """Sample ``take`` points, cluster them, return centres, support and their own radius."""
     from hdbscan import HDBSCAN
 
     take = int(min(take, len(features)))
@@ -97,7 +97,15 @@ def cluster_centers(features: np.ndarray, xyz: np.ndarray, take: int, minimum: i
     ids, feature_centers, xyz_centers = centers_of(features[picked], xyz[picked], labels)
     support = np.asarray([int((labels == cluster_id).sum()) for cluster_id in ids],
                          dtype=np.int64)
-    return ids, feature_centers, xyz_centers, support
+    # how far the cluster itself reaches (90th percentile, so a stray sample cannot inflate
+    # it): the assignment uses it as the centre's influence radius
+    radii = np.zeros(len(ids), dtype=np.float64)
+    for position, cluster_id in enumerate(ids):
+        members = xyz[picked][labels == cluster_id]
+        if len(members) > 1:
+            radii[position] = float(np.percentile(
+                np.linalg.norm(members - xyz_centers[position], axis=1), 90))
+    return ids, feature_centers, xyz_centers, support, radii
 
 
 def center_distance(feature_left: np.ndarray, xyz_left: np.ndarray,
@@ -108,7 +116,7 @@ def center_distance(feature_left: np.ndarray, xyz_left: np.ndarray,
 
 
 def merge_centers(feature_centers: np.ndarray, xyz_centers: np.ndarray, support: np.ndarray,
-                  ratio: float, threshold: float):
+                  radii: np.ndarray, ratio: float, threshold: float):
     """Fold the centres that overlapping tiles produced for the same object.
 
     Merging is transitive (union-find over the centre graph), not greedy: a 1-2 m object
@@ -118,7 +126,7 @@ def merge_centers(feature_centers: np.ndarray, xyz_centers: np.ndarray, support:
     from the table: the two are close in xyz but far in feature space.
     """
     if len(feature_centers) == 0:
-        return feature_centers, xyz_centers, support
+        return feature_centers, xyz_centers, support, radii
     count = len(feature_centers)
     parent = list(range(count))
 
@@ -146,13 +154,15 @@ def merge_centers(feature_centers: np.ndarray, xyz_centers: np.ndarray, support:
         groups.setdefault(find(index), []).append(index)
     kept: list[int] = []
     merged_support: list[int] = []
+    merged_radius: list[float] = []
     for members in groups.values():
         owner = int(max(members, key=lambda index: int(support[index])))
         kept.append(owner)
         merged_support.append(int(support[members].sum()))
+        merged_radius.append(float(max(radii[index] for index in members)))
     kept_array = np.asarray(kept, dtype=np.int64)
     return (feature_centers[kept_array], xyz_centers[kept_array],
-            np.asarray(merged_support, dtype=np.int64))
+            np.asarray(merged_support, dtype=np.int64), np.asarray(merged_radius))
 
 
 def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, config: dict,
@@ -176,35 +186,48 @@ def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, confi
         inside = np.flatnonzero(np.all((xyz >= low) & (xyz <= high), axis=1))
         if len(inside) < max(minimum * 3, 200):
             continue
-        _, feature_centers, xyz_centers, support = cluster_centers(
+        _, feature_centers, xyz_centers, support, radii = cluster_centers(
             features[inside], xyz[inside], config["tile_sample"], minimum, min_samples,
             ratio, rng)
         if len(feature_centers):
-            collected.append((feature_centers, xyz_centers, support))
+            collected.append((feature_centers, xyz_centers, support, radii))
     if not collected:
         empty = np.zeros((0, features.shape[1]))
-        return [], empty, np.zeros((0, xyz.shape[1])), np.zeros(0, dtype=np.int64)
+        return ([], empty, np.zeros((0, xyz.shape[1])), np.zeros(0, dtype=np.int64),
+                np.zeros(0))
     feature_centers = np.concatenate([item[0] for item in collected])
     xyz_centers = np.concatenate([item[1] for item in collected])
     support = np.concatenate([item[2] for item in collected])
-    feature_centers, xyz_centers, support = merge_centers(
-        feature_centers, xyz_centers, support, ratio, config["center_merge"])
-    return list(range(len(feature_centers))), feature_centers, xyz_centers, support
+    radii = np.concatenate([item[3] for item in collected])
+    feature_centers, xyz_centers, support, radii = merge_centers(
+        feature_centers, xyz_centers, support, radii, ratio, config["center_merge"])
+    return (list(range(len(feature_centers))), feature_centers, xyz_centers, support, radii)
 
 
 def assign(features: np.ndarray, xyz: np.ndarray, feature_centers: np.ndarray,
            xyz_centers: np.ndarray, ratio: float, threshold: float,
-           chunk: int = 200_000) -> np.ndarray:
-    """Replicate postprocess._assign_to_centers without torch."""
+           chunk: int = 200_000, radii: np.ndarray | None = None,
+           radius_scale: float = 0.0) -> np.ndarray:
+    """Replicate postprocess._assign_to_centers without torch.
+
+    ``radii`` caps how far each centre may reach: a cluster knows its own extent, so a cup's
+    centre cannot claim the table it stands on. Without the cap the softmax assigns by
+    relative similarity, and the surface around an object always wins some of its pixels.
+    """
     if len(feature_centers) == 0:
         return np.full(len(features), -1, dtype=np.int64)
     labels = np.empty(len(features), dtype=np.int64)
+    gated = radii is not None and radius_scale > 0
     for start in range(0, len(features), chunk):
         stop = min(start + chunk, len(features))
         feature_similarity = np.clip(features[start:stop] @ feature_centers.T, -1.0, 1.0)
-        spatial = np.exp(-np.linalg.norm(
-            xyz[start:stop, None, :] - xyz_centers[None, :, :], axis=-1))
+        spatial_distance = np.linalg.norm(
+            xyz[start:stop, None, :] - xyz_centers[None, :, :], axis=-1)
+        spatial = np.exp(-spatial_distance)
         hybrid = ratio * feature_similarity + (1.0 - ratio) * np.clip(spatial, 0.0, 1.0)
+        if gated:
+            outside = spatial_distance > (radius_scale * radii[None, :])
+            hybrid = np.where(outside, -1e9, hybrid)
         logits = hybrid * 10.0
         logits -= logits.max(axis=1, keepdims=True)
         confidence = np.exp(logits)
@@ -396,6 +419,9 @@ def main() -> int:
                         help="points sampled per tile (each tile gets its own HDBSCAN)")
     parser.add_argument("--center-merge", type=float, default=0.08,
                         help="hybrid distance below which two tiles' centres are the same object")
+    parser.add_argument("--assign-radius", type=float, default=0.0,
+                        help="cap each centre's reach at this multiple of its cluster's own "
+                             "radius (0 = off, the original soft assignment)")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -425,7 +451,7 @@ def main() -> int:
     tiling = None
     if args.tile_size > 0:
         span = xyz.max(axis=0) - xyz.min(axis=0)
-        ids, feature_centers, xyz_centers, tile_support = tiled_centers(
+        ids, feature_centers, xyz_centers, tile_support, tile_radii = tiled_centers(
             normalized_features, normalized_xyz, span,
             {"tile_size": args.tile_size, "halo": args.tile_halo,
              "tile_sample": args.tile_sample, "center_merge": args.center_merge},
@@ -436,9 +462,11 @@ def main() -> int:
         # per-chunk similarity matrix bounded instead of dropping centres
         chunk = max(5_000, min(200_000, int(6e7 / max(len(feature_centers), 1))))
         assigned = assign(normalized_features, normalized_xyz, feature_centers, xyz_centers,
-                          args.feature_ratio, args.instance_threshold, chunk=chunk)
+                          args.feature_ratio, args.instance_threshold, chunk=chunk,
+                          radii=tile_radii, radius_scale=args.assign_radius)
         tiling = {"tile_size": args.tile_size, "halo": args.tile_halo,
                   "tile_sample": args.tile_sample, "center_merge": args.center_merge,
+                  "assign_radius": args.assign_radius,
                   "centres": int(len(feature_centers)), "chunk": int(chunk)}
     else:
         picked = rng.choice(point_count, int(args.sample_num), replace=False)

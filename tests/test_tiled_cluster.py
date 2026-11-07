@@ -77,7 +77,7 @@ def test_global_sampling_cannot_form_the_blob():
     span = xyz.max(axis=0) - xyz.min(axis=0)
     normalized_xyz = unit_cube(xyz) * (span / max(span.max(), 1e-9))
     rng = np.random.default_rng(0)
-    ids, fc, xc, _ = cluster_centers(features, normalized_xyz, 2000, MIN_SIZE, MIN_SIZE,
+    ids, fc, xc, _, _ = cluster_centers(features, normalized_xyz, 2000, MIN_SIZE, MIN_SIZE,
                                     RATIO, rng)
     purity, _ = best_instance_for_blob(normalized_xyz, features, labels, ids, fc, xc)
     assert purity < 0.5, f"the blob formed even with global sampling (purity {purity:.2f})"
@@ -88,7 +88,7 @@ def test_tiled_sampling_forms_the_blob():
     span = xyz.max(axis=0) - xyz.min(axis=0)
     normalized_xyz = unit_cube(xyz) * (span / max(span.max(), 1e-9))
     rng = np.random.default_rng(0)
-    ids, fc, xc, support = tiled_centers(
+    ids, fc, xc, support, radii = tiled_centers(
         features, normalized_xyz, span,
         {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.08},
         MIN_SIZE, MIN_SIZE, RATIO, rng)
@@ -101,8 +101,8 @@ def test_merge_centers_collapses_duplicates():
     features = normalize_rows(np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]]))
     xyz = np.array([[0.0, 0.0], [0.001, 0.0], [0.9, 0.9]])
     support = np.array([5, 3, 4], dtype=np.int64)
-    merged_features, merged_xyz, merged_support = merge_centers(
-        features, xyz, support, RATIO, 0.05)
+    merged_features, merged_xyz, merged_support, merged_radii = merge_centers(
+        features, xyz, support, np.zeros(3), RATIO, 0.05)
     assert len(merged_features) == 2, len(merged_features)
     assert merged_support.max() == 8, merged_support     # the duplicate pair summed
 
@@ -111,7 +111,7 @@ def test_far_apart_centres_are_not_merged():
     features = normalize_rows(np.array([[1.0, 0.0], [0.0, 1.0]]))
     xyz = np.array([[0.0, 0.0], [0.5, 0.5]])
     support = np.array([5, 4], dtype=np.int64)
-    merged_features, _, _ = merge_centers(features, xyz, support, RATIO, 0.05)
+    merged_features, _, _, _ = merge_centers(features, xyz, support, np.zeros(2), RATIO, 0.05)
     assert len(merged_features) == 2
 
 
@@ -135,7 +135,7 @@ def test_a_large_object_keeps_one_instance():
     span = xyz.max(axis=0) - xyz.min(axis=0)
     normalized_xyz = unit_cube(xyz) * (span / max(span.max(), 1e-9))
     rng2 = np.random.default_rng(0)
-    ids, fc, xc, _ = tiled_centers(
+    ids, fc, xc, _, _ = tiled_centers(
         features, normalized_xyz, span,
         {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.08},
         MIN_SIZE, MIN_SIZE, RATIO, rng2)
