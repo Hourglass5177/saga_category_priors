@@ -109,29 +109,50 @@ def center_distance(feature_left: np.ndarray, xyz_left: np.ndarray,
 
 def merge_centers(feature_centers: np.ndarray, xyz_centers: np.ndarray, support: np.ndarray,
                   ratio: float, threshold: float):
-    """Collapse the centres that two overlapping tiles produced for the same object.
+    """Fold the centres that overlapping tiles produced for the same object.
 
-    Without this step a large object is cut at every tile boundary: each tile finds its own
-    cluster and the assignment then splits the object between them. Keeping the best
-    supported centre of a group is also what stops the tiled run from inflating the
-    instance count.
+    Merging is transitive (union-find over the centre graph), not greedy: a 1-2 m object
+    straddles several tiles, and the chain of near-identical centres along it has to collapse
+    into one, otherwise the assignment cuts the object at every tile boundary. The threshold
+    is the same hybrid distance the clustering uses, so a cup sitting on a table stays apart
+    from the table: the two are close in xyz but far in feature space.
     """
     if len(feature_centers) == 0:
         return feature_centers, xyz_centers, support
-    support = support.astype(np.int64).copy()
+    count = len(feature_centers)
+    parent = list(range(count))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        left, right = find(left), find(right)
+        if left != right:
+            parent[max(left, right)] = min(left, right)
+
+    similarity = feature_centers @ feature_centers.T
+    feature_distance = np.clip(1.0 - similarity, 0.0, None)
+    spacing = np.linalg.norm(xyz_centers[:, None, :] - xyz_centers[None, :, :], axis=-1)
+    upper = np.triu_indices(count, k=1)
+    hybrid = ratio * feature_distance[upper] + (1.0 - ratio) * spacing[upper]
+    for position in np.flatnonzero(hybrid < threshold):
+        union(int(upper[0][position]), int(upper[1][position]))
+
+    groups: dict[int, list[int]] = {}
+    for index in range(count):
+        groups.setdefault(find(index), []).append(index)
     kept: list[int] = []
-    for index in np.argsort(-support, kind="stable"):
-        duplicate = False
-        for other in kept:
-            if center_distance(feature_centers[index], xyz_centers[index],
-                               feature_centers[other], xyz_centers[other], ratio) < threshold:
-                support[other] += support[index]
-                duplicate = True
-                break
-        if not duplicate:
-            kept.append(int(index))
-    kept = np.asarray(kept, dtype=np.int64)
-    return feature_centers[kept], xyz_centers[kept], support[kept]
+    merged_support: list[int] = []
+    for members in groups.values():
+        owner = int(max(members, key=lambda index: int(support[index])))
+        kept.append(owner)
+        merged_support.append(int(support[members].sum()))
+    kept_array = np.asarray(kept, dtype=np.int64)
+    return (feature_centers[kept_array], xyz_centers[kept_array],
+            np.asarray(merged_support, dtype=np.int64))
 
 
 def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, config: dict,
@@ -373,7 +394,7 @@ def main() -> int:
                         help="metres each tile is grown by, so a boundary object appears whole")
     parser.add_argument("--tile-sample", type=int, default=2000,
                         help="points sampled per tile (each tile gets its own HDBSCAN)")
-    parser.add_argument("--center-merge", type=float, default=0.05,
+    parser.add_argument("--center-merge", type=float, default=0.08,
                         help="hybrid distance below which two tiles' centres are the same object")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

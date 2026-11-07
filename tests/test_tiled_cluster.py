@@ -90,7 +90,7 @@ def test_tiled_sampling_forms_the_blob():
     rng = np.random.default_rng(0)
     ids, fc, xc, support = tiled_centers(
         features, normalized_xyz, span,
-        {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.05},
+        {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.08},
         MIN_SIZE, MIN_SIZE, RATIO, rng)
     assert len(fc) > 0
     purity, coverage = best_instance_for_blob(normalized_xyz, features, labels, ids, fc, xc)
@@ -137,7 +137,7 @@ def test_a_large_object_keeps_one_instance():
     rng2 = np.random.default_rng(0)
     ids, fc, xc, _ = tiled_centers(
         features, normalized_xyz, span,
-        {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.05},
+        {"tile_size": 1.0, "halo": 0.3, "tile_sample": 2000, "center_merge": 0.08},
         MIN_SIZE, MIN_SIZE, RATIO, rng2)
     assigned = run_assign(normalized_xyz, features, ids, fc, xc)
     for value in (1, 2):
