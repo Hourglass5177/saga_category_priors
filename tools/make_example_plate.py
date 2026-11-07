@@ -155,7 +155,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     strip.save(args.output)
     print(f"{args.output}  (target {target}, absorbing prediction {absorbing}, "
-          f"camera sees {best_fraction:.0%} of its Gaussians)")
+          f"highlighted object covers {best_pixels} px)")
     return 0
 
 
