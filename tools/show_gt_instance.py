@@ -113,9 +113,13 @@ def main() -> int:
     source = None
     image_name = getattr(best_camera, "image_name", None)
     if image_name:
-        candidate = root / "fastRecon/dense/sparse/0/images" / Path(image_name).name
-        if candidate.is_file():
-            source = np.asarray(Image.open(candidate).convert("RGB"))
+        # the COLMAP camera keeps the name without an extension ("frame-000000")
+        folder = root / "fastRecon/dense/sparse/0/images"
+        for suffix in ("", ".jpg", ".png", ".JPG"):
+            candidate = folder / (Path(image_name).name + suffix)
+            if candidate.is_file():
+                source = np.asarray(Image.open(candidate).convert("RGB"))
+                break
 
     panels = []
     if source is not None:
