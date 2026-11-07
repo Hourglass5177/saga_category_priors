@@ -73,7 +73,16 @@ def main() -> int:
     from tools.render_instances import build_args
 
     runtime = build_args(args.scene_root)
-    model = GaussianModel(runtime.sh_degree)
+    # the Gaussians carry a spherical-harmonic degree that depends on how the scene was
+    # trained, and the model refuses a ply whose f_rest count does not match; read it off
+    # the header instead of assuming the runtime default
+    degree = runtime.sh_degree
+    with open(runtime.point_cloud_path, "rb") as handle:
+        header = handle.read(4096).decode("latin-1")
+    rest = header.count("f_rest_")
+    if rest:
+        degree = int(round((rest / 3 + 1) ** 0.5)) - 1
+    model = GaussianModel(degree)
     model.load_ply(runtime.point_cloud_path)
     cameras = _load_cameras(runtime)
 
