@@ -66,6 +66,7 @@ def score_source(seeds_path: Path, targets: list[dict], gt_dir: Path, saga_root:
         scene_proposals.sort(key=lambda item: (-int(item.get("agreement", 0)),
                                                -int(item.get("support", 0))))
 
+    cache: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     rows = []
     for target in targets:
         scene, instance = target["scene"], int(target["instance"])
@@ -76,7 +77,9 @@ def score_source(seeds_path: Path, targets: list[dict], gt_dir: Path, saga_root:
         if scene not in by_scene:
             rows.append(entry)
             continue
-        truth, support = scene_mapping(scene, gt_dir, saga_root)
+        if scene not in cache:
+            cache[scene] = scene_mapping(scene, gt_dir, saga_root)
+        truth, support = cache[scene]
         own = truth == instance
         size = int(support[instance]) if instance < len(support) else 0
         if size <= 0 or not own.any():
