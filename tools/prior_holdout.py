@@ -4,13 +4,16 @@ This is the question the whole prior swap exists to answer, and it can be asked 
 reconstructing anything: every ScanNet++ instance already carries a metric oriented
 bounding box, so class identification can be measured directly on the annotation.
 
-Two things have to be right for the answer to mean anything:
+Three things have to be right for the answer to mean anything:
 
-* **no leakage** -- the evaluation scenes must be excluded when fitting the prior being
+* **no leakage** -- every evaluation scene is excluded when fitting the prior being
   evaluated, otherwise v3 is scored on its own training data;
-* **one ruler** -- both priors are restricted to the classes they share, and both are
-  scored with the same rule (which class the box looks most like), so the comparison is
-  between priors and not between candidate lists.
+* **one ruler** -- both priors are restricted to the classes they *share and have real
+  statistics for*, and both are scored with the same rule (which class the box looks
+  most like). Classes the old prior never measured (wall, floor) are reported as
+  coverage expansion, not as an accuracy gain;
+* **honest denominators** -- an instance whose class is absent from the candidate set
+  cannot be predicted and must not be counted as a failure of the prior.
 
     python tools/prior_holdout.py --holdout-scenes scratch/E/shortlist.json \
         --output outputs/prior-holdout.json
@@ -36,41 +39,98 @@ TARGET_CLASSES = ("cup", "socket", "phone", "speaker", "switch", "book", "lamp",
 
 
 def load_holdout(path: Path) -> set[str]:
+    """Every scene the shortlist knows about, not just its top-ten recommendation."""
     payload = json.loads(path.read_text(encoding="utf-8"))
-    scenes = payload.get("recommended") or [item["sid"] for item in payload.get("scenes", [])]
+    scenes = [item["sid"] for item in payload.get("scenes", [])]
+    if not scenes:
+        scenes = payload.get("recommended") or []
     if not scenes:
         raise SystemExit("holdout file lists no scenes")
     return set(scenes)
 
 
-def evaluate(prior_path: Path, rows: list[dict], classes: list[str]) -> dict:
-    """Top-1 accuracy of one prior on the held-out instances."""
+def usable_columns(prior) -> dict[str, int]:
+    """Class name -> column, keeping only classes with real statistics."""
+    import numpy as np
+
+    column = {}
+    valid = getattr(prior, "valid", None)
+    names = [str(name).lower() for name in prior.names]
+    for name, index in zip(prior.candidates, prior.prior_columns):
+        if valid is not None and not bool(valid[index]):
+            continue                      # e.g. wall/floor in the old prior: no samples
+        if not np.isfinite(np.asarray(prior.mean[index], dtype=float)).all():
+            continue
+        column.setdefault(name, index)
+    return column
+
+
+def evaluate(prior_path: Path, rows: list[dict], shared: list[str]) -> dict:
+    """Top-1 per instance, plus the class the prior picked, so denominators can move."""
     from category_priors.class_posterior import gaussian_logpdf, load_fusion_priors
 
     prior = load_fusion_priors(prior_path)
-    column = {}
-    for name, index in zip(prior.candidates, prior.prior_columns):
-        column.setdefault(name, index)
-    usable = [name for name in classes if name in column]
+    columns = usable_columns(prior)
+    usable = [name for name in shared if name in columns]
     if not usable:
-        raise SystemExit(f"{prior_path} shares none of the candidate classes")
-    hits = 0
-    per_class: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "hit": 0})
+        raise SystemExit(f"{prior_path} shares none of the usable candidate classes")
+    picked = []
     for row in rows:
         dims = np.asarray(row["dimensions"], dtype=np.float64)
         scores = gaussian_logpdf(np.log(np.maximum(dims, 1e-4)), prior.mean, prior.covariance)
-        best = usable[int(np.argmax([scores[column[name]] for name in usable]))]
+        values = [scores[columns[name]] for name in usable]
+        picked.append(usable[int(np.argmax(values))])
+    return {"prior": str(prior_path), "candidates": usable, "picked": picked}
+
+
+def aggregate(result: dict, rows: list[dict], classes: list[str]) -> dict:
+    """Micro and macro accuracy over instances whose class the prior can actually name."""
+    picked = result["picked"]
+    per_class: dict[str, dict[str, int]] = defaultdict(lambda: {"n": 0, "hit": 0})
+    for row, chosen in zip(rows, picked):
+        if row["class"] not in result["candidates"]:
+            continue
         per_class[row["class"]]["n"] += 1
-        if best == row["class"]:
-            hits += 1
+        if chosen == row["class"]:
             per_class[row["class"]]["hit"] += 1
+    n = sum(v["n"] for v in per_class.values())
+    hits = sum(v["hit"] for v in per_class.values())
+    targets = {name: per_class[name] for name in classes if name in per_class}
+    target_n = sum(v["n"] for v in targets.values())
+    target_hits = sum(v["hit"] for v in targets.values())
+    rates = [v["hit"] / v["n"] for v in targets.values() if v["n"]]
     return {
-        "prior": str(prior_path),
-        "candidates": usable,
-        "instances": len(rows),
-        "top1": round(hits / max(len(rows), 1), 4),
+        "instances": n,
+        "top1_micro": round(hits / max(n, 1), 4),
         "per_class": {name: dict(values) for name, values in sorted(per_class.items())},
+        "target_classes": {
+            name: {**values, "rate": round(values["hit"] / max(values["n"], 1), 4)}
+            for name, values in sorted(targets.items())
+        },
+        "target_instances": target_n,
+        "target_top1_micro": round(target_hits / max(target_n, 1), 4),
+        "target_top1_macro": round(float(np.mean(rates)) if rates else 0.0, 4),
     }
+
+
+def read_instances(raw_root: Path, scene_ids: set[str] | None) -> list[dict]:
+    rows = []
+    for path in sorted(raw_root.glob("data/*/scans/segments_anno.json")):
+        sid = path.parents[1].name
+        if scene_ids is not None and sid not in scene_ids:
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        for group in payload.get("segGroups", []):
+            label = str(group.get("label", "")).strip().lower()
+            canonical = RAW_TO_CANONICAL.get(label)
+            axes = (group.get("obb") or {}).get("axesLengths")
+            if canonical is None or not axes or len(axes) != 3:
+                continue
+            dims = np.sort(np.asarray(axes, dtype=np.float64))[::-1]
+            if not np.isfinite(dims).all() or dims[2] < 0.005 or dims[0] > 20.0:
+                continue
+            rows.append({"scene": sid, "class": canonical, "dimensions": dims.tolist()})
+    return rows
 
 
 def main() -> int:
@@ -86,87 +146,74 @@ def main() -> int:
     args = parser.parse_args()
 
     holdout = load_holdout(args.holdout_scenes)
-    samples, _, _, files = collect_samples(args.raw_root, max_axis=20.0, min_axis=0.005)
-    if not samples:
-        raise SystemExit("no annotated instances found")
-
-    # held-out scene instances: read the same files, keep only the held-out ones
-    rows = []
-    for path in sorted(args.raw_root.glob("data/*/scans/segments_anno.json")):
-        sid = path.parents[1].name
-        if sid not in holdout:
-            continue
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        for group in payload.get("segGroups", []):
-            label = str(group.get("label", "")).strip().lower()
-            canonical = RAW_TO_CANONICAL.get(label)
-            axes = (group.get("obb") or {}).get("axesLengths")
-            if canonical is None or not axes or len(axes) != 3:
-                continue
-            dims = np.sort(np.asarray(axes, dtype=np.float64))[::-1]
-            if not np.isfinite(dims).all() or dims[2] < 0.005 or dims[0] > 20.0:
-                continue
-            rows.append({"scene": sid, "class": canonical, "dimensions": dims.tolist()})
+    rows = read_instances(args.raw_root, holdout)
     if not rows:
         raise SystemExit("the held-out scenes produced no instances")
-
-    # refit the ScanNet++ prior without the held-out scenes
-    train_samples = {}
-    for name, values in samples.items():
-        train_samples[name] = values
-    kept = defaultdict(list)
-    for path in sorted(args.raw_root.glob("data/*/scans/segments_anno.json")):
-        sid = path.parents[1].name
-        if sid in holdout:
-            continue
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        for group in payload.get("segGroups", []):
-            label = str(group.get("label", "")).strip().lower()
-            canonical = RAW_TO_CANONICAL.get(label)
-            axes = (group.get("obb") or {}).get("axesLengths")
-            if canonical is None or not axes or len(axes) != 3:
-                continue
-            dims = np.sort(np.asarray(axes, dtype=np.float64))[::-1]
-            if not np.isfinite(dims).all() or dims[2] < 0.005 or dims[0] > 20.0:
-                continue
-            kept[canonical].append(dims)
-    required = {row["class"] for row in rows}
-    missing = sorted(required - set(kept))
+    kept = read_instances(args.raw_root, None)
+    kept = [row for row in kept if Path(row["scene"]).name not in holdout]
+    by_class: dict[str, list[np.ndarray]] = defaultdict(list)
+    for row in kept:
+        by_class[row["class"]].append(np.asarray(row["dimensions"], dtype=np.float64))
+    missing = sorted({row["class"] for row in rows} - set(by_class))
     if missing:
         raise SystemExit(f"held-out classes absent from the fit: {missing}")
 
-    holdout_prior = build_priors(kept, shrinkage=0.1, reliability_k=20.0,
+    fitted_files = sum(
+        1 for path in args.raw_root.glob("data/*/scans/segments_anno.json")
+        if path.parents[1].name not in holdout
+    )
+    holdout_prior = build_priors(by_class, shrinkage=0.1, reliability_k=20.0,
                                  min_samples=args.min_samples, low=0.01, high=0.99,
                                  source={"dataset": "scannetpp", "held_out": sorted(holdout)})
-    tmp = args.output.parent
-    tmp.mkdir(parents=True, exist_ok=True)
-    holdout_path = tmp / "priors-v3-holdout.json"
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    holdout_path = args.output.parent / "priors-v3-holdout.json"
     holdout_path.write_text(json.dumps(holdout_prior), encoding="utf-8")
 
-    from category_priors.class_posterior import ALIAS, load_fusion_priors
+    from category_priors.class_posterior import load_fusion_priors
     v2 = load_fusion_priors(args.v2)
     v3 = load_fusion_priors(holdout_path)
-    shared = [name for name in v2.candidates if name in set(v3.candidates)]
+    v2_usable = usable_columns(v2)
+    v3_usable = usable_columns(v3)
+    # one ruler: only classes both priors can actually score enter the accuracy test.
+    # A class the old prior never measured (wall, floor) is coverage, not an error.
+    shared = [name for name in v2_usable if name in v3_usable]
+    coverage_only = sorted(set(v3_usable) - set(v2_usable))
     if not shared:
-        raise SystemExit("the two priors share no candidate class")
+        raise SystemExit("the two priors share no usable candidate class")
 
+    arms = {"v2": evaluate(args.v2, rows, shared), "v3_holdout": evaluate(holdout_path, rows, shared)}
+    from collections import Counter
+
+    counts = Counter(row["class"] for row in rows)
     report = {
         "holdout_scenes": sorted(holdout),
+        "holdout_scene_count": len(holdout),
         "holdout_instances": len(rows),
-        "annotation_files_used_for_fit": files,
-        "shared_candidates": shared,
-        "target_classes": {
-            name: sum(1 for row in rows if row["class"] in {ALIAS.get(name, name), name})
-            for name in TARGET_CLASSES
+        "annotation_files_used_for_fit": fitted_files,
+        "annotation_files_seen": sum(1 for _ in args.raw_root.glob("data/*/scans/segments_anno.json")),
+        "shared_candidates": sorted(set(shared)),
+        # classes with no usable prior are unpredentable, so they never enter a denominator
+        "excluded_from_denominator": {
+            name: count for name, count in sorted(counts.items()) if name not in shared
         },
-        "v2": evaluate(args.v2, rows, shared),
-        "v3_holdout": evaluate(holdout_path, rows, shared),
+        "coverage_only_in_v3": coverage_only,
     }
+    for arm, result in arms.items():
+        report[arm] = aggregate(result, rows, list(TARGET_CLASSES))
+        report[arm]["usable_candidates"] = result["candidates"]
+        # coverage expansion: classes the other prior could not name at all
+        report[arm]["classes_without_prior"] = sorted(
+            {row["class"] for row in rows} - set(result["candidates"])
+        )
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({key: report[key] for key in ("holdout_instances", "shared_candidates")},
-                     ensure_ascii=False))
+
+    print(f"holdout: {len(holdout)} scenes, {len(rows)} instances, "
+          f"fit on {fitted_files} annotation files")
     for arm in ("v2", "v3_holdout"):
-        print(f"{arm}: top1 {report[arm]['top1']:.3f} over {report[arm]['instances']} instances")
+        block = report[arm]
+        print(f"{arm:12s} micro {block['top1_micro']:.3f} over {block['instances']} instances | "
+              f"targets micro {block['target_top1_micro']:.3f} macro {block['target_top1_macro']:.3f} "
+              f"over {block['target_instances']}")
     return 0
 
 

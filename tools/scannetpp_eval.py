@@ -56,24 +56,33 @@ def summarise(truth: np.ndarray, labels: np.ndarray, valid: np.ndarray,
     An instance counts as *absorbed* when one prediction covers most of it without
     reaching the IoU bar -- that is the failure the tail study is trying to repair.
     """
-    predictions = [int(value) for value in np.unique(labels) if value > 0]
+    predictions = [int(value) for value in np.unique(labels) if value >= 0]
     support = np.bincount(truth[truth > 0], minlength=len(instance_classes))
     truth_size = support.copy()
     rows = {name: {"gt": 0, "small": 0, "hit": 0, "small_hit": 0, "absorbed": 0,
-                   "small_absorbed": 0, "missed": 0, "small_missed": 0}
+                   "small_absorbed": 0, "missed": 0, "small_missed": 0,
+                   "unrepresented": 0, "supported": 0}
             for name in target_classes}
     for instance_id in range(1, len(instance_classes)):
         name = instance_classes[instance_id]
         if name not in rows or instance_id >= len(truth_size):
             continue
         members = truth == instance_id
-        if not members.any() or not valid[members].any():
-            continue
         size = int(truth_size[instance_id])
         small = size < support_threshold
         row = rows[name]
+        # A GT instance the reconstruction never reaches is still a GT instance: it
+        # stays in the denominator and is reported as unrepresented, so "the mesh has
+        # no Gaussians here" is never confused with "the segmenter cut it wrong".
+        if not members.any() or not valid[members].any():
+            row["gt"] += 1
+            row["small"] += int(small)
+            row["unrepresented"] += 1
+            row["small_unrepresented"] = row.get("small_unrepresented", 0) + int(small)
+            continue
         row["gt"] += 1
         row["small"] += int(small)
+        row["supported"] += 1
         best_iou = 0.0
         best_cover = 0.0
         for prediction in predictions:
@@ -93,11 +102,12 @@ def summarise(truth: np.ndarray, labels: np.ndarray, valid: np.ndarray,
         else:
             row["missed"] += 1
             row["small_missed"] += int(small)
-    total = {"gt": 0, "small": 0, "hit": 0, "small_hit": 0, "absorbed": 0,
-             "small_absorbed": 0, "missed": 0, "small_missed": 0}
+    total = {key: 0 for key in ("gt", "small", "hit", "small_hit", "absorbed",
+                                "small_absorbed", "missed", "small_missed",
+                                "unrepresented", "supported", "small_unrepresented")}
     for row in rows.values():
         for key in total:
-            total[key] += row[key]
+            total[key] += row.get(key, 0)
     return {"per_class": rows, "total": total}
 
 
@@ -135,7 +145,7 @@ def main() -> int:
     truth[mapped] = ground_truth["instance"][index[mapped]]
     result = summarise(truth, labels, mapped, instance_classes, tuple(args.classes),
                        args.support, args.iou, args.absorbed_fraction)
-    total_predictions = int(np.count_nonzero(np.unique(labels) > 0))
+    total_predictions = int(np.count_nonzero(np.unique(labels) >= 0))
     result["scene"] = args.scene
     result["mapped_fraction"] = round(float(mapped.mean()), 4)
     result["predictions"] = total_predictions
@@ -145,13 +155,20 @@ def main() -> int:
 
     print(f"mapped {result['mapped_fraction']:.1%} of Gaussians onto the mesh, "
           f"{total_predictions} predicted instances")
-    header = f"{'class':10s} {'gt':>4s} {'hit':>4s} {'absorbed':>8s} {'missed':>6s}"
+    print("hit rates are reported twice: over every GT instance (unrepresented ones "
+          "count as failures) and over the instances the reconstruction actually reaches")
+    header = (f"{'class':10s} {'gt':>4s} {'hit':>4s} {'absorbed':>8s} {'missed':>6s} "
+              f"{'unrepr':>6s} {'hit/sup':>8s}")
     print(header)
     for name, row in result["per_class"].items():
         if row["gt"]:
-            print(f"{name:10s} {row['gt']:4d} {row['hit']:4d} {row['absorbed']:8d} {row['missed']:6d}")
+            rate = row["hit"] / max(row.get("supported", 0), 1)
+            print(f"{name:10s} {row['gt']:4d} {row['hit']:4d} {row['absorbed']:8d} "
+                  f"{row['missed']:6d} {row.get('unrepresented', 0):6d} {rate:8.1%}")
     total = result["total"]
-    print(f"{'total':10s} {total['gt']:4d} {total['hit']:4d} {total['absorbed']:8d} {total['missed']:6d}")
+    rate = total["hit"] / max(total.get("supported", 0), 1)
+    print(f"{'total':10s} {total['gt']:4d} {total['hit']:4d} {total['absorbed']:8d} "
+          f"{total['missed']:6d} {total.get('unrepresented', 0):6d} {rate:8.1%}")
     return 0
 
 
