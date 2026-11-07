@@ -131,7 +131,7 @@ def figure_smoothness(output: Path) -> None:
         axis.text(value + 0.008, bar.get_y() + bar.get_height() / 2, f"{value:.3f}",
                   va="center", fontsize=9)
     axis.axvline(0.5, color=RED, linestyle="--", linewidth=1)
-    axis.text(0.505, -0.9, "0.5 = 瞎猜", color=RED, fontsize=8.5)
+    axis.text(0.508, len(names) - 0.75, "0.5 = 瞎猜", color=RED, fontsize=8.5)
     axis.set_xlim(0.25, 0.72)
     axis.set_xlabel("区分「长尾目标种子」与普通候选的 AUC")
     axis.set_title("平滑/形状类信号的真实判别力", fontsize=11)
