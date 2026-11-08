@@ -36,6 +36,8 @@ def main() -> int:
     parser.add_argument("--model-type", default="vit_h")
     parser.add_argument("--frames", type=int, default=24, help="0 = every frame")
     parser.add_argument("--points-per-side", type=int, default=32)
+    parser.add_argument("--points-per-batch", type=int, default=64,
+                        help="points decoded per forward pass; lower it when the GPU is shared")
     parser.add_argument("--pred-iou-thresh", type=float, default=0.86)
     parser.add_argument("--stability-thresh", type=float, default=0.92)
     parser.add_argument("--min-area", type=int, default=100)
@@ -49,6 +51,7 @@ def main() -> int:
     generator = SamAutomaticMaskGenerator(
         sam,
         points_per_side=args.points_per_side,
+        points_per_batch=args.points_per_batch,
         pred_iou_thresh=args.pred_iou_thresh,
         stability_score_thresh=args.stability_thresh,
         min_mask_region_area=args.min_area,
