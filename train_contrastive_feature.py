@@ -263,7 +263,9 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
             ptp_max_size = pixel_to_pixel_mask_size.max()
             pixel_to_pixel_mask_size[pixel_to_pixel_mask_size == 0] = 1e10
             per_pixel_weight = torch.clamp(ptp_max_size / pixel_to_pixel_mask_size, 1.0, None)
-            per_pixel_weight = (per_pixel_weight - per_pixel_weight.min()) / (per_pixel_weight.max() - per_pixel_weight.min() + 1e-9) * 9. + 1. # pixel的平均mask size越大其权重越小, float[sampled pixels, sampled pixels]
+            # pixels covered by small masks are the long-tail objects; the ceiling on their
+            # weight is what decides whether a 50-pixel cup can compete with a wall
+            per_pixel_weight = (per_pixel_weight - per_pixel_weight.min()) / (per_pixel_weight.max() - per_pixel_weight.min() + 1e-9) * (args.small_mask_weight - 1.) + 1. # pixel的平均mask size越大其权重越小, float[sampled pixels, sampled pixels]
             
             sam_masks_sampled_ray = sam_masks[:, sampled_ray] # bool[masks, sampled pixels]
 
@@ -479,6 +481,9 @@ def main():
         op = OptimizationParams(parser)
         pp = PipelineParams(parser)
         parser.add_argument("--progress_path", type=str, required=True)
+        parser.add_argument("--small-mask-weight", type=float, default=10.0,
+                            help="ceiling of the per-pixel weight for small-mask pixels; "
+                                 "10 reproduces the original behaviour, higher favours long-tail objects")
         parser.add_argument('--ip', type=str, default="127.0.0.1")
         parser.add_argument('--port', type=int, default=np.random.randint(10000, 20000))
         parser.add_argument('--debug_from', type=int, default=-1)
