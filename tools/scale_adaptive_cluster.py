@@ -205,7 +205,8 @@ def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, confi
 
 
 def merge_instances(rows: list[dict], member_sets: dict, features: np.ndarray,
-                    xyz: np.ndarray, distance: float, similarity: float) -> list[dict]:
+                    xyz: np.ndarray, distance: float, similarity: float,
+                    plausibility=None) -> list[dict]:
     """Merge instances that are two pieces of the same object.
 
     Tiled clustering raises recall by letting small regions form, but it also cuts a chair
@@ -241,6 +242,16 @@ def merge_instances(rows: list[dict], member_sets: dict, features: np.ndarray,
     touch = centre_distance - radii[:, None] - radii[None, :] <= distance
     close = (centres @ centres.T) >= similarity
     for left, right in zip(*np.where(np.triu(touch & close, k=1))):
+        if plausibility is not None:
+            # a fragment pair is only one object if joining them looks *more* like a real
+            # object than either piece did on its own
+            union_ids = np.union1d(member_sets[id(rows[int(left)])], member_sets[id(rows[int(right)])])
+            points = xyz[union_ids]
+            merged_extent = float(np.linalg.norm(points.max(0) - points.min(0)))
+            before = max(plausibility(float(rows[int(left)]["extent"])),
+                         plausibility(float(rows[int(right)]["extent"])))
+            if plausibility(merged_extent) < before:
+                continue
         union(int(left), int(right))
 
     groups: dict[int, list[int]] = {}
@@ -358,6 +369,37 @@ def fit_k_hat(sizes: np.ndarray, supports: np.ndarray) -> tuple[float, float]:
         weighted = design * weights[:, None]
         coefficients = np.linalg.lstsq(weighted.T @ design, weighted.T @ y, rcond=None)[0]
     return float(coefficients[0]), float(coefficients[1])
+
+
+def prior_table(priors_path: Path):
+    """Load the size prior once and return ``extent -> max class plausibility``.
+
+    ``size_plausibility`` re-reads the JSON on every call, which is fine for a handful of
+    candidates but not for filtering every instance in a scene. The returned callable gives
+    the best plausibility over all measured classes, which is what "could this be *some*
+    object" means.
+    """
+    payload = json.loads(Path(priors_path).read_text(encoding="utf-8"))
+    means = np.asarray(payload["log_dimensions_mean"], dtype=np.float64)
+    stds = np.asarray(payload["log_dimensions_std"], dtype=np.float64)
+    counts = np.asarray(payload.get("counts", np.ones(len(means))), dtype=np.float64)
+    valid = np.asarray(payload.get("valid", np.ones(len(means), dtype=bool)), dtype=bool)
+    keep = valid & np.isfinite(means).all(axis=1) & (counts > 0)
+    means, stds, counts = means[keep], np.maximum(stds[keep], 1e-6), counts[keep]
+    weights = counts / max(float(counts.sum()), 1.0)
+
+    def best(extent: float) -> float:
+        if not len(means) or extent <= 0:
+            return 0.0
+        log_extent = np.log(max(extent, 1e-6))
+        # extent against the class's diagonal: compare like with like
+        diagonal = np.linalg.norm(np.exp(means), axis=1)
+        z = (np.log(max(extent, 1e-6)) - np.log(np.maximum(diagonal, 1e-6))) / np.maximum(
+            stds.mean(axis=1), 1e-6)
+        density = np.exp(-0.5 * z * z)
+        return float(np.max(density))
+
+    return best
 
 
 def size_plausibility(priors_path: Path, extent: float, class_name: str | None = None) -> float:
@@ -494,6 +536,10 @@ def main() -> int:
                         help="glue back pieces of one object that tiled clustering cut apart")
     parser.add_argument("--merge-distance", type=float, default=0.05,
                         help="metres two instances may be apart and still count as adjacent")
+    parser.add_argument("--merge-plausible", action="store_true",
+                        help="only merge when the union looks at least as plausible under the size prior")
+    parser.add_argument("--prior-floor", type=float, default=0.0,
+                        help="drop instances whose extent is implausible for every class")
     parser.add_argument("--merge-similarity", type=float, default=0.85,
                         help="cosine similarity of the two instances' feature centres")
     parser.add_argument("--assign-radius", type=float, default=0.0,
@@ -661,9 +707,16 @@ def main() -> int:
     keeps.sort(key=lambda row: row["members"], reverse=True)
     if args.max_clusters:
         keeps = keeps[: args.max_clusters]
+    if args.prior_floor > 0:
+        judge = prior_table(args.priors)
+        kept = [row for row in keeps if judge(float(row["extent"])) >= args.prior_floor]
+        dropped = len(keeps) - len(kept)
+        keeps = kept
+        print(f"{args.scene}: 先验接受保留 {len(keeps)}，淘汰 {dropped}", flush=True)
     if args.merge_adjacent:
         keeps = merge_instances(keeps, member_sets, normalized_features, xyz,
-                                args.merge_distance, args.merge_similarity)
+                                args.merge_distance, args.merge_similarity,
+                                plausibility=prior_table(args.priors) if args.merge_plausible else None)
 
     splits = []
     if args.split:
