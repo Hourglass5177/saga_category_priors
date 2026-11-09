@@ -1,0 +1,1379 @@
+{
+  "instances": 110,
+  "correct_semantic": 5,
+  "correct_fused": 19,
+  "per_class": {
+    "chair": {
+      "n": 31,
+      "correct_semantic": 1,
+      "correct_fused": 9,
+      "confusions": {
+        "table": 6,
+        "bed": 6,
+        "couch": 4
+      }
+    },
+    "door": {
+      "n": 12,
+      "correct_semantic": 1,
+      "correct_fused": 0,
+      "confusions": {
+        "bed": 8,
+        "couch": 2,
+        "table": 1
+      }
+    },
+    "bed": {
+      "n": 9,
+      "correct_semantic": 0,
+      "correct_fused": 5,
+      "confusions": {
+        "couch": 3,
+        "table": 1
+      }
+    },
+    "cabinet": {
+      "n": 9,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "chair": 3,
+        "bed": 3,
+        "couch": 2
+      }
+    },
+    "table": {
+      "n": 7,
+      "correct_semantic": 1,
+      "correct_fused": 3,
+      "confusions": {
+        "couch": 2,
+        "chair": 2
+      }
+    },
+    "painting": {
+      "n": 6,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "chair": 3,
+        "cabinet": 1,
+        "table": 1
+      }
+    },
+    "phone": {
+      "n": 5,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "trash can": 2,
+        "table": 1,
+        "chair": 1
+      }
+    },
+    "tv": {
+      "n": 4,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "chair": 2,
+        "bed": 1,
+        "window": 1
+      }
+    },
+    "window": {
+      "n": 4,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "bed": 2,
+        "couch": 1,
+        "refrigerator": 1
+      }
+    },
+    "fan": {
+      "n": 4,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "chair": 2,
+        "trash can": 1,
+        "book": 1
+      }
+    },
+    "trash can": {
+      "n": 4,
+      "correct_semantic": 1,
+      "correct_fused": 1,
+      "confusions": {
+        "table": 1,
+        "person": 1,
+        "chair": 1
+      }
+    },
+    "plant": {
+      "n": 4,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "book": 2,
+        "chair": 1,
+        "trash can": 1
+      }
+    },
+    "book": {
+      "n": 3,
+      "correct_semantic": 0,
+      "correct_fused": 1,
+      "confusions": {
+        "trash can": 1,
+        "telephone": 1
+      }
+    },
+    "refrigerator": {
+      "n": 2,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "table": 2
+      }
+    },
+    "sofa": {
+      "n": 2,
+      "correct_semantic": 1,
+      "correct_fused": 0,
+      "confusions": {
+        "couch": 1,
+        "bed": 1
+      }
+    },
+    "cup": {
+      "n": 2,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "lamp": 2
+      }
+    },
+    "lamp": {
+      "n": 2,
+      "correct_semantic": 0,
+      "correct_fused": 0,
+      "confusions": {
+        "chair": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "scene": "scene0011_00",
+      "instance": 5,
+      "support": 5149,
+      "iou": 0.498,
+      "gt_class": "chair",
+      "semantic_class": "sofa",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 6,
+      "support": 3667,
+      "iou": 0.373,
+      "gt_class": "chair",
+      "semantic_class": "refrigerator",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 7,
+      "support": 4907,
+      "iou": 0.478,
+      "gt_class": "chair",
+      "semantic_class": "chair",
+      "fused_class": "bed",
+      "correct_semantic": true,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 8,
+      "support": 3449,
+      "iou": 0.427,
+      "gt_class": "chair",
+      "semantic_class": "vase",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 9,
+      "support": 7478,
+      "iou": 0.367,
+      "gt_class": "chair",
+      "semantic_class": "floor",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 10,
+      "support": 20304,
+      "iou": 0.495,
+      "gt_class": "chair",
+      "semantic_class": "lighting",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 12,
+      "support": 3239,
+      "iou": 0.341,
+      "gt_class": "chair",
+      "semantic_class": "vase",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 18,
+      "support": 6191,
+      "iou": 0.353,
+      "gt_class": "table",
+      "semantic_class": "chair",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 19,
+      "support": 15421,
+      "iou": 0.264,
+      "gt_class": "tv",
+      "semantic_class": "robot",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0011_00",
+      "instance": 24,
+      "support": 10531,
+      "iou": 0.268,
+      "gt_class": "window",
+      "semantic_class": "fan",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_00",
+      "instance": 1,
+      "support": 9544,
+      "iou": 0.394,
+      "gt_class": "painting",
+      "semantic_class": "tv",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_00",
+      "instance": 2,
+      "support": 39678,
+      "iou": 0.572,
+      "gt_class": "chair",
+      "semantic_class": "wall",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0046_00",
+      "instance": 20,
+      "support": 8113,
+      "iou": 0.472,
+      "gt_class": "table",
+      "semantic_class": "window",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_01",
+      "instance": 5,
+      "support": 33354,
+      "iou": 0.301,
+      "gt_class": "table",
+      "semantic_class": "floor",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_01",
+      "instance": 8,
+      "support": 91190,
+      "iou": 0.396,
+      "gt_class": "bed",
+      "semantic_class": "floor",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_01",
+      "instance": 9,
+      "support": 36557,
+      "iou": 0.693,
+      "gt_class": "chair",
+      "semantic_class": "robot",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_01",
+      "instance": 19,
+      "support": 16691,
+      "iou": 0.325,
+      "gt_class": "door",
+      "semantic_class": "tv",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_02",
+      "instance": 14,
+      "support": 7362,
+      "iou": 0.416,
+      "gt_class": "tv",
+      "semantic_class": "robot",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_02",
+      "instance": 21,
+      "support": 26527,
+      "iou": 0.396,
+      "gt_class": "chair",
+      "semantic_class": "floor",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0046_02",
+      "instance": 42,
+      "support": 17704,
+      "iou": 0.367,
+      "gt_class": "door",
+      "semantic_class": "table",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0131_00",
+      "instance": 11,
+      "support": 6488,
+      "iou": 0.529,
+      "gt_class": "chair",
+      "semantic_class": "refrigerator",
+      "fused_class": "refrigerator",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0131_00",
+      "instance": 20,
+      "support": 11692,
+      "iou": 0.405,
+      "gt_class": "fan",
+      "semantic_class": "wall",
+      "fused_class": "trash can",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0164_03",
+      "instance": 12,
+      "support": 16104,
+      "iou": 0.382,
+      "gt_class": "door",
+      "semantic_class": "refrigerator",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0164_03",
+      "instance": 13,
+      "support": 4832,
+      "iou": 0.368,
+      "gt_class": "painting",
+      "semantic_class": "refrigerator",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0164_03",
+      "instance": 14,
+      "support": 65626,
+      "iou": 0.595,
+      "gt_class": "refrigerator",
+      "semantic_class": "vase",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 7,
+      "support": 7754,
+      "iou": 0.472,
+      "gt_class": "table",
+      "semantic_class": "ceiling",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 8,
+      "support": 105701,
+      "iou": 0.408,
+      "gt_class": "bed",
+      "semantic_class": "robot",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 9,
+      "support": 112155,
+      "iou": 0.468,
+      "gt_class": "bed",
+      "semantic_class": "trash can",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 13,
+      "support": 17312,
+      "iou": 0.341,
+      "gt_class": "cabinet",
+      "semantic_class": "window",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 14,
+      "support": 30509,
+      "iou": 0.397,
+      "gt_class": "door",
+      "semantic_class": "chair",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 22,
+      "support": 43599,
+      "iou": 0.685,
+      "gt_class": "painting",
+      "semantic_class": "tv",
+      "fused_class": "cabinet",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0221_00",
+      "instance": 30,
+      "support": 2273,
+      "iou": 0.441,
+      "gt_class": "chair",
+      "semantic_class": "robot",
+      "fused_class": "door",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0351_01",
+      "instance": 3,
+      "support": 43026,
+      "iou": 0.402,
+      "gt_class": "door",
+      "semantic_class": "lighting",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0351_01",
+      "instance": 18,
+      "support": 11548,
+      "iou": 0.502,
+      "gt_class": "trash can",
+      "semantic_class": "book",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0356_02",
+      "instance": 1,
+      "support": 114868,
+      "iou": 0.363,
+      "gt_class": "bed",
+      "semantic_class": "chair",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0356_02",
+      "instance": 11,
+      "support": 17711,
+      "iou": 0.509,
+      "gt_class": "door",
+      "semantic_class": "wall",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0356_02",
+      "instance": 13,
+      "support": 52476,
+      "iou": 0.316,
+      "gt_class": "window",
+      "semantic_class": "flower",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0378_01",
+      "instance": 2,
+      "support": 25531,
+      "iou": 0.271,
+      "gt_class": "chair",
+      "semantic_class": "tv",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0378_01",
+      "instance": 4,
+      "support": 22840,
+      "iou": 0.288,
+      "gt_class": "chair",
+      "semantic_class": "cup",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0378_01",
+      "instance": 17,
+      "support": 21069,
+      "iou": 0.285,
+      "gt_class": "cabinet",
+      "semantic_class": "book",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0378_01",
+      "instance": 26,
+      "support": 29348,
+      "iou": 0.277,
+      "gt_class": "door",
+      "semantic_class": "robot",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 3,
+      "support": 4493,
+      "iou": 0.37,
+      "gt_class": "chair",
+      "semantic_class": "table",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 4,
+      "support": 11385,
+      "iou": 0.372,
+      "gt_class": "chair",
+      "semantic_class": "cabinet",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 6,
+      "support": 191296,
+      "iou": 0.429,
+      "gt_class": "bed",
+      "semantic_class": "phone",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 7,
+      "support": 17508,
+      "iou": 0.347,
+      "gt_class": "cabinet",
+      "semantic_class": "tv",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 8,
+      "support": 25233,
+      "iou": 0.29,
+      "gt_class": "door",
+      "semantic_class": "door",
+      "fused_class": "bed",
+      "correct_semantic": true,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 9,
+      "support": 11029,
+      "iou": 0.696,
+      "gt_class": "table",
+      "semantic_class": "table",
+      "fused_class": "table",
+      "correct_semantic": true,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 10,
+      "support": 4839,
+      "iou": 0.456,
+      "gt_class": "tv",
+      "semantic_class": "switch",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0389_00",
+      "instance": 14,
+      "support": 50823,
+      "iou": 0.356,
+      "gt_class": "painting",
+      "semantic_class": "ceiling",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 1,
+      "support": 79909,
+      "iou": 0.41,
+      "gt_class": "sofa",
+      "semantic_class": "sofa",
+      "fused_class": "couch",
+      "correct_semantic": true,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 9,
+      "support": 10009,
+      "iou": 0.295,
+      "gt_class": "trash can",
+      "semantic_class": "trash can",
+      "fused_class": "trash can",
+      "correct_semantic": true,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 14,
+      "support": 37859,
+      "iou": 0.307,
+      "gt_class": "door",
+      "semantic_class": "painting",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 17,
+      "support": 7660,
+      "iou": 0.765,
+      "gt_class": "phone",
+      "semantic_class": "window",
+      "fused_class": "trash can",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 18,
+      "support": 2432,
+      "iou": 0.825,
+      "gt_class": "cup",
+      "semantic_class": "bed",
+      "fused_class": "lamp",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 19,
+      "support": 2640,
+      "iou": 0.471,
+      "gt_class": "book",
+      "semantic_class": "refrigerator",
+      "fused_class": "book",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 44,
+      "support": 4210,
+      "iou": 0.478,
+      "gt_class": "trash can",
+      "semantic_class": "speaker",
+      "fused_class": "person",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 48,
+      "support": 23319,
+      "iou": 0.554,
+      "gt_class": "chair",
+      "semantic_class": "speaker",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 49,
+      "support": 19693,
+      "iou": 0.305,
+      "gt_class": "chair",
+      "semantic_class": "remote",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 50,
+      "support": 6275,
+      "iou": 0.393,
+      "gt_class": "chair",
+      "semantic_class": "fan",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0474_01",
+      "instance": 51,
+      "support": 11195,
+      "iou": 0.515,
+      "gt_class": "chair",
+      "semantic_class": "socket",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0535_00",
+      "instance": 2,
+      "support": 43325,
+      "iou": 0.263,
+      "gt_class": "window",
+      "semantic_class": "computer",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0535_00",
+      "instance": 10,
+      "support": 20180,
+      "iou": 0.307,
+      "gt_class": "chair",
+      "semantic_class": "wall",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0535_00",
+      "instance": 16,
+      "support": 80647,
+      "iou": 0.464,
+      "gt_class": "chair",
+      "semantic_class": "book",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0535_00",
+      "instance": 28,
+      "support": 11113,
+      "iou": 0.556,
+      "gt_class": "painting",
+      "semantic_class": "table",
+      "fused_class": "book",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 1,
+      "support": 528484,
+      "iou": 0.39,
+      "gt_class": "bed",
+      "semantic_class": "trash can",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 5,
+      "support": 75210,
+      "iou": 0.55,
+      "gt_class": "cabinet",
+      "semantic_class": "robot",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 6,
+      "support": 32282,
+      "iou": 0.384,
+      "gt_class": "chair",
+      "semantic_class": "table",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 8,
+      "support": 17839,
+      "iou": 0.322,
+      "gt_class": "lamp",
+      "semantic_class": "flower",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 18,
+      "support": 11318,
+      "iou": 0.25,
+      "gt_class": "table",
+      "semantic_class": "speaker",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0580_01",
+      "instance": 26,
+      "support": 18427,
+      "iou": 0.255,
+      "gt_class": "door",
+      "semantic_class": "cup",
+      "fused_class": "cabinet",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 8,
+      "support": 25620,
+      "iou": 0.378,
+      "gt_class": "sofa",
+      "semantic_class": "refrigerator",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 9,
+      "support": 49069,
+      "iou": 0.312,
+      "gt_class": "cabinet",
+      "semantic_class": "table",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 11,
+      "support": 4089,
+      "iou": 0.578,
+      "gt_class": "chair",
+      "semantic_class": "table",
+      "fused_class": "window",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 12,
+      "support": 5599,
+      "iou": 0.758,
+      "gt_class": "chair",
+      "semantic_class": "speaker",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 14,
+      "support": 16936,
+      "iou": 0.386,
+      "gt_class": "cabinet",
+      "semantic_class": "wall",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 15,
+      "support": 4882,
+      "iou": 0.369,
+      "gt_class": "cabinet",
+      "semantic_class": "tv",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 17,
+      "support": 13094,
+      "iou": 0.33,
+      "gt_class": "fan",
+      "semantic_class": "chair",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 19,
+      "support": 2377,
+      "iou": 0.492,
+      "gt_class": "phone",
+      "semantic_class": "ceiling",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 25,
+      "support": 7352,
+      "iou": 0.859,
+      "gt_class": "plant",
+      "semantic_class": "fan",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0591_02",
+      "instance": 31,
+      "support": 2510,
+      "iou": 0.697,
+      "gt_class": "phone",
+      "semantic_class": "sofa",
+      "fused_class": "trash can",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 4,
+      "support": 15435,
+      "iou": 0.316,
+      "gt_class": "refrigerator",
+      "semantic_class": "fan",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 7,
+      "support": 2640,
+      "iou": 0.561,
+      "gt_class": "chair",
+      "semantic_class": "refrigerator",
+      "fused_class": "cabinet",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 8,
+      "support": 3466,
+      "iou": 0.453,
+      "gt_class": "chair",
+      "semantic_class": "trash can",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 10,
+      "support": 2292,
+      "iou": 0.394,
+      "gt_class": "chair",
+      "semantic_class": "trash can",
+      "fused_class": "cabinet",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 11,
+      "support": 2653,
+      "iou": 0.578,
+      "gt_class": "chair",
+      "semantic_class": "painting",
+      "fused_class": "window",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0607_00",
+      "instance": 16,
+      "support": 1560,
+      "iou": 0.651,
+      "gt_class": "cup",
+      "semantic_class": "plant",
+      "fused_class": "lamp",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 4,
+      "support": 56979,
+      "iou": 0.605,
+      "gt_class": "bed",
+      "semantic_class": "person",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 5,
+      "support": 61909,
+      "iou": 0.371,
+      "gt_class": "bed",
+      "semantic_class": "robot",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 10,
+      "support": 7380,
+      "iou": 0.535,
+      "gt_class": "cabinet",
+      "semantic_class": "chair",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 18,
+      "support": 2443,
+      "iou": 0.265,
+      "gt_class": "tv",
+      "semantic_class": "robot",
+      "fused_class": "window",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 23,
+      "support": 3252,
+      "iou": 0.415,
+      "gt_class": "door",
+      "semantic_class": "flower",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 33,
+      "support": 9131,
+      "iou": 0.478,
+      "gt_class": "chair",
+      "semantic_class": "foliage",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0645_01",
+      "instance": 50,
+      "support": 6112,
+      "iou": 0.387,
+      "gt_class": "lamp",
+      "semantic_class": "cup",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 14,
+      "support": 4042,
+      "iou": 0.332,
+      "gt_class": "plant",
+      "semantic_class": "speaker",
+      "fused_class": "book",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 15,
+      "support": 1911,
+      "iou": 0.577,
+      "gt_class": "plant",
+      "semantic_class": "trash can",
+      "fused_class": "trash can",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 17,
+      "support": 48640,
+      "iou": 0.369,
+      "gt_class": "chair",
+      "semantic_class": "book",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 21,
+      "support": 236346,
+      "iou": 0.268,
+      "gt_class": "bed",
+      "semantic_class": "person",
+      "fused_class": "couch",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 25,
+      "support": 59038,
+      "iou": 0.286,
+      "gt_class": "fan",
+      "semantic_class": "phone",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 39,
+      "support": 15143,
+      "iou": 0.364,
+      "gt_class": "painting",
+      "semantic_class": "switch",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 40,
+      "support": 5817,
+      "iou": 0.395,
+      "gt_class": "plant",
+      "semantic_class": "person",
+      "fused_class": "book",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 44,
+      "support": 15500,
+      "iou": 0.352,
+      "gt_class": "book",
+      "semantic_class": "bed",
+      "fused_class": "trash can",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0648_01",
+      "instance": 45,
+      "support": 18315,
+      "iou": 0.703,
+      "gt_class": "book",
+      "semantic_class": "socket",
+      "fused_class": "telephone",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0663_00",
+      "instance": 2,
+      "support": 26356,
+      "iou": 0.468,
+      "gt_class": "door",
+      "semantic_class": "bed",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0663_00",
+      "instance": 9,
+      "support": 28902,
+      "iou": 0.443,
+      "gt_class": "cabinet",
+      "semantic_class": "person",
+      "fused_class": "bed",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0663_00",
+      "instance": 15,
+      "support": 7073,
+      "iou": 0.648,
+      "gt_class": "phone",
+      "semantic_class": "person",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0663_00",
+      "instance": 17,
+      "support": 3134,
+      "iou": 0.788,
+      "gt_class": "trash can",
+      "semantic_class": "socket",
+      "fused_class": "chair",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0663_00",
+      "instance": 35,
+      "support": 4803,
+      "iou": 0.542,
+      "gt_class": "phone",
+      "semantic_class": "floor",
+      "fused_class": "lamp",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0678_01",
+      "instance": 7,
+      "support": 9114,
+      "iou": 0.279,
+      "gt_class": "table",
+      "semantic_class": "cabinet",
+      "fused_class": "table",
+      "correct_semantic": false,
+      "correct_fused": true
+    },
+    {
+      "scene": "scene0678_01",
+      "instance": 13,
+      "support": 10748,
+      "iou": 0.345,
+      "gt_class": "window",
+      "semantic_class": "cup",
+      "fused_class": "refrigerator",
+      "correct_semantic": false,
+      "correct_fused": false
+    },
+    {
+      "scene": "scene0678_01",
+      "instance": 38,
+      "support": 3935,
+      "iou": 0.457,
+      "gt_class": "fan",
+      "semantic_class": "ceiling",
+      "fused_class": "book",
+      "correct_semantic": false,
+      "correct_fused": false
+    }
+  ]
+}
