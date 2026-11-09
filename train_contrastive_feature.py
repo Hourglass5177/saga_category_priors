@@ -423,6 +423,8 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
             # Build semantic map GT by iterating masks from largest to smallest scale
             # Later masks (smaller scale) override earlier ones for overlapping pixels
             for mask_idx in range(len(masks)):
+                if mask_idx >= len(labels_sorted):
+                    break            # a frame whose class masks outnumber their labels
                 mask = masks[mask_idx]  # [H, W]
                 label_idx = labels_sorted[mask_idx]
                 if 0 <= int(label_idx) < len(label_features):
