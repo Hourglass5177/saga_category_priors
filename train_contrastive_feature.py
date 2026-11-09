@@ -428,7 +428,10 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
                 mask = masks[mask_idx]  # [H, W]
                 label_idx = labels_sorted[mask_idx]
                 if 0 <= int(label_idx) < len(label_features):
-                    semantic_map_gt[:, mask] = label_features[int(label_idx)].unsqueeze(1)  # [C] -> [C, num_pixels]
+                    # element-wise blend instead of boolean-mask assignment: the indexed
+                    # assignment `gt[:, mask] = x` was what triggered the CUDA assert here
+                    target = label_features[int(label_idx)].view(-1, 1, 1)
+                    semantic_map_gt = torch.where(mask.unsqueeze(0), target, semantic_map_gt)
 
         # Compute semantic L2 loss
         semantic_loss = torch.tensor(0.0, device="cuda")
