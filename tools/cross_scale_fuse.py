@@ -43,6 +43,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--contain", type=float, default=0.8,
                         help="share of a fine instance inside one coarse instance that makes it a fragment")
+    parser.add_argument("--max-fine-size", type=int, default=5000,
+                        help="only fine instances up to this size are candidates; coarse keeps the big ones")
     parser.add_argument("--min-stick", type=int, default=30,
                         help="fine instances need this many own Gaussians outside to survive")
     args = parser.parse_args()
@@ -71,6 +73,9 @@ def main() -> int:
                 shared = int(np.count_nonzero(coarse[members] == coarse_id))
                 if shared > best_share:
                     best_coarse, best_share = coarse_id, shared / len(members)
+            if len(members) > args.max_fine_size:
+                dropped += 1
+                continue
             if best_coarse is not None and best_share >= args.contain:
                 dropped += 1
                 continue
