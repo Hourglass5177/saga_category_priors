@@ -204,6 +204,67 @@ def tiled_centers(features: np.ndarray, xyz: np.ndarray, span: np.ndarray, confi
     return (list(range(len(feature_centers))), feature_centers, xyz_centers, support, radii)
 
 
+def merge_instances(rows: list[dict], member_sets: dict, features: np.ndarray,
+                    xyz: np.ndarray, distance: float, similarity: float) -> list[dict]:
+    """Merge instances that are two pieces of the same object.
+
+    Tiled clustering raises recall by letting small regions form, but it also cuts a chair
+    into its seat and its back. Measured on 939 predictions: the unmatched ones are not
+    walls or noise -- 59% of their Gaussians sit inside a real GT instance, they are compact
+    (connectivity 0.96) and object-sized (0.8 m). So the precision loss is fragmentation,
+    and the fix is to glue the pieces back, not to filter them out.
+    """
+    count = len(rows)
+    if count < 2:
+        return rows
+    centres = np.stack([features[member_sets[id(row)]].mean(axis=0) for row in rows])
+    centres = centres / np.maximum(np.linalg.norm(centres, axis=1, keepdims=True), 1e-8)
+    radii = np.asarray([float(np.percentile(
+        np.linalg.norm(xyz[member_sets[id(row)]] - xyz[member_sets[id(row)]].mean(axis=0), axis=1), 90))
+        for row in rows])
+    parent = list(range(count))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        left, right = find(left), find(right)
+        if left != right:
+            parent[max(left, right)] = min(left, right)
+
+    centre_distance = np.linalg.norm(
+        np.stack([xyz[member_sets[id(row)]].mean(axis=0) for row in rows])[:, None, :]
+        - np.stack([xyz[member_sets[id(row)]].mean(axis=0) for row in rows])[None, :, :], axis=-1)
+    touch = centre_distance - radii[:, None] - radii[None, :] <= distance
+    close = (centres @ centres.T) >= similarity
+    for left, right in zip(*np.where(np.triu(touch & close, k=1))):
+        union(int(left), int(right))
+
+    groups: dict[int, list[int]] = {}
+    for index in range(count):
+        groups.setdefault(find(index), []).append(index)
+    if len(groups) == count:
+        return rows
+    merged: list[dict] = []
+    for members in groups.values():
+        union_ids = set()
+        for index in members:
+            union_ids.update(member_sets[id(rows[index])].tolist())
+        ids = np.asarray(sorted(union_ids), dtype=np.int64)
+        points = xyz[ids]
+        low, high = points.min(axis=0), points.max(axis=0)
+        merged.append({"members": len(ids), "extent": round(float(np.linalg.norm(high - low)), 4),
+                       "connectivity": round(connectivity_ratio(points), 3),
+                       "boxes": [low.tolist(), high.tolist()],
+                       "merged_from": [rows[index]["members"] for index in members]})
+        member_sets[id(merged[-1])] = ids
+    merged.sort(key=lambda row: row["members"], reverse=True)
+    return merged
+
+
 def assign(features: np.ndarray, xyz: np.ndarray, feature_centers: np.ndarray,
            xyz_centers: np.ndarray, ratio: float, threshold: float,
            chunk: int = 200_000, radii: np.ndarray | None = None,
@@ -429,6 +490,12 @@ def main() -> int:
                         help="hybrid distance below which two tiles' centres are the same object")
     parser.add_argument("--assign-floor", type=float, default=0.0,
                         help="minimum influence radius in metres, so a tiny cluster still owns its footprint")
+    parser.add_argument("--merge-adjacent", action="store_true",
+                        help="glue back pieces of one object that tiled clustering cut apart")
+    parser.add_argument("--merge-distance", type=float, default=0.05,
+                        help="metres two instances may be apart and still count as adjacent")
+    parser.add_argument("--merge-similarity", type=float, default=0.85,
+                        help="cosine similarity of the two instances' feature centres")
     parser.add_argument("--assign-radius", type=float, default=0.0,
                         help="cap each centre's reach at this multiple of its cluster's own "
                              "radius (0 = off, the original soft assignment)")
@@ -594,6 +661,9 @@ def main() -> int:
     keeps.sort(key=lambda row: row["members"], reverse=True)
     if args.max_clusters:
         keeps = keeps[: args.max_clusters]
+    if args.merge_adjacent:
+        keeps = merge_instances(keeps, member_sets, normalized_features, xyz,
+                                args.merge_distance, args.merge_similarity)
 
     splits = []
     if args.split:
