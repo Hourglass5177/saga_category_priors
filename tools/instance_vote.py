@@ -97,14 +97,17 @@ def main() -> int:
                 render = render_with_max_contributor(camera, model, runtime, background)
                 contributor = render["max_contributor"].detach().cpu().numpy().reshape(-1)
                 contribution = render["max_contribute"].detach().cpu().numpy().reshape(-1)
-                owned = contributor[contribution > 0]
+                keep = contribution > 0
+                owned = labels[contributor[keep]]
+                owned = owned[owned >= 0]
                 if not len(owned):
                     continue
-                counts = np.bincount(owned, minlength=len(labels))
-                hits = np.bincount(owned[covered.reshape(-1)[contribution > 0]],
-                                   minlength=len(labels))
-                on_edge = np.bincount(owned[border.reshape(-1)[contribution > 0]],
-                                      minlength=len(labels))
+                width = len(labels)
+                counts = np.bincount(owned, minlength=width)
+                hits = np.bincount(owned[covered.reshape(-1)[keep][labels[contributor[keep]] >= 0]],
+                                   minlength=width)
+                on_edge = np.bincount(owned[border.reshape(-1)[keep][labels[contributor[keep]] >= 0]],
+                                      minlength=width)
                 for value in ids:
                     count = int(counts[value])
                     if count == 0:
