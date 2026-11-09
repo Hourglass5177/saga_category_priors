@@ -98,7 +98,8 @@ def main() -> int:
     from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
     from category_priors.taxonomy import load_taxonomy, normalize_label
     from tools.target_eval import _vertex_instance_classes
-    from tools.scale_adaptive_cluster import normalize_rows, read_ply_features, FEATURE_PREFIX
+    from tools.scale_adaptive_cluster import (normalize_rows, read_ply_features,
+                                              SEMANTIC_PREFIX)
 
     priors = load_fusion_priors(args.priors)
     table = normalize_rows(np.load(args.label_features))
@@ -114,7 +115,7 @@ def main() -> int:
             continue
         labels = np.asarray(json.loads(prediction.read_text())["point_labels"], dtype=np.int64)
         xyz = load_ply_xyz(root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply")
-        features = read_ply_features(root / args.features, FEATURE_PREFIX)
+        features = read_ply_features(root / args.features, SEMANTIC_PREFIX)
         features = normalize_rows(features)
         coords, ground = load_ground_truth_npz(args.gt / f"{scene}.npz", scene)
         distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
@@ -171,8 +172,7 @@ def main() -> int:
                         scores = (weight * geometry
                                   + (1.0 - weight) * similarity / max(temperature, 1e-6)
                                   + priors.frequency_power * priors.frequency)
-                        passed = [name for name in names if name in canonical]
-                        chosen = names[int(np.argmax(scores))]
+                        chosen = priors.candidates[int(np.argmax(scores))]
                         truth_name = item["truth"]
                         if chosen == truth_name or ALIAS.get(chosen) == truth_name:
                             correct += 1

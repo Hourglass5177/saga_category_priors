@@ -211,6 +211,19 @@ def summarise(
         best_iou = iou_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
         best_share = share_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
         best_pred = iou_matrix.argmax(axis=1) if pred_ids.size else np.zeros(len(gt_ids), dtype=int)
+        if class_aware and pred_ids.size:
+            # A strict hit means "some prediction has IoU >= threshold AND the right class",
+            # not "the best-IoU prediction happens to be named right". The difference matters
+            # when the best geometric candidate is misnamed but a second one is correct.
+            class_mask = np.zeros(iou_matrix.shape, dtype=bool)
+            for column, instance_value in enumerate(pred_ids.tolist()):
+                predicted = (scene.pred_classes or {}).get(int(instance_value), "")
+                for position, gt_value in enumerate(gt_ids.tolist()):
+                    class_mask[position, column] = _same_class(
+                        scene.gt_classes.get(gt_value), predicted)
+            strict_rows = np.any((iou_matrix >= iou) & class_mask, axis=1)
+        else:
+            strict_rows = np.zeros(len(gt_ids), dtype=bool)
         if formation and pred_ids.size:
             purity_matrix = np.divide(
                 counts, pred_sizes[None, :],
@@ -231,13 +244,8 @@ def summarise(
             size = int(support_per_gt[row])
             bucket_name = _bucket_for(size, buckets)
             hit = bool(best_iou[row] >= iou)
-            class_ok = True
-            if class_aware and pred_ids.size:
-                predicted_name = ""
-                if scene.pred_classes is not None:
-                    predicted_name = scene.pred_classes.get(int(pred_ids[int(best_pred[row])]), "")
-                class_ok = _same_class(class_name, predicted_name)
-            strict = bool(hit and class_ok)
+            strict = bool(strict_rows[row])
+            class_ok = strict or not hit
             absorbed = (not hit) and bool(best_share[row] >= absorbed_fraction)
             missed = not hit and not absorbed
 
