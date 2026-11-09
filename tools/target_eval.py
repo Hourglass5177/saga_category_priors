@@ -57,6 +57,7 @@ class SceneMasks:
     gt_labels: np.ndarray
     gt_classes: Mapping[int, str | None]
     pred_labels: np.ndarray
+    pred_classes: Mapping[int, str] | None = None
 
 
 def _bucket_defs(support: int) -> tuple[tuple[str, int, int | None], ...]:
@@ -83,6 +84,18 @@ def _counters() -> dict[str, int]:
     return {"gt": 0, "hit": 0, "absorbed": 0, "missed": 0}
 
 
+CLASS_ALIAS = {"socket": "power outlet", "switch": "light switch", "phone": "telephone"}
+
+
+def _same_class(truth: str | None, predicted: str | None) -> bool:
+    """Compare two canonical names, tolerating the aliases the taxonomy uses."""
+    from category_priors.taxonomy import normalize_label
+
+    left = CLASS_ALIAS.get(normalize_label(truth or ""), normalize_label(truth or ""))
+    right = CLASS_ALIAS.get(normalize_label(predicted or ""), normalize_label(predicted or ""))
+    return bool(left) and left == right
+
+
 def summarise(
     scenes: Sequence[SceneMasks],
     classes: Sequence[str],
@@ -91,6 +104,7 @@ def summarise(
     absorbed_fraction: float = 0.5,
     formation: bool = False,
     formation_purity: float = 0.5,
+    class_aware: bool = False,
 ) -> dict:
     """Count hit / absorbed / missed per target class and support bucket.
 
@@ -120,6 +134,16 @@ def summarise(
                "missed": 0, "recall": 0.0}
         for name in target_classes
     }
+    if class_aware:
+        # A strict hit means the instance is right *and* its class is right. The extra
+        # counter ``iou_ok_class_wrong`` separates "not segmented" from "segmented but
+        # misnamed" -- the only place a category prior can show up in an end-to-end number.
+        for bucket in bucket_rows.values():
+            bucket["strict_hit"] = 0
+            bucket["iou_ok_class_wrong"] = 0
+        for record in per_class.values():
+            record["strict_hit"] = 0
+            record["iou_ok_class_wrong"] = 0
     if formation:
         # "Formed" answers a different question than "hit": is there a prediction that is
         # *mostly this object*, even if it only covers part of it? A long-tail object can be
@@ -186,6 +210,7 @@ def summarise(
 
         best_iou = iou_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
         best_share = share_matrix.max(axis=1) if pred_ids.size else np.zeros(len(gt_ids))
+        best_pred = iou_matrix.argmax(axis=1) if pred_ids.size else np.zeros(len(gt_ids), dtype=int)
         if formation and pred_ids.size:
             purity_matrix = np.divide(
                 counts, pred_sizes[None, :],
@@ -206,6 +231,13 @@ def summarise(
             size = int(support_per_gt[row])
             bucket_name = _bucket_for(size, buckets)
             hit = bool(best_iou[row] >= iou)
+            class_ok = True
+            if class_aware and pred_ids.size:
+                predicted_name = ""
+                if scene.pred_classes is not None:
+                    predicted_name = scene.pred_classes.get(int(pred_ids[int(best_pred[row])]), "")
+                class_ok = _same_class(class_name, predicted_name)
+            strict = bool(hit and class_ok)
             absorbed = (not hit) and bool(best_share[row] >= absorbed_fraction)
             missed = not hit and not absorbed
 
@@ -222,6 +254,11 @@ def summarise(
             bucket["hit"] += int(hit)
             bucket["absorbed"] += int(absorbed)
             bucket["missed"] += int(missed)
+            if class_aware:
+                bucket["strict_hit"] += int(strict)
+                bucket["iou_ok_class_wrong"] += int(hit and not class_ok)
+                record["strict_hit"] += int(strict)
+                record["iou_ok_class_wrong"] += int(hit and not class_ok)
             if formation:
                 formed = bool(best_purity[row] >= formation_purity)
                 bucket["formed"] += int(formed)
@@ -243,6 +280,13 @@ def summarise(
         "target_recall": round(target_hit / target_instances, 4) if target_instances else 0.0,
         "large_recall": round(large_hit / large_total, 4) if large_total else 0.0,
     }
+    if class_aware:
+        strict_total = sum(record["strict_hit"] for record in per_class.values())
+        overall["strict_hit"] = int(strict_total)
+        overall["strict_recall"] = (round(strict_total / target_instances, 4)
+                                    if target_instances else 0.0)
+        overall["iou_ok_class_wrong"] = sum(record["iou_ok_class_wrong"]
+                                            for record in per_class.values())
     if formation:
         formed_total = sum(record["formed"] for record in per_class.values())
         overall["formed"] = int(formed_total)
@@ -350,6 +394,8 @@ def main() -> int:
     parser.add_argument("--absorbed-fraction", type=float, default=0.5,
                         help="fraction of a GT instance one prediction must cover to count as "
                              "absorption when there is no hit (default: 0.5)")
+    parser.add_argument("--class-aware", action="store_true",
+                        help="a hit also requires the predicted class to match the GT class")
     parser.add_argument("--formation", action="store_true",
                         help="also report 'formed': a prediction that is mostly this target "
                              "(|GT ∩ pred| / |pred| >= --formation-purity), regardless of IoU")
@@ -404,7 +450,9 @@ def main() -> int:
             )
 
         gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, names)
-        prepared.append(SceneMasks(scene, gt_labels, gt_classes, pred_labels))
+        raw_classes = payload.get("instances", {})
+        pred_classes = {int(key): str(value.get("class", "")) for key, value in raw_classes.items()}
+        prepared.append(SceneMasks(scene, gt_labels, gt_classes, pred_labels, pred_classes))
 
     if skipped:
         print(f"skipped {len(skipped)} scene(s) with missing inputs: "
@@ -417,6 +465,7 @@ def main() -> int:
         support=args.support,
         iou=args.iou,
         absorbed_fraction=args.absorbed_fraction,
+        class_aware=args.class_aware,
         formation=args.formation,
         formation_purity=args.formation_purity,
     )
