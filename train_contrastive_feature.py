@@ -445,10 +445,11 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
         # Compute semantic L2 loss
         semantic_loss = torch.tensor(0.0, device="cuda")
         if viewpoint_cam.labels is not None and viewpoint_cam.label_features is not None:
-            # cosine instead of L2: naming compares directions (cosine to the class table),
-            # and the old L2 let the head grow its magnitude to 0.75 while staying misaligned
-            semantic_loss = (1.0 - torch.nn.functional.cosine_similarity(
-                semantic_map, semantic_map_gt, dim=0)).mean()
+            # unit-normalise both sides before the L2: naming compares directions, and plain L2
+            # let the head grow its magnitude without aligning. Pure cosine is unusable here
+            # because an untrained head renders zeros and its gradient vanishes at zero.
+            semantic_loss = ((torch.nn.functional.normalize(semantic_map, dim=0)
+                              - torch.nn.functional.normalize(semantic_map_gt, dim=0)) ** 2).mean()
             loss = loss + opt.semantic_loss_weight * semantic_loss
 
         with torch.no_grad():
