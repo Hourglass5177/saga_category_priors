@@ -415,20 +415,23 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
             # The semantic head is supervised by the *class* masks, which are a different set
             # from the instance masks above. Using the AMG masks here would silently skip the
             # semantic loss (they carry no labels), leaving the whole sf_* channel untrained.
+            masks = None
+            labels_sorted = labels
             if getattr(viewpoint_cam, "semantic_masks", None) is not None:
                 masks = viewpoint_cam.semantic_masks.cuda()
-                labels_sorted = labels
-            else:
+            elif len(labels) == len(sort_indices):
+                # only reuse the instance masks when their count matches the labels; otherwise
+                # this frame simply carries no usable semantic supervision
                 masks = viewpoint_cam.original_masks.cuda()[sort_indices]
-                labels_sorted = labels[sort_indices]  # [N_masks]
-            if masks.shape[-2:] != semantic_map.shape[-2:]:
+                labels_sorted = labels[sort_indices]
+            if masks is not None and masks.shape[-2:] != semantic_map.shape[-2:]:
                 masks = torch.nn.functional.interpolate(
                     masks.float().unsqueeze(1), semantic_map.shape[-2:],
                     mode='nearest').squeeze(1) > 0.5
 
             # Build semantic map GT by iterating masks from largest to smallest scale
             # Later masks (smaller scale) override earlier ones for overlapping pixels
-            for mask_idx in range(len(masks)):
+            for mask_idx in range(0 if masks is None else len(masks)):
                 if mask_idx >= len(labels_sorted):
                     break            # a frame whose class masks outnumber their labels
                 mask = masks[mask_idx]  # [H, W]
