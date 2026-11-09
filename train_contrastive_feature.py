@@ -207,6 +207,12 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
             viewpoint_cam = viewpoint_stack[0]
         else:
             viewpoint_cam = viewpoint_stack.pop(randint(0, len(viewpoint_stack)-1))
+        if not getattr(training, "_dbg", False):
+            training._dbg = True
+            print("[train] cam", type(viewpoint_cam).__name__,
+                  "semantic_masks:", "present" if getattr(viewpoint_cam, "semantic_masks", "MISSING") is not None else "None",
+                  "labels:", "present" if getattr(viewpoint_cam, "labels", None) is not None else "None",
+                  "fields:", len(getattr(viewpoint_cam, "_fields", ())), flush=True)
         while viewpoint_cam.original_masks==None or viewpoint_cam.original_masks.shape[0]<2:
             if not viewpoint_stack:
                 viewpoint_stack = scene.getTrainCameras().copy()
