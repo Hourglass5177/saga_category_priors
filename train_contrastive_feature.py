@@ -406,16 +406,27 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
         if viewpoint_cam.labels is not None and viewpoint_cam.label_features is not None:
             labels = viewpoint_cam.labels.cuda()
             label_features = viewpoint_cam.label_features.cuda()  # [num_classes, C]
-            masks = viewpoint_cam.original_masks.cuda()[sort_indices]
-            labels_sorted = labels[sort_indices]  # [N_masks]
+            # The semantic head is supervised by the *class* masks, which are a different set
+            # from the instance masks above. Using the AMG masks here would silently skip the
+            # semantic loss (they carry no labels), leaving the whole sf_* channel untrained.
+            if getattr(viewpoint_cam, "semantic_masks", None) is not None:
+                masks = viewpoint_cam.semantic_masks.cuda()
+                labels_sorted = labels
+            else:
+                masks = viewpoint_cam.original_masks.cuda()[sort_indices]
+                labels_sorted = labels[sort_indices]  # [N_masks]
+            if masks.shape[-2:] != semantic_map.shape[-2:]:
+                masks = torch.nn.functional.interpolate(
+                    masks.float().unsqueeze(1), semantic_map.shape[-2:],
+                    mode='nearest').squeeze(1) > 0.5
 
             # Build semantic map GT by iterating masks from largest to smallest scale
             # Later masks (smaller scale) override earlier ones for overlapping pixels
             for mask_idx in range(len(masks)):
                 mask = masks[mask_idx]  # [H, W]
                 label_idx = labels_sorted[mask_idx]
-                if label_idx >= 0 and label_idx < len(label_features):
-                    semantic_map_gt[:, mask] = label_features[label_idx].unsqueeze(1)  # [C] -> [C, num_pixels]
+                if 0 <= int(label_idx) < len(label_features):
+                    semantic_map_gt[:, mask] = label_features[int(label_idx)].unsqueeze(1)  # [C] -> [C, num_pixels]
 
         # Compute semantic L2 loss
         semantic_loss = torch.tensor(0.0, device="cuda")

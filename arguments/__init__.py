@@ -66,6 +66,7 @@ class ModelParams(ParamGroup):
         self.images_path = ''
         self.masks_path = ''
         self.labels_path = ''
+        self.semantic_masks_path = ''
         self.label_features_path = ''
         self.mask_scales_path = ''
         self.point_cloud_path = ''
