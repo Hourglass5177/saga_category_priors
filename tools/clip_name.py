@@ -84,7 +84,10 @@ def read_photo(folder: Path, name: str):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--mode", choices=("gt",), default="gt")
+    parser.add_argument("--mode", choices=("gt", "pred"), default="gt")
+    parser.add_argument("--predictions", type=Path, default=None,
+                        help="prediction directory used when --mode pred")
+    parser.add_argument("--min-support", type=int, default=100)
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--gt", type=Path, required=True)
     parser.add_argument("--saga-root", type=Path, default=DEFAULT_ROOT)
@@ -142,13 +145,40 @@ def main() -> int:
         cameras = _load_cameras(runtime)
         photo_dir = root / "fastRecon/dense/sparse/0/images"
 
-        for instance in sorted(set(truth[truth > 0].tolist())):
-            name = gt_classes.get(int(instance))
-            if name is None:
-                continue
-            members = np.flatnonzero(truth == instance)
-            if len(members) < 100:
-                continue
+        if args.mode == "gt":
+            work = []
+            for instance in sorted(set(truth[truth > 0].tolist())):
+                name = gt_classes.get(int(instance))
+                if name is None:
+                    continue
+                members = np.flatnonzero(truth == instance)
+                if len(members) < args.min_support:
+                    continue
+                work.append((int(instance), name, members))
+        else:
+            payload = json.loads((args.predictions / scene / "output.json").read_text())
+            predicted = np.asarray(payload["point_labels"], dtype=np.int64)
+            work = []
+            for pid in sorted(set(predicted[predicted >= 0].tolist())):
+                members = np.flatnonzero(predicted == pid)
+                if len(members) < args.min_support:
+                    continue
+                best_iou, best_instance = 0.0, None
+                for instance in set(truth[members][truth[members] > 0].tolist()):
+                    own = truth == instance
+                    shared = int(np.count_nonzero(own[members]))
+                    union = int(own.sum()) + len(members) - shared
+                    iou = shared / max(union, 1)
+                    if iou > best_iou:
+                        best_iou, best_instance = iou, instance
+                if best_iou < 0.25:
+                    continue
+                name = gt_classes.get(int(best_instance))
+                if name is None:
+                    continue
+                work.append((int(pid), name, members))
+
+        for instance, name, members in work:
             colours = np.zeros((len(xyz), 3), dtype=np.float32)
             colours[members] = 1.0
             override = torch.from_numpy(colours).cuda()
