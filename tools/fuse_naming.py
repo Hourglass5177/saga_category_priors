@@ -105,7 +105,7 @@ def main() -> int:
             # the CLIP text table, so positional indexing silently mismatched them
             full = gaussian_logpdf(log_dims, priors.mean, priors.covariance)
             prior_names = [str(name).lower() for name in priors.names]
-            selected = [classes[i] for i in positions]
+            selected = classes
             geometry = np.asarray([full[prior_names.index(name.lower())] if name.lower() in prior_names
                                    else float(full.min()) for name in selected])
             clip_scores = np.asarray([scores[i] for i in positions], dtype=np.float64)
