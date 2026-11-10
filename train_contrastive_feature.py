@@ -409,6 +409,7 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
         semantic_map_gt = torch.zeros(C, H, W, device="cuda")
 
         # Sort labels to match the sorted sam_masks
+        masks = None
         if viewpoint_cam.labels is not None and viewpoint_cam.label_features is not None:
             labels = viewpoint_cam.labels.cuda()
             label_features = viewpoint_cam.label_features.cuda()  # [num_classes, C]
@@ -444,12 +445,17 @@ def training(args, dataset, opt, pipe, iteration, saving_iterations, checkpoint_
 
         # Compute semantic L2 loss
         semantic_loss = torch.tensor(0.0, device="cuda")
-        if viewpoint_cam.labels is not None and viewpoint_cam.label_features is not None:
+        if viewpoint_cam.labels is not None and viewpoint_cam.label_features is not None and masks is not None:
             # unit-normalise both sides before the L2: naming compares directions, and plain L2
             # let the head grow its magnitude without aligning. Pure cosine is unusable here
             # because an untrained head renders zeros and its gradient vanishes at zero.
-            semantic_loss = ((torch.nn.functional.normalize(semantic_map, dim=0)
-                              - torch.nn.functional.normalize(semantic_map_gt, dim=0)) ** 2).mean()
+            # only pixels that actually carry a class target may contribute: an all-zero
+            # target makes the normalised L2 equal 1/C everywhere, which both floors the
+            # loss at a constant and dilutes the real signal (74% of pixels here are empty)
+            valid = semantic_map_gt.norm(dim=0) > 1e-6
+            if valid.any():
+                semantic_loss = ((torch.nn.functional.normalize(semantic_map[:, valid], dim=0)
+                                  - torch.nn.functional.normalize(semantic_map_gt[:, valid], dim=0)) ** 2).mean()
             loss = loss + opt.semantic_loss_weight * semantic_loss
 
         with torch.no_grad():
