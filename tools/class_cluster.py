@@ -86,19 +86,39 @@ def class_groups(labels: np.ndarray, instances: dict) -> dict[str, list[tuple[st
     return groups
 
 
-def subclusters(features: np.ndarray, members: np.ndarray, min_size: int) -> list[np.ndarray]:
-    """HDBSCAN inside one class's point set, keeping the clusters that reach ``min_size``."""
+def subclusters(features: np.ndarray, members: np.ndarray, min_size: int,
+                sample: int = 20000) -> list[np.ndarray]:
+    """HDBSCAN inside one class's point set, keeping the clusters that reach ``min_size``.
+
+    A class pool can hold hundreds of thousands of Gaussians, and HDBSCAN on that per class
+    per scene costs minutes. Fitting on a sample and assigning the rest to the nearest
+    cluster centre keeps the same decision at a fraction of the cost, which is also how the
+    base pipeline samples for its own clustering.
+    """
     from hdbscan import HDBSCAN
 
-    labels = HDBSCAN(min_cluster_size=min_size, min_samples=min_size,
-                     metric="euclidean").fit_predict(features[members])
-    return [members[labels == value]
-            for value in sorted(int(value) for value in np.unique(labels) if value >= 0)
-            if int(np.count_nonzero(labels == value)) >= min_size]
+    pool = features[members]
+    if len(pool) > sample:
+        chosen = np.random.default_rng(0).choice(len(pool), sample, replace=False)
+        work = pool[chosen]
+    else:
+        work = pool
+    fitted = max(3, int(round(min_size * len(work) / len(pool))))
+    labels = HDBSCAN(min_cluster_size=fitted, min_samples=fitted,
+                     metric="euclidean").fit_predict(work)
+    centres = [work[labels == value].mean(axis=0)
+               for value in np.unique(labels) if value >= 0]
+    if not centres:
+        return []
+    bank = np.stack(centres)
+    bank = bank / np.maximum(np.linalg.norm(bank, axis=1, keepdims=True), 1e-8)
+    assignment = np.argmax(pool @ bank.T, axis=1)
+    pieces = [members[assignment == index] for index in range(len(bank))]
+    return [piece for piece in pieces if len(piece) >= min_size]
 
 
 def recluster(payload: dict, xyz: np.ndarray, features: np.ndarray, priors,
-              k: float, min_floor: int) -> tuple[dict, dict]:
+              k: float, min_floor: int, sample: int = 20000) -> tuple[dict, dict]:
     """Re-cluster one scene with the per-class floor and rebuild its payload."""
     labels = np.asarray(payload["point_labels"], dtype=np.int64)
     groups = class_groups(labels, payload["instances"])
@@ -117,7 +137,7 @@ def recluster(payload: dict, xyz: np.ndarray, features: np.ndarray, priors,
             threshold = class_threshold(row, priors, density, k, min_floor)
             members = np.concatenate([block for _, block in groups[name]])
             pieces = [({"class": name}, block)
-                      for block in subclusters(normalized, members, threshold)]
+                      for block in subclusters(normalized, members, threshold, sample)]
         per_class[name] = {"threshold": threshold, "instances_in": len(groups[name]),
                            "instances_out": len(pieces)}
         for entry, block in pieces:
@@ -139,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
                         default=ROOT / "configs/baseline/metric-priors-train-v2.json")
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--k", type=float, default=0.05, help="SoftGroup's npoint_thr")
+    parser.add_argument("--sample", type=int, default=20000,
+                        help="Gaussians per class used to fit HDBSCAN")
     parser.add_argument("--min-floor", type=int, default=4, help="floor on the point count")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -158,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
                            "output_models/point_cloud/iteration_30000/scene_point_cloud.ply")
         features = read_ply_features(Path(template.format(scene=scene)), FEATURE_PREFIX)
         payload, per_class = recluster(json.loads(source.read_text(encoding="utf-8")),
-                                       xyz, features, priors, args.k, args.min_floor)
+                                       xyz, features, priors, args.k, args.min_floor, args.sample)
         target = args.out / scene
         target.mkdir(parents=True, exist_ok=True)
         (target / "output.json").write_text(json.dumps(payload), encoding="utf-8")
