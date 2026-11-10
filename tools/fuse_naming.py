@@ -70,8 +70,10 @@ def main() -> int:
     naming = json.loads(args.naming.read_text(encoding="utf-8"))
     priors = load_fusion_priors(args.priors)
     candidates = list(priors.candidates)
-    positions = [i for i, name in enumerate(naming["rows"][0]["classes"]) if name in candidates]
-    classes = [naming["rows"][0]["classes"][i] for i in positions]
+    # rows for instances with no visible view carry no class list, so find a real one
+    template = next(row for row in naming["rows"] if row.get("classes") and row.get("scores"))
+    positions = [i for i, name in enumerate(template["classes"]) if name in candidates]
+    classes = [template["classes"][i] for i in positions]
 
     by_scene: dict[str, dict[int, list[float]]] = {}
     for row in naming["rows"]:
