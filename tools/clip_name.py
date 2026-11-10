@@ -88,6 +88,8 @@ def main() -> int:
     parser.add_argument("--predictions", type=Path, default=None,
                         help="prediction directory used when --mode pred")
     parser.add_argument("--min-support", type=int, default=100)
+    parser.add_argument("--save-scores", action="store_true",
+                        help="store the full 32-class cosine vector, needed for prior fusion")
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--gt", type=Path, required=True)
     parser.add_argument("--saga-root", type=Path, default=DEFAULT_ROOT)
@@ -227,6 +229,9 @@ def main() -> int:
                          "top3": [[canonical[int(i)], round(float(similarity[i]), 4)]
                                   for i in order[:3]],
                          "views": len(used), "view_names": [name_ for name_, _ in used],
+                         "scores": [round(float(value), 5) for value in similarity]
+                         if args.save_scores else None,
+                         "classes": canonical,
                          "correct": int(canonical[int(order[0])] == name)})
             print(f"{scene} #{instance} {name} -> {canonical[int(order[0])]} "
                   f"({len(used)} 视角)", flush=True)
