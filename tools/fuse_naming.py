@@ -99,7 +99,13 @@ def main() -> int:
                 continue
             dims = principal_dims(xyz[members])
             log_dims = np.log(np.maximum(dims, 1e-4))
-            geometry = gaussian_logpdf(log_dims, priors.mean, priors.covariance)[priors.prior_columns]
+            # align the two score vectors by class NAME: the prior covers fewer classes than
+            # the CLIP text table, so positional indexing silently mismatched them
+            full = gaussian_logpdf(log_dims, priors.mean, priors.covariance)
+            prior_names = [str(name).lower() for name in priors.names]
+            selected = [classes[i] for i in positions]
+            geometry = np.asarray([full[prior_names.index(name.lower())] if name.lower() in prior_names
+                                   else float(full.min()) for name in selected])
             clip_scores = np.asarray([scores[i] for i in positions], dtype=np.float64)
             fused = args.weight * standardise(clip_scores) + (1.0 - args.weight) * standardise(geometry)
             entry["class"] = classes[int(np.argmax(fused))]
