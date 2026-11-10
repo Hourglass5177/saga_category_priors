@@ -156,7 +156,10 @@ def main() -> int:
                     continue
                 work.append((int(instance), name, members))
         else:
-            payload = json.loads((args.predictions / scene / "output.json").read_text())
+            prediction_path = args.predictions / scene / "output.json"
+            if not prediction_path.is_file():
+                continue
+            payload = json.loads(prediction_path.read_text())
             predicted = np.asarray(payload["point_labels"], dtype=np.int64)
             work = []
             for pid in sorted(set(predicted[predicted >= 0].tolist())):
