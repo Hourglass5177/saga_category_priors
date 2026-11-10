@@ -134,7 +134,11 @@ def recluster(payload: dict, xyz: np.ndarray, features: np.ndarray, priors,
             threshold = None
             pieces = [(dict(payload["instances"][key]), members) for key, members in groups[name]]
         else:
-            threshold = class_threshold(row, priors, density, k, min_floor)
+            # SoftGroup's class_numpoint_mean is *measured* per class, not derived from
+            # geometry: estimating it as density x median volume came out far too small for
+            # small classes and over-split them. Take the observed median instead.
+            observed = float(np.median([len(block) for _, block in groups[name]]))
+            threshold = max(min_floor, int(round(k * observed)))
             members = np.concatenate([block for _, block in groups[name]])
             pieces = [({"class": name}, block)
                       for block in subclusters(normalized, members, threshold, sample)]
