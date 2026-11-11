@@ -200,6 +200,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                  mode: str = "union", scores: dict | None = None,
                  max_ratio: float = 3.0, max_aspect: float = 3.0, min_gap: float = 0.0,
                  link: float = 0.03, min_points: int = 20, threshold: float = 0.5,
+    spread: dict[str, float] | None = None, sigma_floor: float = 0.15,
                  seed: int = 0) -> tuple[dict, dict]:
     """Rescue the noise blobs of one scene under the chosen size rule.
 
@@ -349,7 +350,8 @@ def main(argv: list[str] | None = None) -> int:
         if mode in ("class", "shuffle") and not scene_scores:
             print(f"{scene}: no CLIP scores, every blob is left unrescued", file=sys.stderr)
         payload, report = rescue_scene(payload, xyz, scales, mode=mode,
-                                       scores=scene_scores, max_ratio=args.max_ratio,
+                                       scores=scene_scores, max_ratio=args.max_ratio, spread=spread,
+    sigma_floor=args.sigma_floor,
                                        max_aspect=args.max_aspect, min_gap=args.min_gap,
                                        link=args.link, min_points=args.min_points,
                                        threshold=args.class_threshold, seed=args.seed)
