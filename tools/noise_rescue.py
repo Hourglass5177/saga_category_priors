@@ -6,13 +6,44 @@ using the priors to *reject* or to *generate* instances -- and all of it failed.
 does the additive version that the motivation actually implies:
 
     points the clusterer left as -1 are grouped into compact blobs;
-    a blob whose extent fits some class's size prior is kept as an instance of that class.
+    a blob the rule accepts is kept as a new instance, nothing is ever removed.
 
-Nothing is ever removed, so the existing instances cannot get worse; the only question is
-whether the rescued blobs are real small objects.
+The acceptance rule is the part the experiment varies. ``union`` is the original rule: keep
+the blob when its longest axis is within ``--max-ratio`` of *some* class's typical axis,
+i.e. ``L ∈ ⋃_c [s_c/R, R·s_c]``. That set does not change when the class <-> size pairing
+is permuted -- every size is still in the union -- so it cannot test whether a class's
+visual evidence and its size agree. ``class`` makes the two kinds of evidence meet inside
+one class:
+
+    S(b) = Σ_c q_c(b) · h(|log L_b − log s_c|)
+
+with ``q_c(b)`` the blob's CLIP class distribution (computed from the photographs, never
+from ground truth) and ``h`` the same window the union rule uses: 1 inside
+``--max-ratio``, else 0. The blob is accepted when the CLIP top-1 class sits inside that
+window, or when the compatible classes carry at least ``--class-threshold`` of the mass.
+
+The four arms differ by that one rule:
+
+    none     no size at all: every blob over --min-points and --max-aspect (audit arm A)
+    union    any class's size fits (arm B, the rule above)
+    class    class evidence and size evidence must agree (arm C)
+    shuffle  same rule and same sizes, class <-> size pairing permuted by --seed (arm D)
+
+``--clip-scores`` is a pre-computed file keyed by the blob ids this tool writes into
+``instances[...]["rescue_blob"]``:
+
+    {"<scene>": {"<blob_id>": {"classes": [...], "scores": [...]}}}
+
+Blobs are numbered by centroid ``(x, y, z)``, so a score file lines up across runs that use
+the same ``--link`` and ``--min-points`` (the two parameters that define a blob). The file
+is made without ground truth by ``tools/clip_name.py --mode candidate --scores-out``, run on
+a ``--size-mode none`` pass of this tool with the same two values: that pass keeps every
+candidate blob, so everything ``class`` could keep has a score. Without the file, ``class``
+and ``shuffle`` fall back to ``union`` and say so.
 
     python tools/noise_rescue.py --predictions ../outputs/tile0.8_clip \
-        --scenes ../scratch/scenes6f.json --output ../outputs/rescued
+        --scenes ../scratch/scenes6f.json --size-mode class \
+        --clip-scores ../outputs/clip_scores.json --out ../outputs/rescued
 """
 from __future__ import annotations
 
@@ -35,6 +66,7 @@ DEFAULT_ROOT = Path(
     "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"
 )
 POINT_CLOUD = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
+SIZE_MODES = ("none", "union", "class", "shuffle")
 
 
 def blob_labels(xyz: np.ndarray, link: float, min_points: int) -> np.ndarray:
@@ -57,6 +89,171 @@ def blob_labels(xyz: np.ndarray, link: float, min_points: int) -> np.ndarray:
     return labels.astype(np.int64)
 
 
+def ordered_blobs(points: np.ndarray, link: float, min_points: int) -> list[np.ndarray]:
+    """The blobs of ``points``, numbered by centroid ``(x, y, z)`` lexicographically.
+
+    The position in this list is the blob id written as ``rescue_blob``; a CLIP score file
+    is keyed by it, so the order must not follow whatever order ``scipy`` labelled the
+    components in. The first point index breaks an exact centroid tie, which makes the
+    order total: the same ``--link`` and ``--min-points`` give the same numbering on every
+    run.
+    """
+    labels = blob_labels(points, link, min_points)
+    pieces = [np.flatnonzero(labels == value) for value in np.unique(labels) if value >= 0]
+    if not pieces:
+        return []
+    centres = np.stack([points[piece].mean(axis=0) for piece in pieces])
+    starts = np.asarray([piece[0] for piece in pieces], dtype=np.int64)
+    order = np.lexsort((starts, centres[:, 2], centres[:, 1], centres[:, 0]))
+    return [pieces[index] for index in order]
+
+
+def clip_distribution(entry: dict) -> tuple[list[str], np.ndarray]:
+    """One blob's class distribution ``q_c`` from the score file.
+
+    A scoring pass may store cosine similarities rather than probabilities; normalising is
+    enough when they are non-negative, and a softmax is the fallback for a signed vector.
+    """
+    names = [str(name) for name in entry["classes"]]
+    values = np.asarray(entry["scores"], dtype=np.float64)
+    if len(names) != len(values) or not len(values):
+        raise ValueError(f"clip scores: {len(names)} classes but {len(values)} scores")
+    if np.all(values >= 0.0) and values.sum() > 0.0:
+        return names, values / values.sum()
+    shifted = np.exp(values - values.max())
+    return names, shifted / shifted.sum()
+
+
+def size_compatibility(longest: float, names: list[str], table: dict[str, float],
+                       max_ratio: float) -> np.ndarray:
+    """``h(|log L_b − log s_c|)``: 1 when class ``c``'s size covers the blob, else 0.
+
+    ``table`` is the class -> typical longest axis mapping; a class the priors never
+    measured has no size to agree with, so it scores 0 instead of borrowing another's.
+    """
+    limit = float(np.log(max(max_ratio, 1.0)))
+    compatible = np.zeros(len(names), dtype=np.float64)
+    for position, name in enumerate(names):
+        scale = table.get(prior_name(name))
+        if scale is None:
+            continue
+        if abs(np.log(max(longest, 1e-6) / max(scale, 1e-6))) <= limit:
+            compatible[position] = 1.0
+    return compatible
+
+
+def class_acceptance(q: np.ndarray, compatible: np.ndarray, threshold: float) -> bool:
+    """Accept when the CLIP top-1 class is size-compatible, or S(b) reaches ``threshold``.
+
+    With the binary ``h`` of the current rule, "the CLIP argmax agrees with the
+    compatibility argmax" is exactly "the CLIP top-1 class sits inside the size window".
+    ``S(b)`` is the mass the compatible classes carry, the softer reading of the same rule.
+    """
+    top1 = int(np.argmax(q))
+    return bool(compatible[top1] > 0.0) or float(q @ compatible) >= threshold
+
+
+def shuffle_scales(scales: dict[str, float], classes: list[str], seed: int) -> dict[str, float]:
+    """The same sizes with the class <-> size pairing permuted (mismatched-prior arm).
+
+    Only the classes the CLIP table knows are permuted, so the multiset of sizes they share
+    stays exactly the same -- every size is still in play, only its owner changes.
+    """
+    keys = sorted({prior_name(name) for name in classes if prior_name(name) in scales})
+    if not keys:
+        return dict(scales)
+    values = np.asarray([scales[key] for key in keys], dtype=np.float64)
+    order = np.random.default_rng(seed).permutation(len(keys))
+    return {**scales, **dict(zip(keys, values[order].tolist()))}
+
+
+def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
+                 mode: str = "union", scores: dict | None = None,
+                 max_ratio: float = 3.0, max_aspect: float = 3.0, min_gap: float = 0.0,
+                 link: float = 0.03, min_points: int = 20, threshold: float = 0.5,
+                 seed: int = 0) -> tuple[dict, dict]:
+    """Rescue the noise blobs of one scene under the chosen size rule.
+
+    ``scores`` maps this scene's blob ids to their CLIP distributions; it is what ``class``
+    and ``shuffle`` read, and the only thing ``none`` uses to name a blob when it is there.
+    The payload is modified in place and returned with a count report.
+    """
+    if mode not in SIZE_MODES:
+        raise ValueError(f"unknown size mode: {mode}")
+    labels = np.asarray(payload["point_labels"], dtype=np.int64)
+    noise = np.flatnonzero(labels < 0)
+    table = scales
+    if mode == "shuffle":
+        vocabulary = sorted({str(name) for entry in (scores or {}).values()
+                             for name in entry["classes"]})
+        table = shuffle_scales(scales, vocabulary, seed)
+    log_ratio = float(np.log(max(max_ratio, 1.0)))
+    assigned_tree = None
+    if min_gap > 0 and np.any(labels >= 0):
+        from scipy.spatial import cKDTree
+        assigned_tree = cKDTree(xyz[labels >= 0])
+    next_id = int(labels.max()) + 1 if len(labels) else 0
+    report = {"noise": int(len(noise)), "blobs": 0, "rescued": 0, "rejected_aspect": 0,
+              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0}
+    for blob_id, local in enumerate(ordered_blobs(xyz[noise], link, min_points)):
+        members = noise[local]
+        report["blobs"] += 1
+        extents = np.sort(pca_extents(xyz[members]))[::-1]
+        longest = float(extents[0])
+        aspect = float(extents[0] / max(extents[1], 1e-6))
+        if aspect > max_aspect:
+            report["rejected_aspect"] += 1
+            continue          # a sliver is surface debris, not a small object
+        entry = (scores or {}).get(str(blob_id))
+        if mode == "none":
+            # no size at all: the class name may still come from the photographs
+            if entry is None:
+                name = "object"
+            else:
+                names, q = clip_distribution(entry)
+                name = names[int(np.argmax(q))]
+        elif mode == "union":
+            # the class whose typical longest axis is closest in log-ratio to this blob
+            ratios = {key: abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
+                      for key, scale in scales.items()}
+            best = min(ratios, key=ratios.get) if ratios else None
+            if best is None or ratios[best] > log_ratio:
+                report["rejected_rule"] += 1
+                continue
+            name = best
+        else:
+            if entry is None:
+                report["unscored"] += 1
+                continue
+            names, q = clip_distribution(entry)
+            compatible = size_compatibility(longest, names, table, max_ratio)
+            if not class_acceptance(q, compatible, threshold):
+                report["rejected_rule"] += 1
+                continue
+            # the class the pictures prefer among those whose size agrees
+            joined = q * compatible
+            name = names[int(np.argmax(joined if joined.any() else q))]
+        if assigned_tree is not None:
+            # a blob hugging an existing instance is its debris, not a missed object
+            gap, _ = assigned_tree.query(xyz[members[:: max(1, len(members) // 64)]],
+                                         k=1, workers=-1)
+            if float(np.min(gap)) < min_gap:
+                report["rejected_gap"] += 1
+                continue
+        labels[members] = next_id
+        payload["instances"][str(next_id)] = {
+            "class": name, "rescue": "noise", "support": int(len(members)),
+            "rescue_blob": blob_id}
+        next_id += 1
+        report["rescued"] += 1
+    if len(noise):
+        payload["point_labels"] = labels.tolist()
+    payload["noise_rescue"] = {"size_mode": mode, "max_ratio": max_ratio,
+                               "class_threshold": threshold, "seed": seed,
+                               "blobs": report["blobs"], "rescued": report["rescued"]}
+    return payload, report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -68,70 +265,70 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--link", type=float, default=0.03, help="metres between noise points")
     parser.add_argument("--min-points", type=int, default=20)
     parser.add_argument("--max-ratio", type=float, default=3.0,
-                        help="rescue only if the blob's longest axis is within this factor "
-                             "of the class's typical longest axis")
+                        help="size window R: a class matches when the blob's longest axis is "
+                             "within this factor of the class's typical longest axis")
     parser.add_argument("--max-aspect", type=float, default=3.0,
                         help="reject filaments: longest axis over middle axis above this")
     parser.add_argument("--min-gap", type=float, default=0.0,
                         help="skip blobs closer than this to an already assigned instance")
+    parser.add_argument("--size-mode", choices=SIZE_MODES, default="union",
+                        help="none: no size (audit arm A); union: any class's size fits "
+                             "(arm B); class: CLIP class and size must agree (arm C); "
+                             "shuffle: same sizes, pairing permuted by --seed (arm D)")
+    parser.add_argument("--clip-scores", type=Path, default=None,
+                        help="pre-computed CLIP class distributions, no ground truth: "
+                             '{"<scene>": {"<blob_id>": {"classes": [...], "scores": [...]}}}; '
+                             "made by tools/clip_name.py --mode candidate --scores-out on a "
+                             "--size-mode none pass with the same --link/--min-points")
+    parser.add_argument("--class-threshold", type=float, default=0.5,
+                        help="CLIP mass on size-compatible classes that accepts a blob when "
+                             "its top-1 class is not compatible")
+    parser.add_argument("--seed", type=int, default=0,
+                        help="the class <-> size permutation of --size-mode shuffle")
     parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
-    from category_priors.class_posterior import load_fusion_priors
-
-    priors = load_fusion_priors(args.priors)
     scales = prior_scales(args.priors)
-    names = list(priors.names)
+    scores = {}
+    if args.clip_scores is not None:
+        scores = json.loads(args.clip_scores.read_text(encoding="utf-8"))
+    mode = args.size_mode
+    if mode in ("class", "shuffle") and not scores:
+        print("warning: --size-mode class/shuffle without --clip-scores; using union",
+              file=sys.stderr)
+        mode = "union"
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
-    rescued_total = 0
+    totals = {"noise": 0, "blobs": 0, "rescued": 0, "rejected_aspect": 0,
+              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0}
     for scene in scenes:
         source = args.predictions / scene / "output.json"
         if not source.is_file():
             continue
         payload = json.loads(source.read_text(encoding="utf-8"))
-        labels = np.asarray(payload["point_labels"], dtype=np.int64)
         xyz = load_ply_xyz(args.xyz_root / scene / POINT_CLOUD)
-        noise = np.flatnonzero(labels < 0)
-        assigned_tree = None
-        if args.min_gap > 0 and np.any(labels >= 0):
-            from scipy.spatial import cKDTree
-            assigned_tree = cKDTree(xyz[labels >= 0])
-        rescued = 0
-        next_id = int(labels.max()) + 1 if len(labels) else 0
-        if len(noise):
-            blobs = blob_labels(xyz[noise], args.link, args.min_points)
-            for value in [int(v) for v in np.unique(blobs) if v >= 0]:
-                members = noise[blobs == value]
-                extents = np.sort(pca_extents(xyz[members]))[::-1]
-                longest = float(extents[0])
-                aspect = float(extents[0] / max(extents[1], 1e-6))
-                if aspect > args.max_aspect:
-                    continue          # a sliver is surface debris, not a small object
-                # the class whose typical longest axis is closest in log-ratio to this blob
-                ratios = {name: abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
-                          for name, scale in scales.items()}
-                best_name = min(ratios, key=ratios.get) if ratios else None
-                if best_name is None or ratios[best_name] > np.log(args.max_ratio):
-                    continue
-                if assigned_tree is not None:
-                    # a blob hugging an existing instance is its debris, not a missed object
-                    gap, _ = assigned_tree.query(xyz[members[:: max(1, len(members) // 64)]],
-                                                 k=1, workers=-1)
-                    if float(np.min(gap)) < args.min_gap:
-                        continue
-                labels[members] = next_id
-                payload["instances"][str(next_id)] = {
-                    "class": best_name, "rescue": "noise", "support": int(len(members))}
-                next_id += 1
-                rescued += 1
-            payload["point_labels"] = labels.tolist()
+        scene_scores = scores.get(scene)
+        if mode in ("class", "shuffle") and not scene_scores:
+            print(f"{scene}: no CLIP scores, every blob is left unrescued", file=sys.stderr)
+        payload, report = rescue_scene(payload, xyz, scales, mode=mode,
+                                       scores=scene_scores, max_ratio=args.max_ratio,
+                                       max_aspect=args.max_aspect, min_gap=args.min_gap,
+                                       link=args.link, min_points=args.min_points,
+                                       threshold=args.class_threshold, seed=args.seed)
+        if scene_scores and any(int(key) >= report["blobs"] for key in scene_scores):
+            # a correct score file only names the blobs this enumeration produced
+            print(f"{scene}: score ids outside this run's {report['blobs']} blobs; was the "
+                  "file built with the same --link and --min-points?", file=sys.stderr)
         target = args.out / scene
         target.mkdir(parents=True, exist_ok=True)
         (target / "output.json").write_text(json.dumps(payload), encoding="utf-8")
-        rescued_total += rescued
-        print(f"{scene}: noise={len(noise)} rescued={rescued}", flush=True)
+        for key, value in report.items():
+            totals[key] += value
+        print(f"{scene}: noise={report['noise']} blobs={report['blobs']} "
+              f"rescued={report['rescued']} aspect={report['rejected_aspect']} "
+              f"rule={report['rejected_rule']} gap={report['rejected_gap']} "
+              f"unscored={report['unscored']}", flush=True)
 
-    print(json.dumps({"scenes": len(scenes), "rescued": rescued_total}))
+    print(json.dumps({"scenes": len(scenes), "size_mode": mode, **totals}))
     return 0
 
 

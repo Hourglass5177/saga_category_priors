@@ -9,8 +9,19 @@ views, crop those boxes out of the *original* photographs (sharper than the reco
 encode each crop with CLIP, average the view embeddings, and compare against CLIP text
 embeddings of the class names. No instance feature is involved.
 
+``--mode candidate`` names *every* predicted instance above ``--min-support`` and never
+opens a ground-truth file: it is the scoring channel a formal evaluation needs, because
+``--mode pred`` picks the instances it names by their ground-truth IoU. With
+``--scores-out`` it also writes the class distributions that ``tools/noise_rescue.py
+--clip-scores`` consumes, keyed by the ``rescue_blob`` ids a rescue pass stored on its
+instances. Ground truth enters only later, in ``tools/target_eval.py``.
+
     python tools/clip_name.py --mode gt --scenes ../scratch/scene1.json \
         --gt ../outputs/gt --saga-root <scannet-saga> --output ../outputs/naming_clip_gt.json
+
+    python tools/clip_name.py --mode candidate --scenes ../scratch/scenes6f.json \
+        --predictions ../outputs/rescued_probe --saga-root <scannet-saga> \
+        --scores-out ../outputs/clip_scores.json --output ../outputs/naming_candidate.json
 """
 from __future__ import annotations
 
@@ -84,14 +95,23 @@ def read_photo(folder: Path, name: str):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--mode", choices=("gt", "pred"), default="gt")
+    parser.add_argument("--mode", choices=("gt", "pred", "candidate"), default="gt",
+                        help="gt: name ground-truth instances; pred: name only predictions "
+                             "whose best GT IoU reaches 0.25 (diagnostic); candidate: name "
+                             "every predicted instance above --min-support, no ground truth")
     parser.add_argument("--predictions", type=Path, default=None,
-                        help="prediction directory used when --mode pred")
+                        help="prediction directory used by --mode pred/candidate")
     parser.add_argument("--min-support", type=int, default=100)
     parser.add_argument("--save-scores", action="store_true",
-                        help="store the full 32-class cosine vector, needed for prior fusion")
+                        help="store the full class cosine vector, needed for prior fusion")
+    parser.add_argument("--scores-out", type=Path, default=None,
+                        help="with --mode candidate: write the class distributions of the "
+                             "rescued blobs (keyed by rescue_blob) for noise_rescue "
+                             "--clip-scores")
     parser.add_argument("--scenes", type=Path, required=True)
-    parser.add_argument("--gt", type=Path, required=True)
+    parser.add_argument("--gt", type=Path, default=None,
+                        help="ground-truth directory; required by --mode gt/pred, never read "
+                             "by --mode candidate")
     parser.add_argument("--saga-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--views", type=int, default=8)
     parser.add_argument("--margin", type=float, default=0.2)
@@ -99,6 +119,11 @@ def main() -> int:
     parser.add_argument("--min-pixels", type=int, default=80)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.mode != "candidate" and args.gt is None:
+        parser.error("--gt is required for --mode gt/pred")
+    if args.mode in ("pred", "candidate") and args.predictions is None:
+        parser.error(f"--mode {args.mode} needs --predictions")
+    save_scores = args.save_scores or args.scores_out is not None
 
     import torch
     from gaussian_renderer import render
@@ -107,10 +132,9 @@ def main() -> int:
     from scipy.spatial import cKDTree
     from PIL import Image
 
-    from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
+    from category_priors.evaluator import load_ply_xyz
     from category_priors.taxonomy import load_taxonomy
     from tools.render_instances import build_args
-    from tools.target_eval import _vertex_instance_classes
 
     clip = import_clip()
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -125,16 +149,22 @@ def main() -> int:
     rows = []
     for scene in scenes:
         root = args.saga_root / scene
-        gt_path = args.gt / f"{scene}.npz"
-        if not gt_path.is_file():
+        gt_path = None if args.mode == "candidate" else args.gt / f"{scene}.npz"
+        if gt_path is not None and not gt_path.is_file():
             continue
         xyz = load_ply_xyz(root / "output_models/point_cloud/iteration_30000/scene_point_cloud.ply")
-        coords, ground = load_ground_truth_npz(gt_path, scene)
-        distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
-        mapped = np.isfinite(distance)
         truth = np.full(len(xyz), -1, dtype=np.int64)
-        truth[mapped] = ground.instance[np.where(mapped, nearest, 0)[mapped]]
-        gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, canonical)
+        gt_classes: dict[int, str | None] = {}
+        if gt_path is not None:
+            from category_priors.evaluator import load_ground_truth_npz
+            from tools.target_eval import _vertex_instance_classes
+
+            coords, ground = load_ground_truth_npz(gt_path, scene)
+            distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05,
+                                                      workers=-1)
+            mapped = np.isfinite(distance)
+            truth[mapped] = ground.instance[np.where(mapped, nearest, 0)[mapped]]
+            gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, canonical)
 
         runtime = build_args(root)
         degree = runtime.sh_degree
@@ -156,8 +186,8 @@ def main() -> int:
                 members = np.flatnonzero(truth == instance)
                 if len(members) < args.min_support:
                     continue
-                work.append((int(instance), name, members))
-        else:
+                work.append((int(instance), name, None, members))
+        elif args.mode == "pred":
             prediction_path = args.predictions / scene / "output.json"
             if not prediction_path.is_file():
                 continue
@@ -181,9 +211,30 @@ def main() -> int:
                 name = gt_classes.get(int(best_instance))
                 if name is None:
                     continue
-                work.append((int(pid), name, members))
+                work.append((int(pid), name, None, members))
+        else:
+            # every predicted instance above --min-support; no ground truth is consulted
+            prediction_path = args.predictions / scene / "output.json"
+            if not prediction_path.is_file():
+                continue
+            payload = json.loads(prediction_path.read_text())
+            predicted = np.asarray(payload["point_labels"], dtype=np.int64)
+            work = []
+            for pid in sorted(set(predicted[predicted >= 0].tolist())):
+                members = np.flatnonzero(predicted == pid)
+                if len(members) < args.min_support:
+                    continue
+                entry = payload.get("instances", {}).get(str(pid), {})
+                work.append((int(pid), str(entry.get("class", "")),
+                             entry.get("rescue_blob"), members))
 
-        for instance, name, members in work:
+        for instance, name, blob, members in work:
+            row = {"scene": scene, "instance": int(instance)}
+            if args.mode == "candidate":
+                row["pred_class"] = name
+                row["rescue_blob"] = blob
+            else:
+                row["gt_class"] = name
             colours = np.zeros((len(xyz), 3), dtype=np.float32)
             colours[members] = 1.0
             override = torch.from_numpy(colours).cuda()
@@ -217,30 +268,48 @@ def main() -> int:
                 embeddings.append((vector / vector.norm(dim=-1, keepdim=True))[0])
                 used.append((camera.image_name, pixels))
             if not embeddings:
-                rows.append({"scene": scene, "instance": int(instance), "gt_class": name,
-                             "clip_top1": None, "views": 0})
+                row.update({"clip_top1": None, "views": 0})
+                rows.append(row)
                 continue
             pooled = torch.stack(embeddings).mean(dim=0)
             pooled = pooled / pooled.norm()
             similarity = (text @ pooled).float().detach().cpu().numpy()
             order = np.argsort(-similarity)
-            rows.append({"scene": scene, "instance": int(instance), "gt_class": name,
-                         "clip_top1": canonical[int(order[0])],
-                         "top3": [[canonical[int(i)], round(float(similarity[i]), 4)]
-                                  for i in order[:3]],
-                         "views": len(used), "view_names": [name_ for name_, _ in used],
-                         "scores": [round(float(value), 5) for value in similarity]
-                         if args.save_scores else None,
-                         "classes": canonical,
-                         "correct": int(canonical[int(order[0])] == name)})
+            row.update({
+                "clip_top1": canonical[int(order[0])],
+                "top3": [[canonical[int(i)], round(float(similarity[i]), 4)]
+                         for i in order[:3]],
+                "views": len(used), "view_names": [name_ for name_, _ in used],
+                "scores": [round(float(value), 5) for value in similarity]
+                if save_scores else None,
+                "classes": canonical})
+            if args.mode != "candidate":
+                row["correct"] = int(canonical[int(order[0])] == name)
+            rows.append(row)
             print(f"{scene} #{instance} {name} -> {canonical[int(order[0])]} "
                   f"({len(used)} 视角)", flush=True)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    correct = sum(row.get("correct", 0) for row in rows)
-    args.output.write_text(json.dumps({"rows": rows, "n": len(rows), "correct": correct},
-                                      ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"instances": len(rows), "correct": correct}))
+    summary = {"rows": rows, "n": len(rows), "mode": args.mode}
+    if args.mode != "candidate":
+        summary["correct"] = sum(row.get("correct", 0) for row in rows)
+    args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"instances": len(rows), "mode": args.mode,
+                      "correct": summary.get("correct")}))
+
+    if args.scores_out is not None:
+        scored: dict[str, dict[str, dict]] = {}
+        for row in rows:
+            if row.get("rescue_blob") is None or not row.get("scores"):
+                continue
+            scored.setdefault(row["scene"], {})[str(int(row["rescue_blob"]))] = {
+                "classes": row["classes"], "scores": row["scores"]}
+        args.scores_out.parent.mkdir(parents=True, exist_ok=True)
+        args.scores_out.write_text(json.dumps(scored, ensure_ascii=False), encoding="utf-8")
+        if not scored:
+            print("warning: --scores-out found no instance carrying a rescue_blob",
+                  file=sys.stderr)
+        print(json.dumps({"scored_blobs": sum(len(blobs) for blobs in scored.values())}))
     return 0
 
 
