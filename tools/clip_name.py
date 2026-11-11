@@ -249,7 +249,7 @@ def main() -> int:
                     if pixels >= args.min_pixels:
                         scored.append((pixels, camera, mask))
             scored.sort(key=lambda item: -item[0])
-            embeddings, used = [], []
+            embeddings, used, pending = [], [], []
             for pixels, camera, mask in scored[: args.views]:
                 photo = read_photo(photo_dir, camera.image_name)
                 if photo is None:
@@ -263,10 +263,16 @@ def main() -> int:
                 tensor = (tensor / 255.0 - torch.tensor(
                     [0.48145466, 0.4578275, 0.40821073], device=device)[:, None, None]) / torch.tensor(
                     [0.26862954, 0.26130258, 0.27577711], device=device)[:, None, None]
-                with torch.no_grad():
-                    vector = model.encode_image(tensor.unsqueeze(0))
-                embeddings.append((vector / vector.norm(dim=-1, keepdim=True))[0])
+                pending.append(tensor)
                 used.append((camera.image_name, pixels))
+            if pending:
+                # one forward pass per 64 crops instead of per crop: the per-view loop was
+                # leaving the GPU idle between single-image calls
+                with torch.no_grad():
+                    batch = torch.stack(pending)
+                    encoded = torch.cat([model.encode_image(batch[start:start + 64])
+                                         for start in range(0, len(batch), 64)])
+                embeddings.extend((encoded / encoded.norm(dim=-1, keepdim=True)))
             if not embeddings:
                 row.update({"clip_top1": None, "views": 0})
                 rows.append(row)
