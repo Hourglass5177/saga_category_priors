@@ -131,14 +131,15 @@ def class_spread(path: Path) -> dict[str, float]:
     (cabinets) do not share one tolerance any more. Classes without the field are left out and
     the caller falls back to the median width.
     """
-    from category_priors.class_posterior import load_fusion_priors
-
-    priors = load_fusion_priors(path)
-    rows = getattr(priors, "log_dimensions_std", None)
-    if rows is None:
+    # read the file directly: FusionPriors does not carry log_dimensions_std, so going
+    # through it would silently return nothing and the gaussian mode would equal the binary one
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    rows = payload.get("log_dimensions_std")
+    names = payload.get("class_names") or []
+    if not rows or not names:
         return {}
     spread = {}
-    for name, row in zip(priors.names, np.atleast_2d(rows)):
+    for name, row in zip(names, np.atleast_2d(np.asarray(rows, dtype=float))):
         spread[str(name).lower()] = float(np.max(row))
     return spread
 
