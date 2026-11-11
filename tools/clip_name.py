@@ -275,11 +275,20 @@ def main() -> int:
             pooled = pooled / pooled.norm()
             similarity = (text @ pooled).float().detach().cpu().numpy()
             order = np.argsort(-similarity)
+            # per-view votes: how often the individual view agrees with the pooled top-1, which
+            # is what the stability confidence measures downstream
+            per_view = []
+            for vector, (view_name, _) in zip(embeddings, used):
+                view_scores = (text @ vector).float().detach().cpu().numpy()
+                pick = int(np.argmax(view_scores))
+                per_view.append({"view": view_name, "top1": canonical[pick],
+                                 "cos": round(float(view_scores[pick]), 4)})
             row.update({
                 "clip_top1": canonical[int(order[0])],
                 "top3": [[canonical[int(i)], round(float(similarity[i]), 4)]
                          for i in order[:3]],
                 "views": len(used), "view_names": [name_ for name_, _ in used],
+                "view_votes": per_view,
                 "scores": [round(float(value), 5) for value in similarity]
                 if save_scores else None,
                 "classes": canonical})

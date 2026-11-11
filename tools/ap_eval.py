@@ -51,6 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--naming", type=Path, default=None,
                         help="clip_name output; its top-1 cosine becomes the confidence")
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--confidence", default="combined",
+                        choices=("cos", "margin", "support", "stability", "combined"),
+                        help="ranking score for the PR curve; none of them reads the GT")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -60,12 +63,29 @@ def main(argv: list[str] | None = None) -> int:
     from category_priors.taxonomy import load_taxonomy
     from tools.target_eval import _vertex_instance_classes
 
-    confidence = {}
+    # every confidence below comes from the prediction alone; none of them looks at the GT
+    naming_rows = {}
     if args.naming is not None and args.naming.is_file():
         for row in json.loads(args.naming.read_text(encoding="utf-8"))["rows"]:
-            top = row.get("top3") or []
-            cosine = float(top[0][1]) if top else 0.0
-            confidence[(row["scene"], int(row["instance"]))] = cosine
+            naming_rows[(row["scene"], int(row["instance"]))] = row
+
+    def score_of(key, support: float) -> float:
+        row = naming_rows.get(key)
+        top = (row or {}).get("top3") or []
+        cosine = float(top[0][1]) if top else 0.0
+        margin = cosine - float(top[1][1]) if len(top) > 1 else cosine
+        votes = (row or {}).get("view_votes") or []
+        stability = (sum(1 for vote in votes if vote.get("top1") == top[0][0]) / len(votes)
+                     if votes and top else 0.5)
+        if args.confidence == "cos":
+            return cosine
+        if args.confidence == "margin":
+            return margin
+        if args.confidence == "support":
+            return support
+        if args.confidence == "stability":
+            return stability
+        return cosine * np.sqrt(max(support, 1.0))
 
     classes = load_taxonomy().canonical_classes
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
@@ -107,9 +127,8 @@ def main(argv: list[str] | None = None) -> int:
                 predicted = str(payload["instances"].get(str(value), {}).get("class", "")).lower()
                 wanted = str(gt_classes.get(best_gt, "")).lower()
                 match = int(predicted == wanted)
-                base = confidence.get((scene, value), 0.0)
                 support = float(np.count_nonzero(members))
-                matches.append((base * np.sqrt(support), match))
+                matches.append((score_of((scene, value), support), match))
         result[f"AP{int(threshold * 100)}"] = round(average_precision(matches, total_gt), 4)
         result[f"AP{int(threshold * 100)}_gt"] = total_gt
         result[f"AP{int(threshold * 100)}_preds"] = len(matches)
