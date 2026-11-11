@@ -230,9 +230,10 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
             if not class_acceptance(q, compatible, threshold):
                 report["rejected_rule"] += 1
                 continue
-            # the class the pictures prefer among those whose size agrees
-            joined = q * compatible
-            name = names[int(np.argmax(joined if joined.any() else q))]
+            # the size rule decides *whether* to keep the blob; the name is what the pictures
+            # say. Mixing the size compatibility into the argmax let the prior overrule the
+            # image, e.g. a speaker was kept but renamed switch because switch fitted its size.
+            name = names[int(np.argmax(q))]
         if assigned_tree is not None:
             # a blob hugging an existing instance is its debris, not a missed object
             gap, _ = assigned_tree.query(xyz[members[:: max(1, len(members) // 64)]],
