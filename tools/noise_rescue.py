@@ -70,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-ratio", type=float, default=3.0,
                         help="rescue only if the blob's longest axis is within this factor "
                              "of the class's typical longest axis")
+    parser.add_argument("--max-aspect", type=float, default=3.0,
+                        help="reject filaments: longest axis over middle axis above this")
     parser.add_argument("--min-gap", type=float, default=0.0,
                         help="skip blobs closer than this to an already assigned instance")
     parser.add_argument("--out", type=Path, required=True)
@@ -100,7 +102,11 @@ def main(argv: list[str] | None = None) -> int:
             blobs = blob_labels(xyz[noise], args.link, args.min_points)
             for value in [int(v) for v in np.unique(blobs) if v >= 0]:
                 members = noise[blobs == value]
-                longest = float(np.max(pca_extents(xyz[members])))
+                extents = np.sort(pca_extents(xyz[members]))[::-1]
+                longest = float(extents[0])
+                aspect = float(extents[0] / max(extents[1], 1e-6))
+                if aspect > args.max_aspect:
+                    continue          # a sliver is surface debris, not a small object
                 # the class whose typical longest axis is closest in log-ratio to this blob
                 ratios = {name: abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
                           for name, scale in scales.items()}
