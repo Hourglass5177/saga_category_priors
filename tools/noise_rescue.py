@@ -70,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-ratio", type=float, default=3.0,
                         help="rescue only if the blob's longest axis is within this factor "
                              "of the class's typical longest axis")
+    parser.add_argument("--min-gap", type=float, default=0.0,
+                        help="skip blobs closer than this to an already assigned instance")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -88,6 +90,10 @@ def main(argv: list[str] | None = None) -> int:
         labels = np.asarray(payload["point_labels"], dtype=np.int64)
         xyz = load_ply_xyz(args.xyz_root / scene / POINT_CLOUD)
         noise = np.flatnonzero(labels < 0)
+        assigned_tree = None
+        if args.min_gap > 0 and np.any(labels >= 0):
+            from scipy.spatial import cKDTree
+            assigned_tree = cKDTree(xyz[labels >= 0])
         rescued = 0
         next_id = int(labels.max()) + 1 if len(labels) else 0
         if len(noise):
@@ -101,6 +107,12 @@ def main(argv: list[str] | None = None) -> int:
                 best_name = min(ratios, key=ratios.get) if ratios else None
                 if best_name is None or ratios[best_name] > np.log(args.max_ratio):
                     continue
+                if assigned_tree is not None:
+                    # a blob hugging an existing instance is its debris, not a missed object
+                    gap, _ = assigned_tree.query(xyz[members[:: max(1, len(members) // 64)]],
+                                                 k=1, workers=-1)
+                    if float(np.min(gap)) < args.min_gap:
+                        continue
                 labels[members] = next_id
                 payload["instances"][str(next_id)] = {
                     "class": best_name, "rescue": "noise", "support": int(len(members))}
