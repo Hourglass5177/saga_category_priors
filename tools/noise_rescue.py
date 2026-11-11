@@ -124,8 +124,28 @@ def clip_distribution(entry: dict) -> tuple[list[str], np.ndarray]:
     return names, shifted / shifted.sum()
 
 
+def class_spread(path: Path) -> dict[str, float]:
+    """Per-class width of the size prior, in log metres on the longest axis.
+
+    The priors were fitted with ``log_dimensions_std``, so a narrow class (cups) and a wide one
+    (cabinets) do not share one tolerance any more. Classes without the field are left out and
+    the caller falls back to the median width.
+    """
+    from category_priors.class_posterior import load_fusion_priors
+
+    priors = load_fusion_priors(path)
+    rows = getattr(priors, "log_dimensions_std", None)
+    if rows is None:
+        return {}
+    spread = {}
+    for name, row in zip(priors.names, np.atleast_2d(rows)):
+        spread[str(name).lower()] = float(np.max(row))
+    return spread
+
+
 def size_compatibility(longest: float, names: list[str], table: dict[str, float],
-                       max_ratio: float) -> np.ndarray:
+                       max_ratio: float, spread: dict[str, float] | None = None,
+                       sigma_floor: float = 0.15) -> np.ndarray:
     """``h(|log L_b − log s_c|)``: 1 when class ``c``'s size covers the blob, else 0.
 
     ``table`` is the class -> typical longest axis mapping; a class the priors never
@@ -137,18 +157,27 @@ def size_compatibility(longest: float, names: list[str], table: dict[str, float]
         scale = table.get(prior_name(name))
         if scale is None:
             continue
-        if abs(np.log(max(longest, 1e-6) / max(scale, 1e-6))) <= limit:
-            compatible[position] = 1.0
+        distance = abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
+        if spread is None:
+            compatible[position] = 1.0 if distance <= limit else 0.0
+        else:
+            sigma = max(float(spread.get(prior_name(name), sigma_floor)), sigma_floor)
+            compatible[position] = float(np.exp(-(distance ** 2) / (2.0 * sigma ** 2)))
     return compatible
 
 
-def class_acceptance(q: np.ndarray, compatible: np.ndarray, threshold: float) -> bool:
+def class_acceptance(q: np.ndarray, compatible: np.ndarray, threshold: float,
+                     soft: bool = False) -> bool:
     """Accept when the CLIP top-1 class is size-compatible, or S(b) reaches ``threshold``.
 
     With the binary ``h`` of the current rule, "the CLIP argmax agrees with the
     compatibility argmax" is exactly "the CLIP top-1 class sits inside the size window".
     ``S(b)`` is the mass the compatible classes carry, the softer reading of the same rule.
     """
+    if soft:
+        # a soft window is meant to be summed, not gated: keeping the old "top-1 must be
+        # compatible" rule would throw away every blob whose best class sits near the edge
+        return float(q @ compatible) >= threshold
     top1 = int(np.argmax(q))
     return bool(compatible[top1] > 0.0) or float(q @ compatible) >= threshold
 
@@ -226,8 +255,8 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                 report["unscored"] += 1
                 continue
             names, q = clip_distribution(entry)
-            compatible = size_compatibility(longest, names, table, max_ratio)
-            if not class_acceptance(q, compatible, threshold):
+            compatible = size_compatibility(longest, names, table, max_ratio, spread, sigma_floor)
+            if not class_acceptance(q, compatible, threshold, spread is not None):
                 report["rejected_rule"] += 1
                 continue
             # the size rule decides *whether* to keep the blob; the name is what the pictures
@@ -270,6 +299,9 @@ def main(argv: list[str] | None = None) -> int:
                              "within this factor of the class's typical longest axis")
     parser.add_argument("--max-aspect", type=float, default=3.0,
                         help="reject filaments: longest axis over middle axis above this")
+    parser.add_argument("--spread-mode", choices=("none", "gaussian"), default="none",
+                        help="gaussian uses each class own log-size width instead of one ratio")
+    parser.add_argument("--sigma-floor", type=float, default=0.15)
     parser.add_argument("--min-gap", type=float, default=0.0,
                         help="skip blobs closer than this to an already assigned instance")
     parser.add_argument("--size-mode", choices=SIZE_MODES, default="union",
@@ -290,6 +322,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     scales = prior_scales(args.priors)
+    # one tolerance per class, from the priors own log-size width; none keeps the old ratio
+    spread = class_spread(args.priors) if args.spread_mode == "gaussian" else None
+    if spread is not None and not spread:
+        print("warning: priors carry no log_dimensions_std, falling back to the ratio rule",
+              file=sys.stderr)
+        spread = None
     scores = {}
     if args.clip_scores is not None:
         scores = json.loads(args.clip_scores.read_text(encoding="utf-8"))
