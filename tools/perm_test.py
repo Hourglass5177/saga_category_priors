@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     def run(mode: str, seed: int) -> int:
         total = 0
         for scene, payload, xyz, truth, gt_classes, target in prepared:
-            result, _ = rescue_scene(payload, xyz, scales, mode="class",
+            result, _ = rescue_scene(payload, xyz, scales, mode=mode,
                                      scores=scores.get(scene, {}), max_ratio=args.max_ratio,
                                      max_aspect=args.max_aspect, min_points=args.min_points,
                                      threshold=args.threshold, seed=seed)
