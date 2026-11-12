@@ -66,7 +66,29 @@ DEFAULT_ROOT = Path(
     "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"
 )
 POINT_CLOUD = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
-SIZE_MODES = ("none", "union", "class", "shuffle")
+SIZE_MODES = ("none", "union", "class", "shuffle", "fragment")
+
+
+def fragment_window(model: dict, class_name: str, support: int) -> tuple[float, float] | None:
+    """Mean and width of log-fragment-size minus log-whole-size for a piece this small.
+
+    A complete object is the wrong reference for a fragment: a connected piece covering half of
+    an object only spans about half of it. The piece's own support estimates that fraction,
+    which then selects the conditional window.
+    """
+    entry = (model.get("classes") or {}).get(class_name)
+    if entry is None:
+        return None
+    typical = float(entry.get("n_support") or 0.0)
+    if typical <= 0:
+        return None
+    fraction = min(1.0, max(0.25, float(support) / typical))
+    buckets = entry.get("v") or {}
+    if not buckets:
+        return None
+    closest = min(buckets, key=lambda key: abs(float(key) - fraction))
+    bucket = buckets[closest]
+    return float(bucket["mu"]), float(max(bucket["sigma"], 1e-3))
 
 
 def blob_labels(xyz: np.ndarray, link: float, min_points: int) -> np.ndarray:
@@ -146,7 +168,8 @@ def class_spread(path: Path) -> dict[str, float]:
 
 def size_compatibility(longest: float, names: list[str], table: dict[str, float],
                        max_ratio: float, spread: dict[str, float] | None = None,
-                       sigma_floor: float = 0.15) -> np.ndarray:
+                       sigma_floor: float = 0.15, fragment: dict | None = None,
+                       support: int = 0) -> np.ndarray:
     """``h(|log L_b − log s_c|)``: 1 when class ``c``'s size covers the blob, else 0.
 
     ``table`` is the class -> typical longest axis mapping; a class the priors never
@@ -159,6 +182,14 @@ def size_compatibility(longest: float, names: list[str], table: dict[str, float]
         if scale is None:
             continue
         distance = abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
+        if fragment is not None:
+            window = fragment_window(fragment, prior_name(name), support)
+            if window is not None:
+                mu, sigma = window
+                # compare against how big a *piece* of this class should be, not the whole
+                distance = abs(np.log(max(longest, 1e-6)) - np.log(max(scale, 1e-6)) - mu)
+                compatible[position] = float(np.exp(-(distance ** 2) / (2.0 * sigma ** 2)))
+                continue
         if spread is None:
             compatible[position] = 1.0 if distance <= limit else 0.0
         else:
@@ -257,8 +288,10 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                 report["unscored"] += 1
                 continue
             names, q = clip_distribution(entry)
-            compatible = size_compatibility(longest, names, table, max_ratio, spread, sigma_floor)
-            if not class_acceptance(q, compatible, threshold, spread is not None):
+            compatible = size_compatibility(longest, names, table, max_ratio, spread,
+                                            sigma_floor, fragment, len(members))
+            if not class_acceptance(q, compatible, threshold,
+                                    spread is not None or fragment is not None):
                 report["rejected_rule"] += 1
                 continue
             # the size rule decides *whether* to keep the blob; the name is what the pictures
@@ -301,6 +334,8 @@ def main(argv: list[str] | None = None) -> int:
                              "within this factor of the class's typical longest axis")
     parser.add_argument("--max-aspect", type=float, default=3.0,
                         help="reject filaments: longest axis over middle axis above this")
+    parser.add_argument("--fragment-model", type=Path, default=None,
+                        help="fragment_model.py output; used by --size-mode fragment")
     parser.add_argument("--spread-mode", choices=("none", "gaussian"), default="none",
                         help="gaussian uses each class own log-size width instead of one ratio")
     parser.add_argument("--sigma-floor", type=float, default=0.15)
@@ -325,6 +360,10 @@ def main(argv: list[str] | None = None) -> int:
 
     scales = prior_scales(args.priors)
     # one tolerance per class, from the priors own log-size width; none keeps the old ratio
+    fragment = (json.loads(args.fragment_model.read_text(encoding="utf-8"))
+                if args.fragment_model is not None and args.fragment_model.is_file() else None)
+    if args.size_mode == "fragment" and fragment is None:
+        print("warning: --size-mode fragment without --fragment-model; using class", file=sys.stderr)
     spread = class_spread(args.priors) if args.spread_mode == "gaussian" else None
     if spread is not None and not spread:
         print("warning: priors carry no log_dimensions_std, falling back to the ratio rule",
@@ -351,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
         if mode in ("class", "shuffle") and not scene_scores:
             print(f"{scene}: no CLIP scores, every blob is left unrescued", file=sys.stderr)
         payload, report = rescue_scene(payload, xyz, scales, mode=mode,
-                                       scores=scene_scores, max_ratio=args.max_ratio, spread=spread,
+                                       scores=scene_scores, max_ratio=args.max_ratio, spread=spread, fragment=fragment,
     sigma_floor=args.sigma_floor,
                                        max_aspect=args.max_aspect, min_gap=args.min_gap,
                                        link=args.link, min_points=args.min_points,
