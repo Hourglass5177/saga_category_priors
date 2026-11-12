@@ -1,12 +1,17 @@
-"""Average precision at fixed IoU, with a confidence that never looks at the ground truth.
+"""Average precision with the matching rules instance benchmarks actually use.
 
-The strict-hit table counts everything at one IoU and one confidence, which hides how the
-predictions rank. AP needs a confidence per instance; here it is the CLIP top-1 cosine times
-the square root of the support, both of which come from the prediction alone. Both AP25 and
-AP50 match the ScanNet convention of one-to-one greedy matching at that IoU.
+The earlier version had two defects that made its numbers unusable: predictions below the IoU
+threshold were dropped instead of counted as false positives, and several predictions covering
+one ground-truth object could each count as a true positive. It also pooled every class into a
+single PR curve.
 
-    python tools/ap_eval.py --predictions ../outputs/armC_t020 --scenes ../scratch/scenes_small.json \
-        --naming ../outputs/naming_probe.json --output ../outputs/ap_c.json
+This version follows the ScanNet protocol: one-to-one greedy matching in descending confidence
+order, every unmatched or duplicate prediction counted as a false positive, AP computed per
+class and macro-averaged over the classes that have ground truth. ``void`` regions are not
+modelled, so numbers stay comparable across arms rather than to the official leaderboard.
+
+    python tools/ap_eval.py --predictions ../outputs/armC --scenes ../scratch/hold.json \
+        --naming ../outputs/naming_probe.json --confidence margin --output ../outputs/ap.json
 """
 from __future__ import annotations
 
@@ -26,18 +31,19 @@ DEFAULT_ROOT = Path(
 )
 
 
-def average_precision(matches: list[tuple[float, int]], total: int) -> float:
-    """Area under the precision-recall curve for ranked predictions with binary matches."""
-    if not matches or total <= 0:
+def average_precision(ranked: list[tuple[float, int]], total: int) -> float:
+    """Area under the precision-recall curve of one class's ranked predictions."""
+    if total <= 0 or not ranked:
         return 0.0
-    ranked = sorted(matches, key=lambda item: -item[0])
-    hits, precision, previous_recall, area = 0, [], 0.0, 0.0
-    for position, (_, match) in enumerate(ranked, start=1):
-        hits += match
+    hits, previous_recall, area = 0, 0.0, 0.0
+    for position, (_, true_positive) in enumerate(sorted(ranked, key=lambda item: -item[0]),
+                                                  start=1):
+        if not true_positive:
+            continue
+        hits += 1
         recall = hits / total
-        if match:
-            area += (recall - previous_recall) * (hits / position)
-            previous_recall = recall
+        area += (recall - previous_recall) * (hits / position)
+        previous_recall = recall
     return float(area)
 
 
@@ -49,11 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--gt", type=Path,
                         default=Path("/mnt/data/3dgs-research/project/work/scale/outputs/gt"))
     parser.add_argument("--naming", type=Path, default=None,
-                        help="clip_name output; its top-1 cosine becomes the confidence")
+                        help="clip_name output used for the confidence")
+    parser.add_argument("--confidence", default="margin",
+                        choices=("cos", "margin", "support", "stability", "combined"))
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
-    parser.add_argument("--confidence", default="combined",
-                        choices=("cos", "margin", "support", "stability", "combined"),
-                        help="ranking score for the PR curve; none of them reads the GT")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -63,13 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     from category_priors.taxonomy import load_taxonomy
     from tools.target_eval import _vertex_instance_classes
 
-    # every confidence below comes from the prediction alone; none of them looks at the GT
     naming_rows = {}
     if args.naming is not None and args.naming.is_file():
         for row in json.loads(args.naming.read_text(encoding="utf-8"))["rows"]:
             naming_rows[(row["scene"], int(row["instance"]))] = row
 
-    def score_of(key, support: float) -> float:
+    def confidence_of(key, support: float) -> float:
         row = naming_rows.get(key)
         top = (row or {}).get("top3") or []
         cosine = float(top[0][1]) if top else 0.0
@@ -77,21 +81,16 @@ def main(argv: list[str] | None = None) -> int:
         votes = (row or {}).get("view_votes") or []
         stability = (sum(1 for vote in votes if vote.get("top1") == top[0][0]) / len(votes)
                      if votes and top else 0.5)
-        if args.confidence == "cos":
-            return cosine
-        if args.confidence == "margin":
-            return margin
-        if args.confidence == "support":
-            return support
-        if args.confidence == "stability":
-            return stability
-        return cosine * np.sqrt(max(support, 1.0))
+        return {"cos": cosine, "margin": margin, "support": support,
+                "stability": stability,
+                "combined": cosine * np.sqrt(max(support, 1.0))}[args.confidence]
 
-    classes = load_taxonomy().canonical_classes
+    classes = [str(name) for name in load_taxonomy().canonical_classes]
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     result = {}
     for threshold in (0.25, 0.50):
-        matches, total_gt = [], 0
+        ranked: dict[str, list[tuple[float, int]]] = {}
+        gt_totals: dict[str, int] = {}
         for scene in scenes:
             source = args.predictions / scene / "output.json"
             gt_path = args.gt / f"{scene}.npz"
@@ -108,30 +107,56 @@ def main(argv: list[str] | None = None) -> int:
             truth = np.full(len(xyz), -1, dtype=np.int64)
             truth[mapped] = ground.instance[np.where(mapped, nearest, 0)[mapped]]
             gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, classes)
-            target = [value for value, name in gt_classes.items() if name in set(classes)]
-            total_gt += len(target)
+            for name in gt_classes.values():
+                gt_totals[str(name).lower()] = gt_totals.get(str(name).lower(), 0) + 1
+
+            scored = []
             for value in sorted(set(labels[labels >= 0].tolist())):
                 members = labels == value
-                best_iou, best_gt = 0.0, None
+                name = str(payload["instances"].get(str(value), {}).get("class", "")).lower()
+                scored.append((confidence_of((scene, value), float(np.count_nonzero(members))),
+                               value, members, name))
+            scored.sort(key=lambda item: -item[0])
+
+            # all (prediction, ground truth) pairs above the threshold, then a greedy
+            # one-to-one pass in descending confidence: a second prediction on an already
+            # taken object is a false positive rather than another true positive
+            pairs = []
+            for score, value, members, _ in scored:
                 for instance in np.unique(truth[members]).tolist():
                     if instance <= 0:
                         continue
                     own = truth == instance
                     shared = int(np.count_nonzero(own & members))
-                    union = int(np.count_nonzero(own | members))
+                    union = (int(np.count_nonzero(own)) + int(np.count_nonzero(members))
+                             - shared)
                     iou = shared / max(union, 1)
-                    if iou > best_iou:
-                        best_iou, best_gt = iou, instance
-                if best_gt is None or best_iou < threshold:
+                    if iou >= threshold:
+                        pairs.append((score, value, instance))
+            pairs.sort(key=lambda item: -item[0])
+            taken_gt, matched = set(), {}
+            for _, value, instance in pairs:
+                if instance in taken_gt or value in matched:
                     continue
-                predicted = str(payload["instances"].get(str(value), {}).get("class", "")).lower()
-                wanted = str(gt_classes.get(best_gt, "")).lower()
-                match = int(predicted == wanted)
-                support = float(np.count_nonzero(members))
-                matches.append((score_of((scene, value), support), match))
-        result[f"AP{int(threshold * 100)}"] = round(average_precision(matches, total_gt), 4)
-        result[f"AP{int(threshold * 100)}_gt"] = total_gt
-        result[f"AP{int(threshold * 100)}_preds"] = len(matches)
+                taken_gt.add(instance)
+                matched[value] = instance
+            predicted_class = {value: name for _, value, _, name in scored}
+            for score, value, _, name in scored:
+                instance = matched.get(value)
+                true_positive = (instance is not None
+                                 and predicted_class[value] == str(
+                                     gt_classes.get(instance, "")).lower())
+                ranked.setdefault(name, []).append((score, int(true_positive)))
+
+        per_class = {name: average_precision(values, gt_totals.get(name, 0))
+                     for name, values in ranked.items() if gt_totals.get(name, 0) > 0}
+        for name, total in gt_totals.items():
+            if total > 0:
+                per_class.setdefault(name, 0.0)
+        result[f"AP{int(threshold * 100)}"] = (
+            round(float(np.mean(list(per_class.values()))), 4) if per_class else 0.0)
+        result[f"AP{int(threshold * 100)}_classes"] = len(per_class)
+        result[f"AP{int(threshold * 100)}_gt"] = sum(gt_totals.values())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result))
