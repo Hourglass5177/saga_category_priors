@@ -42,20 +42,25 @@ POINT_CLOUD = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
 FRACTIONS = (0.25, 0.5, 0.75)
 
 
-def connected_piece(points: np.ndarray, fraction: float, link: float, rng) -> np.ndarray | None:
+def adjacency_of(points: np.ndarray, link: float) -> dict:
+    """The instance's own neighbourhood graph, built once and reused by every draw."""
+    from scipy.spatial import cKDTree
+
+    adjacency = defaultdict(list)
+    for left, right in cKDTree(points).query_pairs(link, output_type="ndarray"):
+        adjacency[int(left)].append(int(right))
+        adjacency[int(right)].append(int(left))
+    return adjacency
+
+
+def connected_piece(points: np.ndarray, fraction: float, adjacency: dict,
+                    rng) -> np.ndarray | None:
     """A spatially connected part of the instance covering roughly ``fraction`` of its points.
 
     Random subsets keep the full extent (a sparse scatter still spans the whole object), so the
     piece has to grow from one seed through adjacency, which is what a real occlusion leaves.
     """
-    from scipy.spatial import cKDTree
-
     count = max(4, int(round(fraction * len(points))))
-    pairs = cKDTree(points).query_pairs(link, output_type="ndarray")
-    adjacency = defaultdict(list)
-    for left, right in pairs:
-        adjacency[int(left)].append(int(right))
-        adjacency[int(right)].append(int(left))
     seed = int(rng.integers(len(points)))
     seen = {seed}
     frontier = [seed]
@@ -131,9 +136,10 @@ def main(argv: list[str] | None = None) -> int:
             if whole <= 0:
                 continue
             supports[key].append(len(members))
+            graph = adjacency_of(xyz[members], args.link)
             for fraction in FRACTIONS:
                 for _ in range(args.draws):
-                    piece = connected_piece(xyz[members], fraction, args.link, rng)
+                    piece = connected_piece(xyz[members], fraction, graph, rng)
                     if piece is None:
                         continue
                     part = float(np.max(pca_extents(piece)))
