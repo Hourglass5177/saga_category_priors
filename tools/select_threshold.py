@@ -37,6 +37,8 @@ def main(argv: list[str] | None = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--split", type=Path, required=True)
     parser.add_argument("--sizes", nargs="+", default=["none", "gaussian"])
+    parser.add_argument("--rescue-mode", choices=("class", "fragment"), default="class")
+    parser.add_argument("--fragment-model", type=Path, default=None)
     parser.add_argument("--thresholds", nargs="+", type=float,
                         default=[0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50])
     parser.add_argument("--budget", type=float, default=0.134,
@@ -62,13 +64,15 @@ def main(argv: list[str] | None = None) -> int:
     for size_mode in args.sizes:
         rows = []
         for threshold in args.thresholds:
-            out = args.work / f"rescue_{size_mode}_{threshold:.2f}"
+            out = args.work / f"rescue_{args.rescue_mode}_{size_mode}_{threshold:.2f}"
             run([sys.executable, str(ROOT / "tools/noise_rescue.py"),
                  "--predictions", str(args.predictions), "--scenes", str(dev_scenes),
-                 "--xyz-root", str(args.xyz_root), "--size-mode", "class",
+                 "--xyz-root", str(args.xyz_root), "--size-mode", args.rescue_mode,
                  "--spread-mode", size_mode, "--min-points", "40", "--max-aspect", "2.0",
                  "--max-ratio", "1.3", "--class-threshold", f"{threshold:.2f}",
-                 "--clip-scores", str(args.clip_scores), "--out", str(out)])
+                 "--clip-scores", str(args.clip_scores),
+                 *(["--fragment-model", str(args.fragment_model)] if args.fragment_model else []),
+                 "--out", str(out)])
             report = evaluate(out, dev_scenes, args.gt, args.xyz_root,
                               args.work / f"eval_{size_mode}_{threshold:.2f}.json")
             precision = report["overall"]["precision"]
@@ -79,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         feasible = [row for row in rows if row["precision"] >= args.budget]
         pool = feasible or rows
         best = max(pool, key=lambda row: (row["low_strict"], row["precision"]))
-        chosen[size_mode] = {"threshold": best["threshold"], "dev": best,
+        chosen[f"{args.rescue_mode}_{size_mode}"] = {"threshold": best["threshold"], "dev": best,
                              "feasible": bool(feasible), "all": rows}
     args.output.write_text(json.dumps(chosen, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({mode: {"t": value["threshold"], "feasible": value["feasible"]}
