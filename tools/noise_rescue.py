@@ -232,7 +232,8 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                  mode: str = "union", scores: dict | None = None,
                  max_ratio: float = 3.0, max_aspect: float = 3.0, min_gap: float = 0.0,
                  link: float = 0.03, min_points: int = 20, threshold: float = 0.5,
-    spread: dict[str, float] | None = None, sigma_floor: float = 0.15,
+                 spread: dict[str, float] | None = None, sigma_floor: float = 0.15,
+                 fragment: dict | None = None,
                  seed: int = 0) -> tuple[dict, dict]:
     """Rescue the noise blobs of one scene under the chosen size rule.
 
