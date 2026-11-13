@@ -79,6 +79,10 @@ def main() -> int:
     parser.add_argument("--radii", nargs="+", type=float, default=[0.03, 0.05, 0.08])
     parser.add_argument("--min-points", type=int, default=80)
     parser.add_argument("--budget", type=int, default=3)
+    parser.add_argument("--scores", type=Path, default=None,
+                        help="clip_name --mode candidate output for a probe of these blocks")
+    parser.add_argument("--dump-candidates", type=Path, default=None,
+                        help="write candidates as a predictions dir, so clip_name can name them")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -125,7 +129,7 @@ def main() -> int:
             points = xyz[members]
             extent = float(np.max(points.max(axis=0) - points.min(axis=0)))
             if extent > 10.0:            # a scale in metres; anything larger is a unit bug
-                raise SystemExit(f"灏哄害寮傚父 {extent}")
+                raise SystemExit(f"尺度异常 {extent}")
             proto = semantic[members].mean(axis=0)
             proto /= max(np.linalg.norm(proto), 1e-8)
             pick = int(np.argmax(table @ proto)) if table is not None else 0
@@ -133,6 +137,39 @@ def main() -> int:
             candidates.append({"radius": radius, "members": members,
                                "support": int(len(members)), "extent": round(extent, 4),
                                "class": classes[pick] if table is not None else None})
+
+    # the semantic head mislabels host interior blocks, so names may come from the rendered
+    # multi-view CLIP scores instead (clip_name --mode candidate on a probe of these blocks)
+    if args.scores is not None and args.scores.is_file():
+        scored = json.loads(args.scores.read_text(encoding="utf-8")).get(args.scene, {})
+        for index, candidate in enumerate(candidates):
+            entry = scored.get(str(index))
+            if not entry:
+                continue
+            best = int(np.argmax(entry["scores"]))
+            candidate["class"] = str(entry["classes"][best])
+            candidate["clip_mass"] = round(float(entry["scores"][best]), 4)
+
+    if args.dump_candidates is not None:
+        # write these candidates as instances so clip_name can name them in its usual way
+        labels = np.full(len(xyz), -1, dtype=np.int64)
+        instances = {}
+        for index, candidate in enumerate(candidates):
+            labels[candidate["members"]] = index
+            instances[str(index)] = {"class": candidate["class"] or ""}
+        target = args.dump_candidates / args.scene
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "output.json").write_text(json.dumps(
+            {"point_labels": labels.tolist(), "instances": instances}), encoding="utf-8")
+        print(json.dumps({"dumped_candidates": len(candidates), "to": str(target)}))
+        return 0
+
+
+    def _overlap(left: np.ndarray, right: np.ndarray) -> float:
+        """IoU of two candidate member sets, computed on the gaussian index sets themselves."""
+        a, b = set(left.tolist()), set(right.tolist())
+        shared = len(a & b)
+        return shared / max(len(a) + len(b) - shared, 1)
 
     def rank(candidate: dict, arm: str) -> float:
         """Score, not a boolean: ranking is what lets the priors differ before the budget cuts."""
