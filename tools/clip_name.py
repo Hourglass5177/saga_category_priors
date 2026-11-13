@@ -117,6 +117,8 @@ def main() -> int:
     parser.add_argument("--margin", type=float, default=0.2)
     parser.add_argument("--minimum", type=int, default=96)
     parser.add_argument("--min-pixels", type=int, default=80)
+    parser.add_argument("--iso", action=argparse.BooleanOptionalAction, default=True,
+                        help="render the instance alone so the host does not hide it")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.mode != "candidate" and args.gt is None:
@@ -140,10 +142,20 @@ def main() -> int:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, _ = clip.load("ViT-B/32", device=device, download_root=str(ROOT.parent / "models/clip"))
     canonical = [str(name) for name in load_taxonomy().canonical_classes]
-    prompts = [PROMPTS.get(name, f"a photo of a {name}") for name in canonical]
+    # ensembling a few templates per class is the cheapest accuracy win in CLIP naming: a single
+    # prompt is sensitive to wording, and averaging keeps the text side stable across classes
+    templates = ("a photo of a {}", "a photo of the {} in a room", "a small {}",
+                 "a close-up photo of a {}", "a {} on a surface")
     with torch.no_grad():
-        text = model.encode_text(clip.tokenize(prompts).to(device))
-        text = text / text.norm(dim=-1, keepdim=True)
+        stacked = []
+        for name in canonical:
+            variants = [PROMPTS.get(name, f"a photo of a {name}")]
+            variants += [template.format(name) for template in templates]
+            encoded = model.encode_text(clip.tokenize(variants).to(device))
+            encoded = encoded / encoded.norm(dim=-1, keepdim=True)
+            average = encoded.mean(dim=0)
+            stacked.append(average / average.norm())
+        text = torch.stack(stacked)
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     rows = []
@@ -239,6 +251,16 @@ def main() -> int:
             colours[members] = 1.0
             override = torch.from_numpy(colours).cuda()
             background = torch.zeros(3, dtype=torch.float32, device="cuda")
+            saved_opacity = None
+            if args.iso:
+                # isolate the instance: with the host still rendered it hides the fragment, so
+                # the silhouette would be the host's and the crop would show host pixels
+                keep = torch.zeros(len(xyz), 1, device="cuda",
+                                   dtype=gaussians._opacity.dtype)
+                keep[torch.from_numpy(np.asarray(members)).cuda()] = 1.0
+                saved_opacity = gaussians._opacity.data.clone()
+                gaussians._opacity.data = torch.where(
+                    keep.bool(), saved_opacity, torch.full_like(saved_opacity, -30.0))
             scored = []
             with torch.no_grad():
                 for camera in cameras:
@@ -249,6 +271,8 @@ def main() -> int:
                     if pixels >= args.min_pixels:
                         scored.append((pixels, camera, mask))
             scored.sort(key=lambda item: -item[0])
+            if saved_opacity is not None:
+                gaussians._opacity.data = saved_opacity
             embeddings, used, pending = [], [], []
             for pixels, camera, mask in scored[: args.views]:
                 photo = read_photo(photo_dir, camera.image_name)
