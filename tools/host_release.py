@@ -166,7 +166,9 @@ def main() -> int:
     # probe labels overwrite each other and almost every candidate vanishes before naming.
     claimed = np.zeros(len(xyz), dtype=bool)
     candidates, dropped_overlap = [], 0
-    for candidate in sorted(sized, key=lambda c: -c["support"]):
+    # smallest first: the host is one huge connected mass at larger radii, and taking it first
+    # would leave nothing for the fragments we actually want to release
+    for candidate in sorted(sized, key=lambda c: c["support"]):
         free = candidate["members"][~claimed[candidate["members"]]]
         if len(free) < max(args.min_points, 30):
             dropped_overlap += 1
