@@ -57,10 +57,23 @@ def main() -> int:
                         help="surface gap between blocks, not centroid distance")
     parser.add_argument("--max-angle", type=float, default=25.0)
     parser.add_argument("--iou", type=float, default=0.25)
+    parser.add_argument("--clip-scores", type=Path, default=None)
+    parser.add_argument("--priors", type=Path,
+                        default=ROOT / "configs/baseline/metric-priors-train-v2.json")
+    parser.add_argument("--oracle", type=Path, default=None,
+                        help="oracle_*.json; lets the run say which targets only assembly can reach")
+    parser.add_argument("--size-ratio", type=float, default=2.0,
+                        help="hypothesis extent must sit within this factor of the class extent")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
     from scipy.spatial import cKDTree
+    from tools.noise_rescue import prior_name
+    from tools.class_scale_cluster import prior_scales as scales_of
+
+    scales = {prior_name(k): v for k, v in scales_of(args.priors).items()}
+    scores = (json.loads(args.clip_scores.read_text(encoding="utf-8"))
+              if args.clip_scores is not None and args.clip_scores.is_file() else None)
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     rows = []
@@ -115,6 +128,19 @@ def main() -> int:
         for index in range(len(blocks)):
             groups[find(index)].append(index)
         for members in groups.values():
+            entry = scores.get(scene, {}) if scores else {}
+            total_q = defaultdict(float)
+            for index in members:
+                block_score = entry.get(str(index))
+                if not block_score:
+                    continue
+                weights = np.exp(np.asarray(block_score["scores"], float)
+                                 - np.max(block_score["scores"]))
+                weights /= weights.sum()
+                for name, weight in zip(block_score["classes"], weights):
+                    total_q[prior_name(name)] += float(weight)
+            top = max(total_q, key=total_q.get) if total_q else None
+            mass = total_q.get(top, 0.0) if top else 0.0
             points = np.concatenate([blocks[i] for i in members])
             inside = truth[points]
             values = inside[inside > 0]
@@ -125,20 +151,45 @@ def main() -> int:
             own = np.flatnonzero(truth == best_gt)
             rows.append({"scene": scene, "gt": best_gt, "blocks": len(members),
                          "coverage": round(float(np.count_nonzero(inside == best_gt) / max(len(own), 1)), 4),
-                         "purity": round(float(counts.max() / len(points)), 4)})
+                         "purity": round(float(counts.max() / len(points)), 4),
+                         "class": top, "mass": round(mass, 4),
+                         "extent": round(float(np.max(points.max(axis=0) - points.min(axis=0))), 4)})
         print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 组", flush=True)
 
     good = [row for row in rows if row["coverage"] >= args.iou and row["purity"] >= 0.5]
     targets = {(row["scene"], row["gt"]) for row in good}
+
+    def size_ok(row):
+        scale = scales.get(row["class"]) if row["class"] else None
+        if scale is None or scale <= 0:
+            return False
+        ratio = row["extent"] / scale
+        return 1.0 / args.size_ratio <= ratio <= args.size_ratio
+
+    kept = [row for row in good if size_ok(row)]
+    kept_targets = {(row["scene"], row["gt"]) for row in kept}
+    oracle_targets = set()
+    if args.oracle is not None and args.oracle.is_file():
+        oracle_targets = {(row["scene"], row["gt"]) for row in
+                          json.loads(args.oracle.read_text(encoding="utf-8"))["rows"]
+                          if row["verdict"] == "assembly"}
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    overlap = ({"oracle_assembly_targets": len(oracle_targets),
+                "recovered_by_assembly": len(targets & oracle_targets),
+                "recovered_after_size_check": len(kept_targets & oracle_targets)}
+               if oracle_targets else {})
     args.output.write_text(json.dumps({"max_gap": args.max_gap, "max_angle": args.max_angle,
                                        "hypotheses": len(rows),
                                        "assembled": sum(1 for r in rows if r["blocks"] > 1),
-                                       "recovered_targets": len(targets), "rows": rows},
+                                       "recovered_targets": len(targets),
+                                       "recovered_after_size_check": len(kept_targets),
+                                       "oracle_overlap": overlap, "rows": rows},
                                       ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"max_gap": args.max_gap, "hypotheses": len(rows),
                       "assembled": sum(1 for r in rows if r["blocks"] > 1),
-                      "recovered_targets": len(targets)}))
+                      "recovered_targets": len(targets),
+                      "recovered_after_size_check": len(kept_targets),
+                      "oracle_overlap": overlap}))
     return 0
 
 
