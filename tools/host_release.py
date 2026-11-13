@@ -79,6 +79,8 @@ def main() -> int:
     parser.add_argument("--radii", nargs="+", type=float, default=[0.03, 0.05, 0.08])
     parser.add_argument("--min-points", type=int, default=80)
     parser.add_argument("--budget", type=int, default=3)
+    parser.add_argument("--anchor-class", default=None,
+                        help="class taken from the noise-pool seed; the host is unnameable on its own")
     parser.add_argument("--scores", type=Path, default=None,
                         help="clip_name --mode candidate output for a probe of these blocks")
     parser.add_argument("--dump-candidates", type=Path, default=None,
@@ -138,6 +140,13 @@ def main() -> int:
             raw.append({"radius": radius, "members": members,
                         "support": int(len(members)), "extent": round(extent, 4),
                         "class": classes[pick] if table is not None else None})
+
+    if args.anchor_class:
+        # a fragment inside a host has no appearance of its own; the seed left in the noise pool
+        # does, so its class is the only reliable category evidence here
+        for candidate in raw:
+            candidate["class"] = args.anchor_class
+            candidate["anchored"] = True
 
     # the semantic head mislabels host interior blocks, so names may come from the rendered
     # multi-view CLIP scores instead (clip_name --mode candidate on a probe of these blocks)
