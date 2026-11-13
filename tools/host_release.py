@@ -110,8 +110,11 @@ def main() -> int:
         print(json.dumps({"error": "empty host or target"}))
         return 1
 
-    semantic = normalize_rows(read_ply_features(
-        args.xyz_root / args.scene / args.features, SEMANTIC_PREFIX))
+    feature_path = args.xyz_root / args.scene / args.features
+    if not feature_path.is_file():
+        # the 45 added scenes only carry the older feature file
+        feature_path = args.xyz_root / args.scene / "saga/contrastive_feature_point_cloud.ply"
+    semantic = normalize_rows(read_ply_features(feature_path, SEMANTIC_PREFIX))
     fragment = (json.loads(args.fragment_model.read_text(encoding="utf-8"))
                 if args.fragment_model is not None and args.fragment_model.is_file() else None)
 
@@ -126,6 +129,7 @@ def main() -> int:
             proto = semantic[members].mean(axis=0)
             proto /= max(np.linalg.norm(proto), 1e-8)
             pick = int(np.argmax(table @ proto)) if table is not None else 0
+            pick = min(pick, len(classes) - 1)      # the table can be longer than the vocabulary
             candidates.append({"radius": radius, "members": members,
                                "support": int(len(members)), "extent": round(extent, 4),
                                "class": classes[pick] if table is not None else None})
