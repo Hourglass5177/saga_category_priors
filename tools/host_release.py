@@ -122,7 +122,8 @@ def main() -> int:
     fragment = (json.loads(args.fragment_model.read_text(encoding="utf-8"))
                 if args.fragment_model is not None and args.fragment_model.is_file() else None)
 
-    candidates = []
+    fallback_scale = float(np.median(list(scales.values()))) if scales else 0.5
+    raw = []
     for radius in args.radii:
         for group in components(xyz[host_members], radius, args.min_points):
             members = host_members[group]
@@ -134,21 +135,51 @@ def main() -> int:
             proto /= max(np.linalg.norm(proto), 1e-8)
             pick = int(np.argmax(table @ proto)) if table is not None else 0
             pick = min(pick, len(classes) - 1)      # the table can be longer than the vocabulary
-            candidates.append({"radius": radius, "members": members,
-                               "support": int(len(members)), "extent": round(extent, 4),
-                               "class": classes[pick] if table is not None else None})
+            raw.append({"radius": radius, "members": members,
+                        "support": int(len(members)), "extent": round(extent, 4),
+                        "class": classes[pick] if table is not None else None})
 
     # the semantic head mislabels host interior blocks, so names may come from the rendered
     # multi-view CLIP scores instead (clip_name --mode candidate on a probe of these blocks)
     if args.scores is not None and args.scores.is_file():
         scored = json.loads(args.scores.read_text(encoding="utf-8")).get(args.scene, {})
-        for index, candidate in enumerate(candidates):
+        for index, candidate in enumerate(raw):
             entry = scored.get(str(index))
             if not entry:
                 continue
             best = int(np.argmax(entry["scores"]))
             candidate["class"] = str(entry["classes"][best])
             candidate["clip_mass"] = round(float(entry["scores"][best]), 4)
+
+    # a component the size of the host itself cannot be a released object
+    dropped_giant = 0
+    sized = []
+    for candidate in raw:
+        name = prior_name(str(candidate["class"] or "").lower())
+        cap = scales.get(name, fallback_scale)
+        if candidate["extent"] > 1.5 * cap:
+            dropped_giant += 1
+            continue
+        sized.append(candidate)
+
+    # mutually exclusive partition: one gaussian belongs to one candidate only. Without this the
+    # probe labels overwrite each other and almost every candidate vanishes before naming.
+    claimed = np.zeros(len(xyz), dtype=bool)
+    candidates, dropped_overlap = [], 0
+    for candidate in sorted(sized, key=lambda c: -c["support"]):
+        free = candidate["members"][~claimed[candidate["members"]]]
+        if len(free) < max(args.min_points, 30):
+            dropped_overlap += 1
+            continue
+        claimed[free] = True
+        points = xyz[free]
+        candidates.append({**candidate, "members": free, "support": int(len(free)),
+                           "extent": round(float(np.max(points.max(axis=0)
+                                                        - points.min(axis=0))), 4)})
+    for index in range(len(candidates)):
+        for other in range(index + 1, len(candidates)):
+            assert not np.intersect1d(candidates[index]["members"],
+                                      candidates[other]["members"]).size, "候选未互斥"
 
     if args.dump_candidates is not None:
         # write these candidates as instances so clip_name can name them in its usual way
@@ -158,29 +189,15 @@ def main() -> int:
             labels[candidate["members"]] = index
             instances[str(index)] = {"class": candidate["class"] or "",
                                      "rescue_blob": index}
+        assert len(set(labels[labels >= 0].tolist())) == len(candidates), "探针实例被覆盖"
         target = args.dump_candidates / args.scene
         target.mkdir(parents=True, exist_ok=True)
         (target / "output.json").write_text(json.dumps(
             {"point_labels": labels.tolist(), "instances": instances}), encoding="utf-8")
-        print(json.dumps({"dumped_candidates": len(candidates), "to": str(target)}))
+        print(json.dumps({"dumped_candidates": len(candidates), "to": str(target),
+                          "dropped_giant": dropped_giant,
+                          "dropped_overlap": dropped_overlap}))
         return 0
-
-
-    # candidates from different radii mostly cover the same gaussians; keeping all of them
-    # would overwrite each other in the probe and inflate later arithmetic
-    deduped = []
-    for candidate in sorted(candidates, key=lambda c: -c["support"]):
-        here = set(candidate["members"].tolist())
-        clash = False
-        for other in deduped:
-            there = set(other["members"].tolist())
-            shared = len(here & there)
-            if shared / max(len(here) + len(there) - shared, 1) > 0.3:
-                clash = True
-                break
-        if not clash:
-            deduped.append(candidate)
-    candidates = deduped
 
     def _overlap(left: np.ndarray, right: np.ndarray) -> float:
         """IoU of two candidate member sets, computed on the gaussian index sets themselves."""
