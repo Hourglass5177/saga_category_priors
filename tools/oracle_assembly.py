@@ -99,7 +99,10 @@ def main() -> int:
                 purity = shared / len(block)
                 if purity < 0.6:
                     continue
-                best = max(best, shared / len(own))
+                # true IoU against the GT, not coverage: a block that is 60% pure at 25%
+                # coverage only reaches IoU 0.214, so comparing coverage to 0.25 overcounts
+                iou_block = shared / (len(block) + len(own) - shared)
+                best = max(best, iou_block)
             if merged >= args.iou and best < args.iou:
                 verdict = "assembly"
             elif best >= args.iou:
