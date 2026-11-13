@@ -134,6 +134,28 @@ def main() -> int:
                                "support": int(len(members)), "extent": round(extent, 4),
                                "class": classes[pick] if table is not None else None})
 
+    def rank(candidate: dict, arm: str) -> float:
+        """Score, not a boolean: ranking is what lets the priors differ before the budget cuts."""
+        name = prior_name(str(candidate["class"] or "").lower())
+        scale = scales.get(name)
+        if arm == "A" or scale is None:
+            return float(np.log(max(candidate["support"], 1)))
+        if arm == "B":
+            ratio = candidate["extent"] / scale
+            return -abs(float(np.log(max(ratio, 1e-6))))
+        if fragment is not None:
+            entry = fragment["classes"].get(name)
+            if entry:
+                share = min(1.0, max(0.25, candidate["support"] / max(entry["n_support"], 1)))
+                buckets = entry["v"]
+                pick = min(buckets, key=lambda k: abs(float(k) - share))
+                mu = buckets[pick]["mu"]
+                sigma = max(buckets[pick]["sigma"], 1e-3)
+                distance = abs(float(np.log(max(candidate["extent"], 1e-6)))
+                               - (float(np.log(scale)) + mu))
+                return -distance / sigma
+        return -abs(float(np.log(max(candidate["extent"] / scale, 1e-6))))
+
     def accept(candidate: dict, arm: str) -> bool:
         name = prior_name(str(candidate["class"] or "").lower())
         scale = scales.get(name)
@@ -161,7 +183,9 @@ def main() -> int:
               "gt_class": gt_classes.get(args.gt), "gt_support": int(len(target_members)),
               "host_support": int(len(host_members)), "arms": {}}
     for arm in ("A", "B", "C"):
-        chosen = [c for c in candidates if accept(c, arm)][: args.budget]
+        ranked = sorted(candidates, key=lambda c: -rank(c, arm))
+        chosen = [c for c in ranked if accept(c, arm)][: args.budget]
+        report.setdefault("scores", {})[arm] = [round(rank(c, arm), 3) for c in ranked[:5]]
         taken = np.concatenate([c["members"] for c in chosen]) if chosen else np.zeros(0, int)
         taken_set = set(taken.tolist())
         hit = 0
