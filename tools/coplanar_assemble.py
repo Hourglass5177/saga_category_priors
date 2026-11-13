@@ -62,6 +62,9 @@ def main() -> int:
                         default=ROOT / "configs/baseline/metric-priors-train-v2.json")
     parser.add_argument("--oracle", type=Path, default=None,
                         help="oracle_*.json; lets the run say which targets only assembly can reach")
+    parser.add_argument("--fragment-model", type=Path, default=None,
+                        help="fragment_model.json; sizes are then judged as fragments, not objects")
+    parser.add_argument("--sigma-k", type=float, default=2.0)
     parser.add_argument("--size-ratio", type=float, default=2.0,
                         help="hypothesis extent must sit within this factor of the class extent")
     parser.add_argument("--output", type=Path, required=True)
@@ -72,6 +75,24 @@ def main() -> int:
     from tools.class_scale_cluster import prior_scales as scales_of
 
     scales = {prior_name(k): v for k, v in scales_of(args.priors).items()}
+    fragment = (json.loads(args.fragment_model.read_text(encoding="utf-8"))
+                if args.fragment_model is not None and args.fragment_model.is_file() else None)
+
+
+    def fragment_window(class_name, support):
+        """Conditional size window: how big is *a piece* of this class with this support."""
+        entry = (fragment or {}).get("classes", {}).get(class_name)
+        if entry is None:
+            return None
+        typical = float(entry.get("n_support") or 0.0)
+        if typical <= 0:
+            return None
+        share = min(1.0, max(0.25, float(support) / typical))
+        buckets = entry.get("v") or {}
+        if not buckets:
+            return None
+        closest = min(buckets, key=lambda key: abs(float(key) - share))
+        return float(buckets[closest]["mu"]), float(max(buckets[closest]["sigma"], 1e-3))
     scores = (json.loads(args.clip_scores.read_text(encoding="utf-8"))
               if args.clip_scores is not None and args.clip_scores.is_file() else None)
 
@@ -152,7 +173,7 @@ def main() -> int:
             rows.append({"scene": scene, "gt": best_gt, "blocks": len(members),
                          "coverage": round(float(np.count_nonzero(inside == best_gt) / max(len(own), 1)), 4),
                          "purity": round(float(counts.max() / len(points)), 4),
-                         "class": top, "mass": round(mass, 4),
+                         "class": top, "mass": round(mass, 4), "support": int(len(points)),
                          "extent": round(float(np.max(xyz[points].max(axis=0) - xyz[points].min(axis=0))), 4)})
         print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 组", flush=True)
 
@@ -163,6 +184,12 @@ def main() -> int:
         scale = scales.get(row["class"]) if row["class"] else None
         if scale is None or scale <= 0:
             return False
+        if fragment is not None:
+            window = fragment_window(row["class"], row["support"])
+            if window is not None:
+                mu, sigma = window
+                distance = abs(np.log(row["extent"]) - (np.log(scale) + mu))
+                return bool(distance <= args.sigma_k * sigma)
         ratio = row["extent"] / scale
         return 1.0 / args.size_ratio <= ratio <= args.size_ratio
 
