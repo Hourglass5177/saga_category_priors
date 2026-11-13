@@ -46,6 +46,8 @@ def main() -> int:
     parser.add_argument("--min-pixels", type=int, default=20)
     parser.add_argument("--min-cover", type=float, default=0.6,
                         help="a block votes for a mask when this share of it lies inside")
+    parser.add_argument("--mask-iou", type=float, default=0.5,
+                        help="two masks count as one region above this overlap")
     parser.add_argument("--share", type=int, default=2,
                         help="views in which two blocks must pick the same mask to be linked")
     parser.add_argument("--link", type=float, default=0.03)
@@ -101,6 +103,8 @@ def main() -> int:
 
         # per view: which mask explains each block, so blocks can be compared on mask identity
         votes: dict[int, dict[int, int]] = defaultdict(dict)
+        picks: dict[int, int] = {}
+        links: dict[tuple[int, int], int] = {}
         with torch.no_grad():
             background = torch.zeros(3, dtype=torch.float32, device="cuda")
             for view_index, camera in enumerate(chosen):
@@ -130,6 +134,29 @@ def main() -> int:
                     best = int(np.argmax(cover))
                     if cover[best] >= args.min_cover:
                         votes[index][view_index] = best
+                        picks[index] = best
+
+                # two blocks belong together when the masks that explain them cover the same
+                # image region, not when they happen to carry the same mask index: a fragment
+                # and its object's body usually land on different masks of the same area
+                chosen = sorted(picks)
+                masks_used = sorted(set(picks.values()))
+                sampled = flat[:, ::8].astype(np.float32)
+                overlap = {}
+                for a in masks_used:
+                    for b in masks_used:
+                        if a > b:
+                            continue
+                        inter = float(sampled[a] @ sampled[b])
+                        union = float(sampled[a].sum() + sampled[b].sum() - inter)
+                        overlap[(a, b)] = inter / max(union, 1.0)
+                        overlap[(b, a)] = overlap[(a, b)]
+                for i, left in enumerate(chosen):
+                    for right in chosen[i + 1:]:
+                        pair = (min(left, right), max(left, right))
+                        if overlap[(picks[left], picks[right])] >= args.mask_iou:
+                            links[pair] = links.get(pair, 0) + 1
+                picks.clear()
 
         parent = list(range(len(blocks)))
 
@@ -139,15 +166,12 @@ def main() -> int:
                 a = parent[a]
             return a
 
-        ids = sorted(votes)
-        for i, left in enumerate(ids):
-            for right in ids[i + 1:]:
-                common = set(votes[left]) & set(votes[right])
-                shared = [v for v in common if votes[left][v] == votes[right][v]]
-                if len(shared) >= args.share:
-                    ra, rb = find(left), find(right)
-                    if ra != rb:
-                        parent[rb] = ra
+        for (left, right), count in sorted(links.items()):
+            if count < args.share:
+                continue
+            ra, rb = find(left), find(right)
+            if ra != rb:
+                parent[rb] = ra
         groups: dict[int, list[int]] = defaultdict(list)
         for index in range(len(blocks)):
             groups[find(index)].append(index)
