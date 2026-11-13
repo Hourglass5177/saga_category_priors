@@ -164,7 +164,7 @@ def main() -> int:
                            "gt": best_gt, "coverage": round(coverage, 4),
                            "purity": round(purity, 4),
                            "assembled": len(members) > 1,
-                           "extent": round(float(np.max(pca_extents(points))), 4)})
+                           "extent": round(float(np.max(pca_extents(xyz[points]))), 4)})
         print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 个假设", flush=True)
 
     rows = report
