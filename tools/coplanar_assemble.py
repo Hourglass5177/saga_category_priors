@@ -53,7 +53,8 @@ def main() -> int:
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--link", type=float, default=0.03)
     parser.add_argument("--min-points", type=int, default=40)
-    parser.add_argument("--max-gap", type=float, default=0.25)
+    parser.add_argument("--max-gap", type=float, default=0.06,
+                        help="surface gap between blocks, not centroid distance")
     parser.add_argument("--max-angle", type=float, default=25.0)
     parser.add_argument("--iou", type=float, default=0.25)
     parser.add_argument("--output", type=Path, required=True)
@@ -96,7 +97,13 @@ def main() -> int:
             return a
 
         limit = np.cos(np.deg2rad(args.max_angle))
-        for left, right in cKDTree(centres).query_pairs(args.max_gap, output_type="ndarray"):
+        # candidate pairs by centroid, then the decisive test on the *surface* gap: two long
+        # fragments of one object can have centroids half a metre apart while touching at 3 cm
+        for left, right in cKDTree(centres).query_pairs(1.0, output_type="ndarray"):
+            gap = float(cKDTree(xyz[blocks[left]]).query(xyz[blocks[right]], k=1,
+                                                         workers=-1)[0].min())
+            if gap > args.max_gap:
+                continue
             agreement = abs(float(normals[left] @ normals[right]))
             if agreement < limit:
                 continue
