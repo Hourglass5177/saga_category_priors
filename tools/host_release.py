@@ -156,7 +156,8 @@ def main() -> int:
         instances = {}
         for index, candidate in enumerate(candidates):
             labels[candidate["members"]] = index
-            instances[str(index)] = {"class": candidate["class"] or ""}
+            instances[str(index)] = {"class": candidate["class"] or "",
+                                     "rescue_blob": index}
         target = args.dump_candidates / args.scene
         target.mkdir(parents=True, exist_ok=True)
         (target / "output.json").write_text(json.dumps(
@@ -164,6 +165,22 @@ def main() -> int:
         print(json.dumps({"dumped_candidates": len(candidates), "to": str(target)}))
         return 0
 
+
+    # candidates from different radii mostly cover the same gaussians; keeping all of them
+    # would overwrite each other in the probe and inflate later arithmetic
+    deduped = []
+    for candidate in sorted(candidates, key=lambda c: -c["support"]):
+        here = set(candidate["members"].tolist())
+        clash = False
+        for other in deduped:
+            there = set(other["members"].tolist())
+            shared = len(here & there)
+            if shared / max(len(here) + len(there) - shared, 1) > 0.3:
+                clash = True
+                break
+        if not clash:
+            deduped.append(candidate)
+    candidates = deduped
 
     def _overlap(left: np.ndarray, right: np.ndarray) -> float:
         """IoU of two candidate member sets, computed on the gaussian index sets themselves."""
