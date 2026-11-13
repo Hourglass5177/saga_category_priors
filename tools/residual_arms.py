@@ -1,4 +1,4 @@
-﻿"""Four ways to score a residual block, all on the real residuals and a fixed budget.
+"""Four ways to score a residual block, all on the real residuals and a fixed budget.
 
 A  generic geometry only        -- support, aspect, connectivity
 B  complete-object size         -- distance to the class's whole-object extent
