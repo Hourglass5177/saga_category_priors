@@ -117,6 +117,8 @@ def main() -> int:
     parser.add_argument("--margin", type=float, default=0.2)
     parser.add_argument("--minimum", type=int, default=96)
     parser.add_argument("--min-pixels", type=int, default=80)
+    parser.add_argument("--bg-weight", type=float, default=0.5,
+                        help="how much of the painted-out context crop to subtract")
     parser.add_argument("--iso", action=argparse.BooleanOptionalAction, default=True,
                         help="render the instance alone so the host does not hide it")
     parser.add_argument("--output", type=Path, required=True)
@@ -273,7 +275,7 @@ def main() -> int:
             scored.sort(key=lambda item: -item[0])
             if saved_opacity is not None:
                 gaussians._opacity.data = saved_opacity
-            embeddings, used, pending = [], [], []
+            embeddings, used, pending, pending_bg = [], [], [], []
             for pixels, camera, mask in scored[: args.views]:
                 photo = read_photo(photo_dir, camera.image_name)
                 if photo is None:
@@ -288,6 +290,21 @@ def main() -> int:
                     [0.48145466, 0.4578275, 0.40821073], device=device)[:, None, None]) / torch.tensor(
                     [0.26862954, 0.26130258, 0.27577711], device=device)[:, None, None]
                 pending.append(tensor)
+                # same crop with the instance's pixels painted out: encoding this and subtracting
+                # removes the "it is on a table" evidence that drags every fragment toward the
+                # host class
+                context = photo[top:bottom, left:right].copy()
+                local = mask[top:bottom, left:right]
+                if local.any() and (~local).any():
+                    context[local] = context[~local].mean(axis=0).astype(context.dtype)
+                    backdrop = Image.fromarray(context).resize((224, 224), Image.BICUBIC)
+                    bg_tensor = torch.from_numpy(np.asarray(backdrop)).permute(2, 0, 1).float().to(device)
+                    bg_tensor = (bg_tensor / 255.0 - torch.tensor(
+                        [0.48145466, 0.4578275, 0.40821073], device=device)[:, None, None]) / torch.tensor(
+                        [0.26862954, 0.26130258, 0.27577711], device=device)[:, None, None]
+                    pending_bg.append(bg_tensor)
+                else:
+                    pending_bg.append(torch.zeros_like(tensor))
                 used.append((camera.image_name, pixels))
             if pending:
                 # one forward pass per 64 crops instead of per crop: the per-view loop was
@@ -296,7 +313,15 @@ def main() -> int:
                     batch = torch.stack(pending)
                     encoded = torch.cat([model.encode_image(batch[start:start + 64])
                                          for start in range(0, len(batch), 64)])
-                embeddings.extend((encoded / encoded.norm(dim=-1, keepdim=True)))
+                    encoded = encoded / encoded.norm(dim=-1, keepdim=True)
+                    if pending_bg:
+                        batch_bg = torch.stack(pending_bg)
+                        encoded_bg = torch.cat([model.encode_image(batch_bg[start:start + 64])
+                                                for start in range(0, len(batch_bg), 64)])
+                        encoded_bg = encoded_bg / encoded_bg.norm(dim=-1, keepdim=True)
+                        encoded = encoded - args.bg_weight * encoded_bg
+                        encoded = encoded / encoded.norm(dim=-1, keepdim=True)
+                embeddings.extend(encoded)
             if not embeddings:
                 row.update({"clip_top1": None, "views": 0})
                 rows.append(row)
