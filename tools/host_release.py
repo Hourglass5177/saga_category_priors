@@ -57,6 +57,26 @@ def point_normals(points: np.ndarray, k: int = 16) -> np.ndarray:
     return normals
 
 
+def surface_variation(points: np.ndarray, k: int = 24) -> np.ndarray:
+    """How far each point is from being locally flat: high on a cup, low on a table top.
+
+    This does not cut the host apart -- the host is one connected surface at 3 cm -- it selects
+    the points that protrude, which is the only way to isolate something without disconnecting it.
+    """
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(points)
+    _, idx = tree.query(points, k=min(k, len(points)), workers=-1)
+    variation = np.zeros(len(points))
+    for row in range(len(points)):
+        patch = points[idx[row]]
+        patch = patch - patch.mean(axis=0)
+        values = np.linalg.eigvalsh(patch.T @ patch)
+        total = float(values.sum())
+        variation[row] = float(values[0] / total) if total > 1e-12 else 0.0
+    return variation
+
+
 def components(points: np.ndarray, radius: float, min_points: int,
                normals: np.ndarray | None = None, max_angle: float = 30.0) -> list[np.ndarray]:
     """Connected components of the host's members at one radius, in local indices."""
@@ -100,7 +120,8 @@ def main() -> int:
     parser.add_argument("--radii", nargs="+", type=float, default=[0.03, 0.05, 0.08])
     parser.add_argument("--min-points", type=int, default=80)
     parser.add_argument("--budget", type=int, default=3)
-    parser.add_argument("--boundary", choices=("cc", "normal"), default="cc")
+    parser.add_argument("--boundary", choices=("cc", "normal", "curvature"), default="cc")
+    parser.add_argument("--curvature-factor", type=float, default=1.5)
     parser.add_argument("--normal-angle", type=float, default=30.0)
     parser.add_argument("--anchor-class", default=None,
                         help="class taken from the noise-pool seed; the host is unnameable on its own")
@@ -150,10 +171,18 @@ def main() -> int:
     fallback_scale = float(np.median(list(scales.values()))) if scales else 0.5
     raw = []
     for radius in args.radii:
+        if args.boundary == "curvature":
+            variation = surface_variation(xyz[host_members])
+            threshold = float(np.median(variation)) * args.curvature_factor
+            seeds = np.flatnonzero(variation >= threshold)
+            if len(seeds) < args.min_points:
+                seeds = np.argsort(-variation)[: max(args.min_points * 4, 200)]
+            subset = host_members[seeds]
         host_normals = (point_normals(xyz[host_members]) if args.boundary == "normal" else None)
-        for group in components(xyz[host_members], radius, args.min_points,
+        pool = subset if args.boundary == "curvature" else host_members
+        for group in components(xyz[pool], radius, args.min_points,
                                 host_normals, args.normal_angle):
-            members = host_members[group]
+            members = pool[group]
             points = xyz[members]
             extent = float(np.max(points.max(axis=0) - points.min(axis=0)))
             if extent > 10.0:            # a scale in metres; anything larger is a unit bug
