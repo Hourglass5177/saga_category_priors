@@ -153,7 +153,7 @@ def main() -> int:
                          "coverage": round(float(np.count_nonzero(inside == best_gt) / max(len(own), 1)), 4),
                          "purity": round(float(counts.max() / len(points)), 4),
                          "class": top, "mass": round(mass, 4),
-                         "extent": round(float(np.max(points.max(axis=0) - points.min(axis=0))), 4)})
+                         "extent": round(float(np.max(xyz[points].max(axis=0) - xyz[points].min(axis=0))), 4)})
         print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 组", flush=True)
 
     good = [row for row in rows if row["coverage"] >= args.iou and row["purity"] >= 0.5]
