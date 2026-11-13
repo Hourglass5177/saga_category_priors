@@ -44,7 +44,8 @@ def main() -> int:
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--views", type=int, default=6)
     parser.add_argument("--min-pixels", type=int, default=20)
-    parser.add_argument("--min-iou", type=float, default=0.25)
+    parser.add_argument("--min-cover", type=float, default=0.6,
+                        help="a block votes for a mask when this share of it lies inside")
     parser.add_argument("--share", type=int, default=2,
                         help="views in which two blocks must pick the same mask to be linked")
     parser.add_argument("--link", type=float, default=0.03)
@@ -122,10 +123,12 @@ def main() -> int:
                     pixels = np.flatnonzero(owned == index)
                     if len(pixels) < args.min_pixels:
                         continue
+                    # containment, not IoU: a small fragment inside a big mask has a tiny
+                    # IoU no matter how well the mask explains it
                     inside = flat[:, pixels].sum(axis=1)
-                    iou = inside / np.maximum(areas + len(pixels) - inside, 1)
-                    best = int(np.argmax(iou))
-                    if iou[best] >= args.min_iou:
+                    cover = inside / max(len(pixels), 1)
+                    best = int(np.argmax(cover))
+                    if cover[best] >= args.min_cover:
                         votes[index][view_index] = best
 
         parent = list(range(len(blocks)))
