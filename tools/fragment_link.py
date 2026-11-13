@@ -65,6 +65,7 @@ def main() -> int:
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     report = []
+    vote_stats = []
     for scene in scenes:
         source = args.predictions / scene / "output.json"
         gt_path = args.gt / f"{scene}.npz"
@@ -192,7 +193,8 @@ def main() -> int:
                            "purity": round(purity, 4),
                            "assembled": len(members) > 1,
                            "extent": round(float(np.max(pca_extents(xyz[points]))), 4)})
-        print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 个假设", flush=True)
+        print(f"{scene}: {len(blocks)} 块 -> {len(groups)} 个假设，投票 {len(votes)} 块", flush=True)
+        vote_stats.append((len(blocks), len(votes), len(groups)))
 
     rows = report
     reached = [row for row in rows if row["coverage"] >= args.iou and row["purity"] >= 0.5]
@@ -204,8 +206,12 @@ def main() -> int:
     args.output.write_text(json.dumps({"share": args.share, "rows": rows,
                                        "recovered_targets": len(by_gt)},
                                       ensure_ascii=False), encoding="utf-8")
+    total_blocks = sum(item[0] for item in vote_stats)
+    voted_blocks = sum(item[1] for item in vote_stats)
     print(json.dumps({"hypotheses": len(rows), "assembled": sum(1 for r in rows if r["assembled"]),
-                      "recovered_targets": len(by_gt)}))
+                      "recovered_targets": len(by_gt),
+                      "blocks": total_blocks, "voted_blocks": voted_blocks,
+                      "vote_rate": round(voted_blocks / max(total_blocks, 1), 4)}))
     return 0
 
 
