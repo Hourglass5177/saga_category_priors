@@ -1,0 +1,190 @@
+"""Release a swallowed object out of the instance that holds it.
+
+Provenance first: the host attribution shows a target's gaussians sit mostly inside one predicted
+instance (median 56-65%), not in the noise pool. So the question is no longer "how do I find it in
+the background" but "which part of this host is a separate object".
+
+For one host instance this builds candidate subsets from its own members, then accepts them under
+three priors that differ *only* in the prior -- the class evidence is identical for all three:
+
+    A  generic      support and a minimum extent, no category
+    B  whole-object the extent fits the class's complete size
+    C  fragment     the extent fits P(piece size | class, share of support)
+
+Damage is measured explicitly: of the gaussians taken away, how many did not belong to the target.
+
+    python tools/host_release.py --scene scene0353_02 --gt 35 --host 43 \
+        --predictions ../outputs/all70 --output ../outputs/release_book.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz  # noqa: E402
+from category_priors.taxonomy import load_taxonomy  # noqa: E402
+from tools.noise_rescue import prior_name  # noqa: E402
+from tools.seed_proposer import pca_extents  # noqa: E402
+from tools.target_eval import _vertex_instance_classes  # noqa: E402
+
+DEFAULT_ROOT = Path(
+    "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"
+)
+POINT_CLOUD = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
+
+
+def components(points: np.ndarray, radius: float, min_points: int) -> list[np.ndarray]:
+    """Connected components of the host's members at one radius, in local indices."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
+    pairs = cKDTree(points).query_pairs(radius, output_type="ndarray")
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])),
+                       shape=(len(points), len(points)))
+    count, labels = connected_components(graph, directed=False)
+    groups = []
+    for value in range(count):
+        members = np.flatnonzero(labels == value)
+        if len(members) >= min_points:
+            groups.append(members)
+    return groups
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--scene", required=True)
+    parser.add_argument("--gt", type=int, required=True, help="the swallowed target")
+    parser.add_argument("--host", type=int, required=True, help="instance that holds it")
+    parser.add_argument("--predictions", type=Path, required=True)
+    parser.add_argument("--features", default="saga_amg/contrastive_feature_point_cloud.ply")
+    parser.add_argument("--priors", type=Path,
+                        default=ROOT / "configs/baseline/metric-priors-train-v2.json")
+    parser.add_argument("--fragment-model", type=Path, default=None)
+    parser.add_argument("--gt-dir", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/outputs/gt"))
+    parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--label-features", type=Path,
+                        default=Path("/mnt/data/3dgs-research/project/work/scale/label_features.npy"))
+    parser.add_argument("--radii", nargs="+", type=float, default=[0.03, 0.05, 0.08])
+    parser.add_argument("--min-points", type=int, default=80)
+    parser.add_argument("--budget", type=int, default=3)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    from scipy.spatial import cKDTree
+
+    from category_priors.class_posterior import load_fusion_priors
+    from tools.class_scale_cluster import prior_scales
+    from tools.scale_adaptive_cluster import (SEMANTIC_PREFIX, normalize_rows,
+                                              read_ply_features)
+
+    classes = [str(name) for name in load_taxonomy().canonical_classes]
+    scales = {prior_name(k): v for k, v in prior_scales(args.priors).items()}
+    priors = load_fusion_priors(args.priors)
+    table = (normalize_rows(np.load(args.label_features))
+             if args.label_features.is_file() else None)
+
+    payload = json.loads((args.predictions / args.scene / "output.json").read_text())
+    labels = np.asarray(payload["point_labels"], dtype=np.int64)
+    xyz = load_ply_xyz(args.xyz_root / args.scene / POINT_CLOUD)
+    coords, ground = load_ground_truth_npz(args.gt_dir / f"{args.scene}.npz", args.scene)
+    distance, nearest = cKDTree(coords).query(xyz, k=1, distance_upper_bound=0.05, workers=-1)
+    mapped = np.isfinite(distance)
+    truth = np.full(len(xyz), -1, dtype=np.int64)
+    truth[mapped] = ground.instance[np.where(mapped, nearest, 0)[mapped]]
+    gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, classes)
+    target_members = np.flatnonzero(truth == args.gt)
+    host_members = np.flatnonzero(labels == args.host)
+    if not len(host_members) or not len(target_members):
+        print(json.dumps({"error": "empty host or target"}))
+        return 1
+
+    semantic = normalize_rows(read_ply_features(
+        args.xyz_root / args.scene / args.features, SEMANTIC_PREFIX))
+    fragment = (json.loads(args.fragment_model.read_text(encoding="utf-8"))
+                if args.fragment_model is not None and args.fragment_model.is_file() else None)
+
+    candidates = []
+    for radius in args.radii:
+        for group in components(xyz[host_members], radius, args.min_points):
+            members = host_members[group]
+            points = xyz[members]
+            extent = float(np.max(points.max(axis=0) - points.min(axis=0)))
+            if extent > 10.0:            # a scale in metres; anything larger is a unit bug
+                raise SystemExit(f"尺度异常 {extent}")
+            proto = semantic[members].mean(axis=0)
+            proto /= max(np.linalg.norm(proto), 1e-8)
+            pick = int(np.argmax(table @ proto)) if table is not None else 0
+            candidates.append({"radius": radius, "members": members,
+                               "support": int(len(members)), "extent": round(extent, 4),
+                               "class": classes[pick] if table is not None else None})
+
+    def accept(candidate: dict, arm: str) -> bool:
+        name = prior_name(str(candidate["class"] or "").lower())
+        scale = scales.get(name)
+        if arm == "A":
+            return candidate["extent"] >= 0.05
+        if scale is None:
+            return False
+        if arm == "B":
+            ratio = candidate["extent"] / scale
+            return 0.2 <= ratio <= 1.5
+        if fragment is not None:
+            entry = fragment["classes"].get(name)
+            if entry:
+                share = min(1.0, max(0.25, candidate["support"] / max(entry["n_support"], 1)))
+                buckets = entry["v"]
+                nearest_bucket = min(buckets, key=lambda k: abs(float(k) - share))
+                mu = buckets[nearest_bucket]["mu"]
+                sigma = max(buckets[nearest_bucket]["sigma"], 1e-3)
+                expected = float(np.log(scale)) + mu
+                return abs(float(np.log(max(candidate["extent"], 1e-6))) - expected) <= 2 * sigma
+        ratio = candidate["extent"] / scale
+        return 0.2 <= ratio <= 1.5
+
+    report = {"scene": args.scene, "gt": args.gt, "host": args.host,
+              "gt_class": gt_classes.get(args.gt), "gt_support": int(len(target_members)),
+              "host_support": int(len(host_members)), "arms": {}}
+    for arm in ("A", "B", "C"):
+        chosen = [c for c in candidates if accept(c, arm)][: args.budget]
+        taken = np.concatenate([c["members"] for c in chosen]) if chosen else np.zeros(0, int)
+        taken_set = set(taken.tolist())
+        hit = 0
+        for candidate in chosen:
+            block = candidate["members"]
+            shared = int(np.count_nonzero(truth[block] == args.gt))
+            union = len(block) + len(target_members) - shared
+            candidate["iou_with_gt"] = round(shared / max(union, 1), 4)
+            hit += int(candidate["iou_with_gt"] >= 0.25)
+        target_taken = int(np.count_nonzero(truth[taken] == args.gt)) if len(taken) else 0
+        damage = 1.0 - (target_taken / len(taken)) if len(taken) else 0.0
+        report["arms"][arm] = {"accepted": len(chosen), "recovered": hit,
+                               "taken": int(len(taken)),
+                               "damage": round(float(damage), 4),
+                               "classes": [c["class"] for c in chosen],
+                               "extents": [c["extent"] for c in chosen]}
+
+    signatures = {arm: (value["accepted"], value["taken"]) for arm, value in report["arms"].items()}
+    if len(set(signatures.values())) == 1:
+        report["warning"] = "三个臂给出完全相同的接受集合，先查参数传递再解读"
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({arm: {"accepted": value["accepted"], "recovered": value["recovered"],
+                            "damage": value["damage"]}
+                      for arm, value in report["arms"].items()}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
