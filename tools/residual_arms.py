@@ -36,6 +36,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument("--extra-dataset", type=Path, action="append", default=[],
+                        help="additional residual datasets, for a larger diagnostic sample")
     parser.add_argument("--clip-scores", type=Path, required=True)
     parser.add_argument("--priors", type=Path,
                         default=ROOT / "configs/baseline/metric-priors-train-v2.json")
@@ -49,6 +51,8 @@ def main() -> int:
     from tools.class_scale_cluster import prior_scales as scales_of
 
     rows = json.loads(args.dataset.read_text(encoding="utf-8"))["rows"]
+    for extra in args.extra_dataset:
+        rows += json.loads(extra.read_text(encoding="utf-8"))["rows"]
     scores = json.loads(args.clip_scores.read_text(encoding="utf-8"))
     scales = scales_of(args.priors)
 
@@ -104,6 +108,26 @@ def main() -> int:
             total = 0.5 * total + 0.5 * bonus
         return float(total)
 
+    def auc_of(arm: str, permutation: int | None = None):
+        """Discrimination over every residual block, which uses far more data than top-K."""
+        rng = np.random.default_rng(permutation if permutation is not None else args.seed)
+        keys = sorted(law)
+        shuffled = (dict(zip(keys, rng.permutation(list(law.values()))))
+                    if permutation is not None else None)
+        pos, neg = [], []
+        for row in rows:
+            q = clip_of(row)
+            if not q:
+                continue
+            value = (score(row, arm, q, rng) if shuffled is None
+                     else score_shuffled(row, arm, q, shuffled))
+            target = row["purity"] >= 0.6 and row["in_vocab"]
+            (pos if target else neg).append(value)
+        if not pos or not neg:
+            return float("nan"), len(pos), len(neg)
+        wins = sum((1.0 if x > y else (0.5 if x == y else 0.0)) for x in pos for y in neg)
+        return wins / (len(pos) * len(neg)), len(pos), len(neg)
+
     def evaluate(arm: str, permutation: int | None = None) -> tuple[int, int]:
         rng = np.random.default_rng(permutation if permutation is not None else args.seed)
         keys = sorted(law)
@@ -147,7 +171,7 @@ def main() -> int:
         positive, total = evaluate(arm)
         result[arm] = {"precision": round(positive / max(total, 1), 4),
                        "kept": total, "positive": positive}
-        print(f"{arm}: 淇濈暀 {total} 鍛戒腑 {positive} 绮惧害 {positive/max(total,1):.3f}", flush=True)
+        print(f"{arm}: AUC {area:.4f} precision {total} 鍛戒腑 {positive} 绮惧害 {positive/max(total,1):.3f}", flush=True)
     for arm in ("C", "D"):
         draws = []
         for draw in range(1, args.draws + 1):
@@ -155,7 +179,10 @@ def main() -> int:
             draws.append(positive / max(total, 1))
         true = result[arm]["precision"]
         better = sum(1 for value in draws if value >= true)
-        result[arm]["permutation"] = {"mean": round(float(np.mean(draws)), 4),
+        aucs = [auc_of(arm, permutation=draw)[0] for draw in range(1, 41)]
+        result[arm]["permutation"] = {"auc_mean": round(float(np.mean(aucs)), 4),
+                                      "auc_max": round(float(np.max(aucs)), 4),
+                                      "mean": round(float(np.mean(draws)), 4),
                                       "max": round(float(np.max(draws)), 4),
                                       "p": round((1 + better) / (1 + len(draws)), 4)}
         print(f"{arm} 缃崲: 鍧囧€?{np.mean(draws):.3f} 鏈€澶?{np.max(draws):.3f} "
