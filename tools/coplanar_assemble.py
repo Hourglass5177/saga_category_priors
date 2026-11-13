@@ -65,6 +65,8 @@ def main() -> int:
     parser.add_argument("--fragment-model", type=Path, default=None,
                         help="fragment_model.json; sizes are then judged as fragments, not objects")
     parser.add_argument("--sigma-k", type=float, default=2.0)
+    parser.add_argument("--max-extent-factor", type=float, default=1.5,
+                        help="a hypothesis may not grow past this multiple of its class extent")
     parser.add_argument("--size-ratio", type=float, default=2.0,
                         help="hypothesis extent must sit within this factor of the class extent")
     parser.add_argument("--output", type=Path, required=True)
@@ -116,6 +118,13 @@ def main() -> int:
                                                           args.min_points)]
         if len(blocks) < 2:
             continue
+        block_class = {}
+        for index, members in enumerate(blocks):
+            entry_block = (scores or {}).get(scene, {}).get(str(index)) if scores else None
+            if entry_block:
+                pick = int(np.argmax(entry_block["scores"]))
+                block_class[index] = prior_name(entry_block["classes"][pick])
+        median_local = float(np.median([scales[k] for k in block_class.values() if k in scales])) if any(k in scales for k in block_class.values()) else 0.5
         normals, centres = [], []
         for members in blocks:
             normal, _ = surface(xyz[members])
@@ -131,8 +140,10 @@ def main() -> int:
             return a
 
         limit = np.cos(np.deg2rad(args.max_angle))
+        pooled = {index: xyz[blocks[index]] for index in range(len(blocks))}
         # candidate pairs by centroid, then the decisive test on the *surface* gap: two long
         # fragments of one object can have centroids half a metre apart while touching at 3 cm
+        candidates = []
         for left, right in cKDTree(centres).query_pairs(1.0, output_type="ndarray"):
             gap = float(cKDTree(xyz[blocks[left]]).query(xyz[blocks[right]], k=1,
                                                          workers=-1)[0].min())
@@ -141,9 +152,22 @@ def main() -> int:
             agreement = abs(float(normals[left] @ normals[right]))
             if agreement < limit:
                 continue
-            ra, rb = find(int(left)), find(int(right))
-            if ra != rb:
-                parent[rb] = ra
+            candidates.append((gap, int(left), int(right)))
+        # closest pairs first, and a merge is refused once the hypothesis outgrows the size a
+        # member of its class can have -- otherwise coplanarity walks along a whole wall
+        for _, left, right in sorted(candidates):
+            ra, rb = find(left), find(right)
+            if ra == rb:
+                continue
+            merged = np.concatenate([pooled[ra], pooled[rb]])
+            extent = float(np.max(merged.max(axis=0) - merged.min(axis=0)))
+            cap_class = block_class.get(left) or block_class.get(right)
+            cap = (scales.get(cap_class) if cap_class else None) or median_local
+            if extent > args.max_extent_factor * cap:
+                continue
+            parent[rb] = ra
+            pooled[ra] = merged
+            pooled.pop(rb, None)
 
         groups = defaultdict(list)
         for index in range(len(blocks)):
