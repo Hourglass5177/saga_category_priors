@@ -42,13 +42,34 @@ DEFAULT_ROOT = Path(
 POINT_CLOUD = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
 
 
-def components(points: np.ndarray, radius: float, min_points: int) -> list[np.ndarray]:
+def point_normals(points: np.ndarray, k: int = 16) -> np.ndarray:
+    """Surface normal per gaussian from its own neighbourhood, so a wall and a cup differ."""
+    from scipy.spatial import cKDTree
+
+    tree = cKDTree(points)
+    _, idx = tree.query(points, k=min(k, len(points)), workers=-1)
+    normals = np.zeros_like(points)
+    for row in range(len(points)):
+        patch = points[idx[row]]
+        patch = patch - patch.mean(axis=0)
+        values, vectors = np.linalg.eigh(patch.T @ patch)
+        normals[row] = vectors[:, 0]
+    return normals
+
+
+def components(points: np.ndarray, radius: float, min_points: int,
+               normals: np.ndarray | None = None, max_angle: float = 30.0) -> list[np.ndarray]:
     """Connected components of the host's members at one radius, in local indices."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     from scipy.spatial import cKDTree
 
     pairs = cKDTree(points).query_pairs(radius, output_type="ndarray")
+    if normals is not None and len(pairs):
+        # cut edges that cross an orientation break: this is what separates a cup from the table
+        # it sits on, which plain distance never does
+        agree = np.abs(np.einsum("ij,ij->i", normals[pairs[:, 0]], normals[pairs[:, 1]]))
+        pairs = pairs[agree >= np.cos(np.deg2rad(max_angle))]
     graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])),
                        shape=(len(points), len(points)))
     count, labels = connected_components(graph, directed=False)
@@ -79,6 +100,8 @@ def main() -> int:
     parser.add_argument("--radii", nargs="+", type=float, default=[0.03, 0.05, 0.08])
     parser.add_argument("--min-points", type=int, default=80)
     parser.add_argument("--budget", type=int, default=3)
+    parser.add_argument("--boundary", choices=("cc", "normal"), default="cc")
+    parser.add_argument("--normal-angle", type=float, default=30.0)
     parser.add_argument("--anchor-class", default=None,
                         help="class taken from the noise-pool seed; the host is unnameable on its own")
     parser.add_argument("--scores", type=Path, default=None,
@@ -127,7 +150,9 @@ def main() -> int:
     fallback_scale = float(np.median(list(scales.values()))) if scales else 0.5
     raw = []
     for radius in args.radii:
-        for group in components(xyz[host_members], radius, args.min_points):
+        host_normals = (point_normals(xyz[host_members]) if args.boundary == "normal" else None)
+        for group in components(xyz[host_members], radius, args.min_points,
+                                host_normals, args.normal_angle):
             members = host_members[group]
             points = xyz[members]
             extent = float(np.max(points.max(axis=0) - points.min(axis=0)))
