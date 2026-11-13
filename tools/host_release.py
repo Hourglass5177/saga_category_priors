@@ -125,7 +125,7 @@ def main() -> int:
             points = xyz[members]
             extent = float(np.max(points.max(axis=0) - points.min(axis=0)))
             if extent > 10.0:            # a scale in metres; anything larger is a unit bug
-                raise SystemExit(f"尺度异常 {extent}")
+                raise SystemExit(f"灏哄害寮傚父 {extent}")
             proto = semantic[members].mean(axis=0)
             proto /= max(np.linalg.norm(proto), 1e-8)
             pick = int(np.argmax(table @ proto)) if table is not None else 0
@@ -155,6 +155,26 @@ def main() -> int:
                                - (float(np.log(scale)) + mu))
                 return -distance / sigma
         return -abs(float(np.log(max(candidate["extent"] / scale, 1e-6))))
+
+    def trim(candidate: dict, arm: str) -> np.ndarray:
+        """Let the class scale decide where the released part ends.
+
+        A connected component grows until the host runs out of neighbours, which drags host
+        material along. Keeping only the members inside the class radius around the component
+        centre cuts that tail off, so the prior shapes the boundary instead of only the ranking.
+        """
+        members = candidate["members"]
+        points = xyz[members]
+        name = prior_name(str(candidate["class"] or "").lower())
+        scale = scales.get(name)
+        if scale is None or arm == "A":
+            return members
+        centre = np.median(points, axis=0)
+        distance = np.linalg.norm(points - centre, axis=1)
+        keep = distance <= 1.0 * scale
+        if keep.sum() < max(30, 0.3 * len(members)):
+            return members
+        return members[keep]
 
     def accept(candidate: dict, arm: str) -> bool:
         name = prior_name(str(candidate["class"] or "").lower())
@@ -186,10 +206,11 @@ def main() -> int:
         ranked = sorted(candidates, key=lambda c: -rank(c, arm))
         chosen = [c for c in ranked if accept(c, arm)][: args.budget]
         report.setdefault("scores", {})[arm] = [round(rank(c, arm), 3) for c in ranked[:5]]
-        taken = np.concatenate([c["members"] for c in chosen]) if chosen else np.zeros(0, int)
+        kept = [trim(c, arm) for c in chosen]
+        taken = np.concatenate(kept) if kept else np.zeros(0, int)
         taken_set = set(taken.tolist())
         hit = 0
-        for candidate in chosen:
+        for candidate, block in zip(chosen, kept):
             block = candidate["members"]
             shared = int(np.count_nonzero(truth[block] == args.gt))
             union = len(block) + len(target_members) - shared
@@ -205,7 +226,7 @@ def main() -> int:
 
     signatures = {arm: (value["accepted"], value["taken"]) for arm, value in report["arms"].items()}
     if len(set(signatures.values())) == 1:
-        report["warning"] = "三个臂给出完全相同的接受集合，先查参数传递再解读"
+        report["warning"] = "涓変釜鑷傜粰鍑哄畬鍏ㄧ浉鍚岀殑鎺ュ彈闆嗗悎锛屽厛鏌ュ弬鏁颁紶閫掑啀瑙ｈ"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({arm: {"accepted": value["accepted"], "recovered": value["recovered"],
