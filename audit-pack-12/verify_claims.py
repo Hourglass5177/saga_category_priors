@@ -31,6 +31,8 @@ def main():
     ap_shuffle = load("apfix_shuffle_clip.json")
     check_class = load("check_sp_class_clip_interim.json")
     check_shuffle = load("check_sp_shuffle_clip_interim.json")
+    large08 = load("eval_large08_seen8_prelim.json")
+    large15 = load("eval_large15_seen8_prelim.json")
 
     check(hold["overall"]["strict_hit"] == 26, hold["overall"])
     check(hold["overall"]["precision"] == 0.1224, hold["overall"])
@@ -55,6 +57,11 @@ def main():
           "C-D should be +1")
     check(check_class["totals"]["passed"] is True, check_class["totals"])
     check(check_shuffle["totals"]["passed"] is True, check_shuffle["totals"])
+    # P1: 0.8 m itself passes the large-object hit guardrail on the correct holdout
+    check(hold["buckets"][">=5000"]["hit"] == 16, hold["buckets"][">=5000"])
+    check(hold["buckets"][">=5000"]["missed"] == 0, hold["buckets"][">=5000"])
+    check(large08["buckets"][">=5000"]["hit"] == 6, large08["buckets"][">=5000"])
+    check(large15["buckets"][">=5000"]["hit"] == 5, large15["buckets"][">=5000"])
     print(json.dumps({
         "hold23_strict": hold["overall"]["strict_hit"],
         "hold23_low_strict": hold["buckets"]["<1500"]["strict_hit"],
@@ -67,6 +74,9 @@ def main():
         "D_strict": arm_shuffle["overall"]["strict_hit"],
         "C_AP25": ap_class["AP25"],
         "D_AP25": ap_shuffle["AP25"],
+        "large08_hit": large08["buckets"][">=5000"]["hit"],
+        "large15_hit": large15["buckets"][">=5000"]["hit"],
+        "large_hold_hit": hold["buckets"][">=5000"]["hit"],
         "check_passed": check_file["totals"]["passed"],
     }, ensure_ascii=False, indent=2))
     return 0

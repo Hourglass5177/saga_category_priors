@@ -47,8 +47,25 @@
 | `evidence/evals/eval_sp_class_clip.json` / `eval_sp_shuffle_clip.json` | C/D 描述性：28 / 27 |
 | `evidence/evals/apfix_class_clip.json` / `apfix_shuffle_clip.json` | C/D AP25：0.0290 / 0.0313 |
 | `evidence/evals/check_sp_class_clip_interim.json` / `check_sp_shuffle_clip_interim.json` | 两臂成员/命名断言通过 |
+| `evidence/evals/eval_large08_seen8_prelim.json` | 0.8 m seen8：大物体 6/6 |
+| `evidence/evals/eval_large15_seen8_prelim.json` | 1.5 m seen8：大物体 5/6 |
 | `evidence/all70_clip_interim/manifest.json` | 70 场景的源目录与命名来源 |
 | `evidence/ext44_clip/manifest.json` | ext44 写回 CLIP 的 fuse manifest |
+
+## P1 大物体护栏（2026-11-16）
+
+正确 `hold23` 上 0.8 m 的 `>=5000` 桶：**hit 16/17、missed 0、recall 0.9412、strict 8/17**。
+旧“14→12”是旧 26 混合集（18 dev + 8 holdout）上的数，不是正确划分上的大物体退化。
+
+在 8 个 seen 场景（旧 26 开发集内）上：
+
+| 配置 | precision | 小目标 hit | 中目标 hit | 大物体 hit |
+|---|---:|---:|---:|---:|
+| 0.8 m CLIP | 0.1307 | 6/10 | 8/10 | **6/6** |
+| 1.5 m | 0.1874 | 3/10 | 6/10 | **5/6** |
+
+- 1.5 m 用精度换召回，大物体也没有恢复；`unseen15` 的 1.5 m 重建在 2/15 场景后停止（约 40 分钟/场景，ETA ~10 h），不再继续。
+- 结论：**0.8 m 大物体 hit 已通过护栏**；剩余问题是 strict 命名（8/17），不是分块。取消 1.2/1.5 m 大物体扫描。
 
 ## 复现
 
@@ -56,6 +73,7 @@
 W=/mnt/data/3dgs-research/project/work/scale
 cd $W/saga
 bash tools/run_holdout_fix.sh     # interim base（CPU；26 GT-selected + 44 candidate）
+bash tools/run_large_guardrail.sh # P1；已停掉 unseen15 的 1.5 m 重建，见 §P1
 python audit-pack-12/verify_claims.py
 ```
 
