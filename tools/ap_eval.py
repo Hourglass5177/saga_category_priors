@@ -58,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="clip_name output used for the confidence")
     parser.add_argument("--confidence", default="margin",
                         choices=("cos", "margin", "support", "stability", "combined"))
+    parser.add_argument("--missing-confidence", default="zero", choices=("zero", "support"),
+                        help="confidence for predictions absent from --naming; 'support' keeps "
+                             "them ranked by instance size instead of tying them at zero")
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -75,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def confidence_of(key, support: float) -> float:
         row = naming_rows.get(key)
+        if row is None and args.missing_confidence == "support":
+            return float(support)
         top = (row or {}).get("top3") or []
         cosine = float(top[0][1]) if top else 0.0
         margin = cosine - float(top[1][1]) if len(top) > 1 else cosine
@@ -88,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     classes = [str(name) for name in load_taxonomy().canonical_classes]
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     result = {}
+    named_predictions = 0
+    total_predictions = 0
     for threshold in (0.25, 0.50):
         ranked: dict[str, list[tuple[float, int]]] = {}
         gt_totals: dict[str, int] = {}
@@ -114,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
             for value in sorted(set(labels[labels >= 0].tolist())):
                 members = labels == value
                 name = str(payload["instances"].get(str(value), {}).get("class", "")).lower()
+                total_predictions += 1
+                named_predictions += int((scene, value) in naming_rows)
                 scored.append((confidence_of((scene, value), float(np.count_nonzero(members))),
                                value, members, name))
             scored.sort(key=lambda item: -item[0])
@@ -157,6 +166,12 @@ def main(argv: list[str] | None = None) -> int:
             round(float(np.mean(list(per_class.values()))), 4) if per_class else 0.0)
         result[f"AP{int(threshold * 100)}_classes"] = len(per_class)
         result[f"AP{int(threshold * 100)}_gt"] = sum(gt_totals.values())
+    result["naming_coverage"] = (round(named_predictions / total_predictions, 4)
+                                 if total_predictions else 0.0)
+    result["named_predictions"] = named_predictions
+    result["total_predictions"] = total_predictions
+    result["confidence"] = args.confidence
+    result["missing_confidence"] = args.missing_confidence
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result))

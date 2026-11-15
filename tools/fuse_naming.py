@@ -1,16 +1,21 @@
 """Fuse CLIP naming with the category size prior, without touching the instances.
 
-The pipeline now has a naming source that actually works (multi-view CLIP, 107/181 instances
-correct in 26 scenes, against 29/181 for the trained semantic head). The teacher's original
-question was whether the *size prior* adds anything on top. It could not be answered while the
-naming input was at 16%; at 59% it can.
-
 Fusion is per instance and only rewrites the class, never the members:
 
     score = w * z(clip cosine) + (1 - w) * z(geometric log-likelihood)
 
-``z`` standardises each vector across the 32 classes within that instance, because a cosine
-difference and a log-likelihood have no common scale.
+``z`` standardises each vector across the candidate classes within that instance,
+because a cosine difference and a log-likelihood have no common scale.
+
+The score written to ``instances[*]["score"]`` is the softmax probability of the
+chosen class, in (0, 1].  The earlier implementation wrote
+``exp(fused.max() - fused.max()) == 1.0`` for every instance, which made the
+stored confidence useless for AP.
+
+Every output directory also gets a ``manifest.json`` recording where the class
+names came from.  The 2026-11-15 audit found that ``all70`` mixed a CLIP-named
+dev26 with a fused-named ext44 and nothing in the files said so; the manifest and
+the per-instance ``naming`` tag are there to make that class of mistake visible.
 
     python tools/fuse_naming.py --naming ../outputs/naming_clip_all26.json \
         --predictions ../outputs/fused_all26 --scenes ../scenes_small.json \
@@ -21,7 +26,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -35,9 +42,61 @@ DEFAULT_ROOT = Path(
 )
 
 
+def git_head() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return None
+
+
 def standardise(vector: np.ndarray) -> np.ndarray:
     spread = float(vector.std())
     return (vector - vector.mean()) / (spread if spread > 1e-8 else 1.0)
+
+
+def softmax_prob(vector: np.ndarray) -> np.ndarray:
+    """Numerically stable softmax; the stored confidence is its max entry."""
+    vector = np.asarray(vector, dtype=np.float64)
+    if not np.all(np.isfinite(vector)):
+        raise ValueError("non-finite fused scores")
+    shifted = np.exp(vector - vector.max())
+    return shifted / max(float(shifted.sum()), 1e-12)
+
+
+def select_scores(row: dict, candidates: set[str]) -> tuple[list[str], np.ndarray] | None:
+    """Return the row's (class names, CLIP scores) restricted to prior classes.
+
+    The class list is read from the row itself instead of a global template:
+    different clip_name runs are allowed to use different class orders, and a
+    positional mismatch would otherwise silently rename instances.
+    """
+    names = [str(name) for name in row.get("classes") or []]
+    scores = row.get("scores")
+    if not names or scores is None:
+        return None
+    if len(names) != len(scores):
+        raise ValueError(
+            f"{row.get('scene')}#{row.get('instance')}: "
+            f"{len(names)} class names but {len(scores)} scores")
+    pairs = [(name, float(score)) for name, score in zip(names, scores)
+             if name.lower() in candidates]
+    if not pairs:
+        return None
+    return [name for name, _ in pairs], np.asarray([score for _, score in pairs], dtype=np.float64)
+
+
+def fuse_instance(classes: list[str], clip_scores: np.ndarray,
+                  geometry: np.ndarray, weight: float) -> tuple[str, float]:
+    """Return (class name, softmax confidence) for one instance."""
+    if not (len(classes) == len(clip_scores) == len(geometry)):
+        raise ValueError(
+            f"fusion vectors disagree: {len(classes)} classes, "
+            f"{len(clip_scores)} clip scores, {len(geometry)} geometry scores")
+    fused = weight * standardise(clip_scores) + (1.0 - weight) * standardise(geometry)
+    chosen = int(np.argmax(fused))
+    return classes[chosen], round(float(softmax_prob(fused)[chosen]), 4)
 
 
 def principal_dims(points: np.ndarray) -> np.ndarray:
@@ -61,63 +120,118 @@ def main() -> int:
                         default=ROOT / "configs/baseline/metric-priors-train-v2.json")
     parser.add_argument("--weight", type=float, default=0.5,
                         help="1.0 = pure CLIP, 0.0 = pure size prior")
+    parser.add_argument("--min-members", type=int, default=30,
+                        help="instances with fewer Gaussians are left unchanged")
+    parser.add_argument("--naming-tag", default=None,
+                        help="value written to instances[*]['naming']; default is "
+                             "'clip' at weight 1.0 and 'clip+prior' otherwise")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+
+    if not 0.0 <= args.weight <= 1.0:
+        parser.error("--weight must be in [0, 1]")
+    if args.out.resolve() == args.predictions.resolve():
+        parser.error("--out must differ from --predictions; never rewrite a source in place")
 
     from category_priors.class_posterior import gaussian_logpdf, load_fusion_priors
     from category_priors.evaluator import load_ply_xyz
 
     naming = json.loads(args.naming.read_text(encoding="utf-8"))
+    rows = naming.get("rows") if isinstance(naming, dict) else None
+    if not rows:
+        parser.error(f"{args.naming} has no 'rows'")
     priors = load_fusion_priors(args.priors)
-    candidates = list(priors.candidates)
-    # rows for instances with no visible view carry no class list, so find a real one
-    template = next(row for row in naming["rows"] if row.get("classes") and row.get("scores"))
-    positions = [i for i, name in enumerate(template["classes"]) if name in candidates]
-    classes = [template["classes"][i] for i in positions]
+    candidates = {str(name).lower() for name in priors.candidates}
+    prior_names = [str(name).lower() for name in priors.names]
+    tag = args.naming_tag or ("clip" if args.weight == 1.0 else "clip+prior")
 
-    by_scene: dict[str, dict[int, list[float]]] = {}
-    for row in naming["rows"]:
-        if row.get("scores") is None:
+    by_scene: dict[str, dict[int, tuple[list[str], np.ndarray]]] = {}
+    skipped_rows = 0
+    for row in rows:
+        parsed = select_scores(row, candidates)
+        if parsed is None:
+            skipped_rows += 1
             continue
-        by_scene.setdefault(row["scene"], {})[int(row["instance"])] = row["scores"]
+        by_scene.setdefault(row["scene"], {})[int(row["instance"])] = parsed
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
-    changed = 0
+    if not isinstance(scenes, list) or not all(isinstance(s, str) for s in scenes):
+        parser.error('--scenes must contain a string list under "scenes"')
+
+    renamed = 0
+    skipped_small = 0
+    missing_predictions = []
+    skipped_no_naming = []
+    written = []
     for scene in scenes:
+        scene_rows = by_scene.get(scene)
+        if not scene_rows:
+            skipped_no_naming.append(scene)
+            continue
         source = args.predictions / scene / "output.json"
         if not source.is_file():
+            missing_predictions.append(scene)
             continue
-        payload = json.loads(source.read_text())
+        payload = json.loads(source.read_text(encoding="utf-8"))
         labels = np.asarray(payload["point_labels"], dtype=np.int64)
         xyz = load_ply_xyz(args.xyz_root / scene / "output_models/point_cloud/"
                                                      "iteration_30000/scene_point_cloud.ply")
         for key, entry in payload.get("instances", {}).items():
             instance = int(key)
-            scores = by_scene.get(scene, {}).get(instance)
-            if scores is None:
+            parsed = scene_rows.get(instance)
+            if parsed is None:
                 continue
             members = np.flatnonzero(labels == instance)
-            if len(members) < 30:
+            if len(members) < args.min_members:
+                skipped_small += 1
                 continue
+            classes, clip_scores = parsed
             dims = principal_dims(xyz[members])
             log_dims = np.log(np.maximum(dims, 1e-4))
-            # align the two score vectors by class NAME: the prior covers fewer classes than
-            # the CLIP text table, so positional indexing silently mismatched them
             full = gaussian_logpdf(log_dims, priors.mean, priors.covariance)
-            prior_names = [str(name).lower() for name in priors.names]
-            selected = classes
-            geometry = np.asarray([full[prior_names.index(name.lower())] if name.lower() in prior_names
-                                   else float(full.min()) for name in selected])
-            clip_scores = np.asarray([scores[i] for i in positions], dtype=np.float64)
-            fused = args.weight * standardise(clip_scores) + (1.0 - args.weight) * standardise(geometry)
-            entry["class"] = classes[int(np.argmax(fused))]
-            entry["score"] = round(float(np.exp(fused.max() - fused.max())), 4)
-            entry["naming"] = "clip+prior" if args.weight < 1.0 else "clip"
-            changed += 1
+            geometry = np.asarray([full[prior_names.index(name.lower())]
+                                   if name.lower() in prior_names else float(full.min())
+                                   for name in classes])
+            class_name, confidence = fuse_instance(classes, clip_scores, geometry,
+                                                    args.weight)
+            entry["class"] = class_name
+            entry["score"] = confidence
+            entry["naming"] = tag
+            renamed += 1
         target = args.out / scene
         target.mkdir(parents=True, exist_ok=True)
-        (target / "output.json").write_text(json.dumps(payload), encoding="utf-8")
-    print(json.dumps({"instances_renamed": changed, "weight": args.weight}))
+        (target / "output.json").write_text(
+            json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        written.append(scene)
+
+    manifest = {
+        "created": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "git_head": git_head(),
+        "naming": str(args.naming),
+        "predictions": str(args.predictions),
+        "scenes_file": str(args.scenes),
+        "xyz_root": str(args.xyz_root),
+        "priors": str(args.priors),
+        "weight": args.weight,
+        "naming_tag": tag,
+        "min_members": args.min_members,
+        "instances_renamed": renamed,
+        "scenes_requested": len(scenes),
+        "scenes_written": len(written),
+        "scenes_without_naming": len(skipped_no_naming),
+        "scenes_missing_prediction": missing_predictions,
+        "rows_without_scores": skipped_rows,
+        "instances_below_min_members": skipped_small,
+        "argv": sys.argv,
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({key: manifest[key] for key in (
+        "instances_renamed", "scenes_written", "scenes_without_naming",
+        "scenes_missing_prediction", "rows_without_scores",
+        "instances_below_min_members", "naming_tag", "weight")},
+        ensure_ascii=False))
     return 0
 
 

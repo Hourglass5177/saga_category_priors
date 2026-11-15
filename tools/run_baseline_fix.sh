@@ -1,0 +1,219 @@
+#!/bin/bash
+# Rebuild the long-tail baseline with one deployable CLIP naming protocol.
+#
+# The 2026-11-15 audit found that outputs/all70 was a symlink mix: dev26 pointed
+# at tile0.8_clip (CLIP names for GT-matched instances only) while the other 44
+# scenes pointed at tile0.8_ext (fused geometry+semantic+frequency names).  Any
+# dev-vs-holdout comparison was therefore across two naming sources.  This script
+# makes every scene use CLIP candidate naming (min-support 40) and re-runs the
+# five rescue arms, with hard member/naming assertions before evaluation.
+#
+# Usage:  bash tools/run_baseline_fix.sh
+#         FORCE=1 bash tools/run_baseline_fix.sh   # rebuild the fix root
+set -euo pipefail
+W=${W:-/mnt/data/3dgs-research/project/work/scale}
+S=${S:-/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga}
+PY=${PY:-$W/venv/bin/python}
+GPUPY=${GPUPY:-$W/env-saga/bin/python}
+ROOT=$W/outputs/fix-20261115
+cd "$W/saga"
+
+if [ "${FORCE:-0}" = "1" ]; then
+  rm -rf "$ROOT"
+fi
+mkdir -p "$ROOT/evals" "$ROOT/logs"
+
+for path in "$W/outputs/naming_ext.json" "$W/outputs/blob_scores_all.json" \
+            "$W/outputs/all70" "$W/outputs/tile0.8_clip" "$W/outputs/tile0.8_ext" \
+            "$W/scratch/hold_space.json" "$W/scratch/dev70.json" "$W/scenes_small.json"; do
+  [ -e "$path" ] || { echo "missing input: $path" >&2; exit 1; }
+done
+
+# ---------------------------------------------------------------- scene lists
+"$PY" - "$W" "$ROOT" <<'PY'
+import json, os, sys
+W, ROOT = sys.argv[1], sys.argv[2]
+naming = json.load(open(f"{W}/outputs/naming_ext.json", encoding="utf-8"))
+ext44 = sorted({row["scene"] for row in naming["rows"]})
+all70 = sorted(os.listdir(f"{W}/outputs/all70"))
+dev26 = json.load(open(f"{W}/scenes_small.json", encoding="utf-8"))["scenes"]
+dev70 = json.load(open(f"{W}/scratch/dev70.json", encoding="utf-8"))["scenes"]
+hold = json.load(open(f"{W}/scratch/hold_space.json", encoding="utf-8"))["scenes"]
+assert len(ext44) == 44, len(ext44)
+assert len(all70) == 70, len(all70)
+assert set(dev26) <= set(all70) and set(ext44) <= set(all70)
+assert not (set(dev26) & set(ext44)), "dev26 and ext44 overlap"
+for name, value in (("scenes70.json", all70), ("scenes_ext44.json", ext44),
+                    ("scenes_dev26.json", dev26), ("scenes_dev70.json", dev70),
+                    ("scenes_hold.json", hold)):
+    json.dump({"scenes": value}, open(f"{ROOT}/{name}", "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+print(json.dumps({"all70": len(all70), "ext44": len(ext44), "dev26": len(dev26),
+                  "dev70": len(dev70), "hold": len(hold)}))
+PY
+
+# ------------------------------------------------- dev26 candidate CLIP (GPU)
+if [ ! -f "$ROOT/naming_dev26_candidate.json" ]; then
+  echo "[$(date +%H:%M)] start dev26 candidate CLIP"
+  "$GPUPY" tools/clip_name.py --mode candidate \
+    --predictions "$W/outputs/tile0.8_clip" --scenes "$W/scenes_small.json" \
+    --saga-root "$S" --views 8 --min-support 40 --save-scores \
+    --output "$ROOT/naming_dev26_candidate.json" >> "$ROOT/logs/clip_dev26.log" 2>&1
+  echo "[$(date +%H:%M)] dev26 candidate CLIP done"
+fi
+
+# ------------------------------------------------------------- fidelity writes
+"$PY" tools/fuse_naming.py --naming "$W/outputs/naming_ext.json" \
+  --predictions "$W/outputs/all70" --scenes "$ROOT/scenes_ext44.json" \
+  --xyz-root "$S" --weight 1.0 --out "$ROOT/ext44_clip" \
+  >> "$ROOT/logs/fuse_ext44.log" 2>&1
+
+"$PY" tools/fuse_naming.py --naming "$ROOT/naming_dev26_candidate.json" \
+  --predictions "$W/outputs/tile0.8_clip" --scenes "$W/scenes_small.json" \
+  --xyz-root "$S" --weight 1.0 --out "$ROOT/tile0.8_clip_full" \
+  >> "$ROOT/logs/fuse_dev26.log" 2>&1
+
+# Annotate unchanged instances with an explicit provenance tag; otherwise a
+# missing naming field is indistinguishable from "this was never renamed".
+"$PY" - "$ROOT" <<'PY'
+import json, os, sys
+from pathlib import Path
+ROOT = Path(sys.argv[1])
+for name in ("ext44_clip", "tile0.8_clip_full"):
+    for scene in sorted(os.listdir(ROOT / name)):
+        path = ROOT / name / scene / "output.json"
+        if not path.is_file():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        changed = 0
+        for entry in payload.get("instances", {}).values():
+            if not str(entry.get("naming", "")).strip():
+                entry["naming"] = "fused"
+                changed += 1
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        print(f"{name}/{scene}: tagged {changed} unchanged instances", flush=True)
+PY
+
+# --------------------------------------------------------- assemble all70_clip
+"$PY" - "$W" "$ROOT" <<'PY'
+import json, os, shutil, sys
+from datetime import datetime
+from pathlib import Path
+W, ROOT = Path(sys.argv[1]), Path(sys.argv[2])
+out = ROOT / "all70_clip"
+if out.exists() or out.is_symlink():
+    shutil.rmtree(out)
+out.mkdir(parents=True)
+dev26 = set(json.load(open(ROOT / "scenes_dev26.json", encoding="utf-8"))["scenes"])
+manifest = {"created": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "naming": {"dev26": str(ROOT / "naming_dev26_candidate.json"),
+                       "ext44": str(W / "outputs/naming_ext.json")},
+            "scenes": {}}
+for scene in sorted(os.listdir(W / "outputs/all70")):
+    source = (ROOT / "tile0.8_clip_full" / scene if scene in dev26
+              else ROOT / "ext44_clip" / scene)
+    assert (source / "output.json").is_file(), f"{scene}: {source}"
+    os.symlink(source.resolve(), out / scene)
+    manifest["scenes"][scene] = str(source)
+(out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
+                                   encoding="utf-8")
+print(json.dumps({"all70_clip": len(manifest["scenes"])}))
+PY
+
+# ------------------------------------------------------------------ hard gates
+"$PY" tools/check_predictions.py --predictions "$ROOT/all70_clip" \
+  --scenes "$ROOT/scenes70.json" --base "$W/outputs/all70" --require-naming \
+  --output "$ROOT/evals/check_all70_clip.json"
+
+# ------------------------------------------------------------ five rescue arms
+for arm in none union class shuffle; do
+  extra=""
+  if [ "$arm" = "class" ]; then
+    extra="--clip-scores $W/outputs/blob_scores_all.json"
+  elif [ "$arm" = "shuffle" ]; then
+    extra="--clip-scores $W/outputs/blob_scores_all.json --seed 7"
+  fi
+  "$PY" tools/noise_rescue.py --predictions "$ROOT/all70_clip" \
+    --scenes "$W/scratch/hold_space.json" --xyz-root "$S" --size-mode "$arm" \
+    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold 0.4 \
+    $extra --out "$ROOT/sp_${arm}_clip" >> "$ROOT/logs/rescue_${arm}.log" 2>&1
+  "$PY" tools/check_predictions.py --predictions "$ROOT/sp_${arm}_clip" \
+    --scenes "$W/scratch/hold_space.json" --base "$W/outputs/sp_${arm}" \
+    --require-naming --output "$ROOT/evals/check_sp_${arm}_clip.json"
+done
+
+# ------------------------------------------------------------------- holdout
+"$PY" tools/target_eval.py --predictions "$ROOT/all70_clip" --gt "$W/outputs/gt" \
+  --saga-root "$S" --scenes "$W/scratch/hold_space.json" --formation --class-aware \
+  --output "$ROOT/evals/eval_sp_base_clip.json"
+for arm in none union class shuffle; do
+  "$PY" tools/target_eval.py --predictions "$ROOT/sp_${arm}_clip" --gt "$W/outputs/gt" \
+    --saga-root "$S" --scenes "$W/scratch/hold_space.json" --formation --class-aware \
+    --output "$ROOT/evals/eval_sp_${arm}_clip.json"
+  "$PY" tools/ap_eval.py --predictions "$ROOT/sp_${arm}_clip" \
+    --scenes "$W/scratch/hold_space.json" --xyz-root "$S" \
+    --naming "$W/outputs/naming_ext.json" --confidence margin \
+    --missing-confidence support --output "$ROOT/evals/apfix_${arm}_clip.json"
+done
+"$PY" tools/ap_eval.py --predictions "$ROOT/all70_clip" --scenes "$W/scratch/hold_space.json" \
+  --xyz-root "$S" --naming "$W/outputs/naming_ext.json" --confidence margin \
+  --missing-confidence support --output "$ROOT/evals/apfix_base_clip.json"
+
+# ------------------------------------------------------------------- dev sanity
+"$PY" tools/target_eval.py --predictions "$ROOT/all70_clip" --gt "$W/outputs/gt" \
+  --saga-root "$S" --scenes "$W/scratch/dev70.json" --formation --class-aware \
+  --output "$ROOT/evals/eval_dev_base_clip.json"
+for arm in class shuffle; do
+  extra="--clip-scores $W/outputs/blob_scores_all.json"
+  if [ "$arm" = "shuffle" ]; then
+    extra="--clip-scores $W/outputs/blob_scores_all.json --seed 7"
+  fi
+  "$PY" tools/noise_rescue.py --predictions "$ROOT/all70_clip" \
+    --scenes "$W/scratch/dev70.json" --xyz-root "$S" --size-mode "$arm" \
+    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold 0.4 \
+    $extra --out "$ROOT/sp_${arm}_clip_dev" >> "$ROOT/logs/rescue_${arm}_dev.log" 2>&1
+  "$PY" tools/check_predictions.py --predictions "$ROOT/sp_${arm}_clip_dev" \
+    --scenes "$W/scratch/dev70.json" --base "$W/outputs/arm_${arm}" \
+    --require-naming --output "$ROOT/evals/check_sp_${arm}_clip_dev.json"
+  "$PY" tools/target_eval.py --predictions "$ROOT/sp_${arm}_clip_dev" --gt "$W/outputs/gt" \
+    --saga-root "$S" --scenes "$W/scratch/dev70.json" --formation --class-aware \
+    --output "$ROOT/evals/eval_sp_${arm}_clip_dev.json"
+done
+
+# Merge the two dev naming files for AP: candidate dev26 + ext44 rows on dev70.
+"$PY" - "$W" "$ROOT" <<'PY'
+import json, sys
+W, ROOT = sys.argv[1], sys.argv[2]
+dev70 = set(json.load(open(f"{ROOT}/scenes_dev70.json", encoding="utf-8"))["scenes"])
+rows = []
+for path in (f"{ROOT}/naming_dev26_candidate.json", f"{W}/outputs/naming_ext.json"):
+    rows += [row for row in json.load(open(path, encoding="utf-8"))["rows"]
+             if row["scene"] in dev70]
+out = {"rows": rows, "n": len(rows), "mode": "candidate",
+       "meta": {"merged_for": "dev70", "sources": [f"{ROOT}/naming_dev26_candidate.json",
+                                                   f"{W}/outputs/naming_ext.json"]}}
+json.dump(out, open(f"{ROOT}/naming_dev70_clip.json", "w", encoding="utf-8"),
+          ensure_ascii=False)
+print(json.dumps({"dev70_naming_rows": len(rows)}))
+PY
+"$PY" tools/ap_eval.py --predictions "$ROOT/all70_clip" \
+  --scenes "$W/scratch/dev70.json" --xyz-root "$S" \
+  --naming "$ROOT/naming_dev70_clip.json" --confidence margin \
+  --missing-confidence support --output "$ROOT/evals/apfix_dev_base_clip.json"
+for arm in class shuffle; do
+  "$PY" tools/ap_eval.py --predictions "$ROOT/sp_${arm}_clip_dev" \
+    --scenes "$W/scratch/dev70.json" --xyz-root "$S" \
+    --naming "$ROOT/naming_dev70_clip.json" --confidence margin \
+    --missing-confidence support --output "$ROOT/evals/apfix_dev_${arm}_clip.json"
+done
+
+# --------------------------------------------------------------- permutation
+"$PY" tools/perm_test.py --predictions "$ROOT/all70_clip" \
+  --scenes "$W/scratch/hold_space.json" --clip-scores "$W/outputs/blob_scores_all.json" \
+  --gt "$W/outputs/gt" --threshold 0.4 --draws 100 \
+  --output "$ROOT/evals/perm_hold_clip.json" >> "$ROOT/logs/perm_clip.log" 2>&1
+
+# ------------------------------------------------------------------- summary
+"$PY" tools/summarize_baseline.py --root "$ROOT" \
+  --output "$ROOT/evals/baseline_summary.json"
+echo BASELINE_FIX_DONE

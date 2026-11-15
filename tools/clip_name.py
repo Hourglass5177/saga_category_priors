@@ -27,8 +27,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import types
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +38,15 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+
+def git_head() -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
+            stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        return None
 
 DEFAULT_ROOT = Path(
     "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"
@@ -354,7 +365,26 @@ def main() -> int:
                   f"({len(used)} 视角)", flush=True)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    summary = {"rows": rows, "n": len(rows), "mode": args.mode}
+    summary = {
+        "rows": rows,
+        "n": len(rows),
+        "mode": args.mode,
+        "meta": {
+            "created": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "git_head": git_head(),
+            "argv": sys.argv,
+            "predictions": str(args.predictions) if args.predictions is not None else None,
+            "scenes": str(args.scenes),
+            "saga_root": str(args.saga_root),
+            "gt": str(args.gt) if args.gt is not None else None,
+            "views": args.views,
+            "min_support": args.min_support,
+            "min_pixels": args.min_pixels,
+            "bg_weight": args.bg_weight,
+            "iso": args.iso,
+            "save_scores": save_scores,
+        },
+    }
     if args.mode != "candidate":
         summary["correct"] = sum(row.get("correct", 0) for row in rows)
     args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

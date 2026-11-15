@@ -234,6 +234,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                  link: float = 0.03, min_points: int = 20, threshold: float = 0.5,
                  spread: dict[str, float] | None = None, sigma_floor: float = 0.15,
                  fragment: dict | None = None,
+                 max_support: int = 0, max_extent: float = 0.0,
                  seed: int = 0) -> tuple[dict, dict]:
     """Rescue the noise blobs of one scene under the chosen size rule.
 
@@ -257,7 +258,8 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
         assigned_tree = cKDTree(xyz[labels >= 0])
     next_id = int(labels.max()) + 1 if len(labels) else 0
     report = {"noise": int(len(noise)), "blobs": 0, "rescued": 0, "rejected_aspect": 0,
-              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0}
+              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0,
+              "rejected_support": 0, "rejected_extent": 0}
     for blob_id, local in enumerate(ordered_blobs(xyz[noise], link, min_points)):
         members = noise[local]
         report["blobs"] += 1
@@ -267,7 +269,14 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
         if aspect > max_aspect:
             report["rejected_aspect"] += 1
             continue          # a sliver is surface debris, not a small object
+        if max_support > 0 and len(members) > max_support:
+            report["rejected_support"] += 1
+            continue          # a 20k-point blob is background, not a small object
+        if max_extent > 0 and longest > max_extent:
+            report["rejected_extent"] += 1
+            continue
         entry = (scores or {}).get(str(blob_id))
+        naming = "none"
         if mode == "none":
             # no size at all: the class name may still come from the photographs
             if entry is None:
@@ -275,6 +284,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
             else:
                 names, q = clip_distribution(entry)
                 name = names[int(np.argmax(q))]
+                naming = "clip"
         elif mode == "union":
             # the class whose typical longest axis is closest in log-ratio to this blob
             ratios = {key: abs(np.log(max(longest, 1e-6) / max(scale, 1e-6)))
@@ -284,6 +294,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
                 report["rejected_rule"] += 1
                 continue
             name = best
+            naming = "size"
         else:
             if entry is None:
                 report["unscored"] += 1
@@ -299,6 +310,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
             # say. Mixing the size compatibility into the argmax let the prior overrule the
             # image, e.g. a speaker was kept but renamed switch because switch fitted its size.
             name = names[int(np.argmax(q))]
+            naming = "clip"
         if assigned_tree is not None:
             # a blob hugging an existing instance is its debris, not a missed object
             gap, _ = assigned_tree.query(xyz[members[:: max(1, len(members) // 64)]],
@@ -309,7 +321,7 @@ def rescue_scene(payload: dict, xyz: np.ndarray, scales: dict[str, float], *,
         labels[members] = next_id
         payload["instances"][str(next_id)] = {
             "class": name, "rescue": "noise", "support": int(len(members)),
-            "rescue_blob": blob_id}
+            "naming": naming, "rescue_blob": blob_id}
         next_id += 1
         report["rescued"] += 1
     if len(noise):
@@ -354,6 +366,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--class-threshold", type=float, default=0.5,
                         help="CLIP mass on size-compatible classes that accepts a blob when "
                              "its top-1 class is not compatible")
+    parser.add_argument("--max-support", type=int, default=0,
+                        help="reject blobs with more than this many Gaussians (0 = off)")
+    parser.add_argument("--max-extent", type=float, default=0.0,
+                        help="reject blobs whose longest axis exceeds this many metres "
+                             "(0 = off)")
     parser.add_argument("--seed", type=int, default=0,
                         help="the class <-> size permutation of --size-mode shuffle")
     parser.add_argument("--out", type=Path, required=True)
@@ -380,7 +397,8 @@ def main(argv: list[str] | None = None) -> int:
         mode = "union"
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     totals = {"noise": 0, "blobs": 0, "rescued": 0, "rejected_aspect": 0,
-              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0}
+              "rejected_rule": 0, "rejected_gap": 0, "unscored": 0,
+              "rejected_support": 0, "rejected_extent": 0}
     for scene in scenes:
         source = args.predictions / scene / "output.json"
         if not source.is_file():
@@ -395,7 +413,9 @@ def main(argv: list[str] | None = None) -> int:
     sigma_floor=args.sigma_floor,
                                        max_aspect=args.max_aspect, min_gap=args.min_gap,
                                        link=args.link, min_points=args.min_points,
-                                       threshold=args.class_threshold, seed=args.seed)
+                                       threshold=args.class_threshold,
+                                       max_support=args.max_support,
+                                       max_extent=args.max_extent, seed=args.seed)
         if scene_scores and any(int(key) >= report["blobs"] for key in scene_scores):
             # a correct score file only names the blobs this enumeration produced
             print(f"{scene}: score ids outside this run's {report['blobs']} blobs; was the "
