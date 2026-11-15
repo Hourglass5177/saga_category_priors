@@ -13,6 +13,32 @@
       "gt": 52,
       "delta_strict": 0,
       "delta_precision": 0.0
+    },
+    {
+      "arm": "class",
+      "strict": 28,
+      "loose": 43,
+      "low_strict": 7,
+      "precision": 0.1183,
+      "ap25": 0.029,
+      "ap50": 0.0067,
+      "naming_coverage": 0.5907,
+      "gt": 52,
+      "delta_strict": 2,
+      "delta_precision": -0.0041
+    },
+    {
+      "arm": "shuffle",
+      "strict": 27,
+      "loose": 42,
+      "low_strict": 6,
+      "precision": 0.1154,
+      "ap25": 0.0313,
+      "ap50": 0.0088,
+      "naming_coverage": 0.5886,
+      "gt": 52,
+      "delta_strict": 1,
+      "delta_precision": -0.007
     }
   ],
   "perm": null,
@@ -23,6 +49,24 @@
       "instances": 3422,
       "missing_naming": 0,
       "base_instances_checked": 3422,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_class_clip_interim": {
+      "scenes": 23,
+      "scenes_failed": 0,
+      "instances": 3660,
+      "missing_naming": 0,
+      "base_instances_checked": 3660,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_shuffle_clip_interim": {
+      "scenes": 23,
+      "scenes_failed": 0,
+      "instances": 3673,
+      "missing_naming": 0,
+      "base_instances_checked": 3673,
       "base_instances_changed": 0,
       "passed": true
     }

@@ -25,6 +25,12 @@ def main():
     ap_seen = load("apfix_base_clip_seen8.json")
     ap_unseen = load("apfix_base_clip_unseen15.json")
     check_file = load("check_base_clip.json")
+    arm_class = load("eval_sp_class_clip.json")
+    arm_shuffle = load("eval_sp_shuffle_clip.json")
+    ap_class = load("apfix_class_clip.json")
+    ap_shuffle = load("apfix_shuffle_clip.json")
+    check_class = load("check_sp_class_clip_interim.json")
+    check_shuffle = load("check_sp_shuffle_clip_interim.json")
 
     check(hold["overall"]["strict_hit"] == 26, hold["overall"])
     check(hold["overall"]["precision"] == 0.1224, hold["overall"])
@@ -40,6 +46,15 @@ def main():
     check(ap_unseen["naming_coverage"] > 0.90, ap_unseen)
     check(check_file["totals"]["passed"] is True, check_file["totals"])
     check(check_file["totals"]["base_instances_changed"] == 0, check_file["totals"])
+    check(arm_class["overall"]["strict_hit"] == 28, arm_class["overall"])
+    check(arm_class["buckets"]["<1500"]["strict_hit"] == 7, arm_class["buckets"]["<1500"])
+    check(arm_shuffle["overall"]["strict_hit"] == 27, arm_shuffle["overall"])
+    check(ap_class["AP25"] == 0.029, ap_class)
+    check(ap_shuffle["AP25"] == 0.0313, ap_shuffle)
+    check(arm_class["overall"]["strict_hit"] - arm_shuffle["overall"]["strict_hit"] == 1,
+          "C-D should be +1")
+    check(check_class["totals"]["passed"] is True, check_class["totals"])
+    check(check_shuffle["totals"]["passed"] is True, check_shuffle["totals"])
     print(json.dumps({
         "hold23_strict": hold["overall"]["strict_hit"],
         "hold23_low_strict": hold["buckets"]["<1500"]["strict_hit"],
@@ -47,6 +62,11 @@ def main():
         "unseen15_strict": unseen["overall"]["strict_hit"],
         "unseen15_small_gt": unseen["buckets"]["<1500"]["gt"],
         "AP25": ap_hold["AP25"],
+        "C_strict": arm_class["overall"]["strict_hit"],
+        "C_low_strict": arm_class["buckets"]["<1500"]["strict_hit"],
+        "D_strict": arm_shuffle["overall"]["strict_hit"],
+        "C_AP25": ap_class["AP25"],
+        "D_AP25": ap_shuffle["AP25"],
         "check_passed": check_file["totals"]["passed"],
     }, ensure_ascii=False, indent=2))
     return 0

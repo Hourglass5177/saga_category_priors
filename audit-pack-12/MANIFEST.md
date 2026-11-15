@@ -22,6 +22,18 @@
 - 低支撑 strict 仍是 5；unseen15 为 0，因为它的 `<1500` GT 为 0。
 - 旧 AP25 0.0734 是 `naming_probe`（26 dev）缺行、confidence=0 的退化排序；新 0.0564 才有效，不能相减。
 
+## C/D 描述性对照（同一批成员，统一 CLIP 命名）
+
+| arm | strict | Δstrict | loose | low strict | precision | AP25 | AP50 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base | 26 | 0 | 41 | 5 | 0.1224 | 0.0564 | 0.0158 |
+| C class | 28 | +2 | 43 | 7 | 0.1183 | 0.0290 | 0.0067 |
+| D shuffle | 27 | +1 | 42 | 6 | 0.1154 | 0.0313 | 0.0088 |
+
+- 旧 +2 模式仍在（C−base=+2，C−D=+1，low 5→7），但 **AP25 腰斩**；按“准确率优先”不是净收益。
+- **这不是 B1 证据**：阈值 0.4 来自 `dev70`（与 hold_space 重叠 19/23），且 8/23 holdout 在旧 26 开发集里。
+- `check_predictions` 两臂均通过，`base_instances_changed=0`；成员与旧臂逐点一致，只有 base 类名变化。
+
 ## 证据文件
 
 | 文件 | 内容 |
@@ -31,7 +43,10 @@
 | `evidence/evals/eval_base_clip_unseen15.json` | unseen15：strict 12；`<1500` GT **0** |
 | `evidence/evals/apfix_base_clip_*.json` | 三组 AP25/50 与 `naming_coverage` |
 | `evidence/evals/check_base_clip.json` | `check_predictions`：0 failed；base 成员不变；命名覆盖完整 |
-| `evidence/evals/baseline_summary.json` | 汇总（含后续五臂） |
+| `evidence/evals/baseline_summary.json` | 汇总（base + C/D 描述性） |
+| `evidence/evals/eval_sp_class_clip.json` / `eval_sp_shuffle_clip.json` | C/D 描述性：28 / 27 |
+| `evidence/evals/apfix_class_clip.json` / `apfix_shuffle_clip.json` | C/D AP25：0.0290 / 0.0313 |
+| `evidence/evals/check_sp_class_clip_interim.json` / `check_sp_shuffle_clip_interim.json` | 两臂成员/命名断言通过 |
 | `evidence/all70_clip_interim/manifest.json` | 70 场景的源目录与命名来源 |
 | `evidence/ext44_clip/manifest.json` | ext44 写回 CLIP 的 fuse manifest |
 
