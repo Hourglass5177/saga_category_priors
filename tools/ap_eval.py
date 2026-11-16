@@ -59,8 +59,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confidence", default="margin",
                         choices=("cos", "margin", "support", "stability", "combined"))
     parser.add_argument("--missing-confidence", default="zero", choices=("zero", "support"),
-                        help="confidence for predictions absent from --naming; 'support' keeps "
-                             "them ranked by instance size instead of tying them at zero")
+                        help="confidence for predictions absent from --naming and --blob-scores; "
+                             "'support' keeps them ranked by instance size, but that is a "
+                             "different scale from the cosine margin and was the 2026-11-16 bug")
+    parser.add_argument("--blob-scores", type=Path, default=None,
+                        help="clip_name --scores-out file; rescued instances use their blob "
+                             "cosine margin, the same scale as named instances")
     parser.add_argument("--xyz-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -68,32 +72,55 @@ def main(argv: list[str] | None = None) -> int:
     from scipy.spatial import cKDTree
 
     from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
-    from category_priors.taxonomy import load_taxonomy
+    from category_priors.class_posterior import ALIAS as PRIOR_ALIAS
+    from category_priors.taxonomy import load_taxonomy, normalize_label
     from tools.target_eval import _vertex_instance_classes
+
+    alias_to_canonical = {prior: canonical for canonical, prior in PRIOR_ALIAS.items()}
+
+    def canonical(name) -> str:
+        key = normalize_label(str(name or ""))
+        return alias_to_canonical.get(key, key)
 
     naming_rows = {}
     if args.naming is not None and args.naming.is_file():
         for row in json.loads(args.naming.read_text(encoding="utf-8"))["rows"]:
             naming_rows[(row["scene"], int(row["instance"]))] = row
+    blob_scores = {}
+    if args.blob_scores is not None and args.blob_scores.is_file():
+        blob_scores = json.loads(args.blob_scores.read_text(encoding="utf-8"))
 
-    def confidence_of(key, support: float) -> float:
+    def confidence_of(key, support: float, scene: str, blob) -> float:
         row = naming_rows.get(key)
-        if row is None and args.missing_confidence == "support":
-            return float(support)
         top = (row or {}).get("top3") or []
-        cosine = float(top[0][1]) if top else 0.0
-        margin = cosine - float(top[1][1]) if len(top) > 1 else cosine
-        votes = (row or {}).get("view_votes") or []
-        stability = (sum(1 for vote in votes if vote.get("top1") == top[0][0]) / len(votes)
-                     if votes and top else 0.5)
-        return {"cos": cosine, "margin": margin, "support": support,
-                "stability": stability,
-                "combined": cosine * np.sqrt(max(support, 1.0))}[args.confidence]
+        if row is not None:
+            cosine = float(top[0][1]) if top else 0.0
+            margin = cosine - float(top[1][1]) if len(top) > 1 else cosine
+            votes = (row or {}).get("view_votes") or []
+            stability = (sum(1 for vote in votes if vote.get("top1") == top[0][0]) / len(votes)
+                         if votes and top else 0.5)
+            return {"cos": cosine, "margin": margin, "support": support,
+                    "stability": stability,
+                    "combined": cosine * np.sqrt(max(support, 1.0))}[args.confidence]
+        if blob is not None:
+            entry = (blob_scores.get(scene) or {}).get(str(blob))
+            values = (entry or {}).get("scores") or []
+            if values:
+                ordered = sorted((float(value) for value in values), reverse=True)
+                cosine = ordered[0]
+                margin = cosine - ordered[1] if len(ordered) > 1 else cosine
+                return {"cos": cosine, "margin": margin, "support": support,
+                        "stability": 0.5,
+                        "combined": cosine * np.sqrt(max(support, 1.0))}[args.confidence]
+        if args.missing_confidence == "support":
+            return float(support)
+        return 0.0
 
     classes = [str(name) for name in load_taxonomy().canonical_classes]
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     result = {}
     named_predictions = 0
+    blob_predictions = 0
     total_predictions = 0
     for threshold in (0.25, 0.50):
         ranked: dict[str, list[tuple[float, int]]] = {}
@@ -115,15 +142,25 @@ def main(argv: list[str] | None = None) -> int:
             truth[mapped] = ground.instance[np.where(mapped, nearest, 0)[mapped]]
             gt_classes = _vertex_instance_classes(ground.semantic, ground.instance, classes)
             for name in gt_classes.values():
-                gt_totals[str(name).lower()] = gt_totals.get(str(name).lower(), 0) + 1
+                if name is None:
+                    continue
+                key = canonical(name)
+                gt_totals[key] = gt_totals.get(key, 0) + 1
 
             scored = []
             for value in sorted(set(labels[labels >= 0].tolist())):
                 members = labels == value
-                name = str(payload["instances"].get(str(value), {}).get("class", "")).lower()
+                entry = payload["instances"].get(str(value), {})
+                name = canonical(entry.get("class", ""))
+                blob = entry.get("rescue_blob")
+                has_naming = (scene, value) in naming_rows
+                has_blob = (blob is not None
+                            and str(blob) in (blob_scores.get(scene) or {}))
                 total_predictions += 1
-                named_predictions += int((scene, value) in naming_rows)
-                scored.append((confidence_of((scene, value), float(np.count_nonzero(members))),
+                named_predictions += int(has_naming)
+                blob_predictions += int(has_blob and not has_naming)
+                scored.append((confidence_of((scene, value),
+                                             float(np.count_nonzero(members)), scene, blob),
                                value, members, name))
             scored.sort(key=lambda item: -item[0])
 
@@ -153,8 +190,8 @@ def main(argv: list[str] | None = None) -> int:
             for score, value, _, name in scored:
                 instance = matched.get(value)
                 true_positive = (instance is not None
-                                 and predicted_class[value] == str(
-                                     gt_classes.get(instance, "")).lower())
+                                 and predicted_class[value] == canonical(
+                                     gt_classes.get(instance, "")))
                 ranked.setdefault(name, []).append((score, int(true_positive)))
 
         per_class = {name: average_precision(values, gt_totals.get(name, 0))
@@ -168,7 +205,11 @@ def main(argv: list[str] | None = None) -> int:
         result[f"AP{int(threshold * 100)}_gt"] = sum(gt_totals.values())
     result["naming_coverage"] = (round(named_predictions / total_predictions, 4)
                                  if total_predictions else 0.0)
+    result["confidence_coverage"] = (round((named_predictions + blob_predictions)
+                                           / total_predictions, 4)
+                                     if total_predictions else 0.0)
     result["named_predictions"] = named_predictions
+    result["blob_predictions"] = blob_predictions
     result["total_predictions"] = total_predictions
     result["confidence"] = args.confidence
     result["missing_confidence"] = args.missing_confidence

@@ -147,6 +147,21 @@ PY
   --scenes "$ROOT/scenes70.json" --base "$W/outputs/all70" --require-naming \
   --output "$ROOT/evals/check_all70_clip.json"
 
+# ---------------------------------------- dev_space threshold selection (freeze)
+"$PY" tools/target_eval.py --predictions "$ROOT/all70_clip" --gt "$W/outputs/gt" \
+  --saga-root "$S" --scenes "$W/scratch/dev_space.json" --formation --class-aware \
+  --output "$ROOT/evals/eval_dev_base_clip.json"
+BUDGET=$("$PY" -c "import json;print(round(json.load(open('$ROOT/evals/eval_dev_base_clip.json'))['overall']['precision'],4))")
+echo "dev base precision budget: $BUDGET"
+"$PY" tools/select_threshold.py --split "$W/outputs/split_space.json" \
+  --sizes none --rescue-mode class --predictions "$ROOT/all70_clip" \
+  --clip-scores "$W/outputs/blob_scores_all.json" --gt "$W/outputs/gt" \
+  --xyz-root "$S" --budget "$BUDGET" --work "$ROOT/scratch_threshold" \
+  --thresholds 0.10 0.20 0.30 0.40 0.50 0.60 0.70 0.80 0.90 \
+  --output "$ROOT/thresholds_space.json" >> "$ROOT/logs/threshold_space.log" 2>&1
+T=$("$PY" -c "import json;d=json.load(open('$ROOT/thresholds_space.json'));print(d['class_none']['threshold'])")
+echo "frozen class threshold t=$T (selected on dev_space only)"
+
 # ------------------------------------------------------------ rescue arms
 for arm in $ARMS; do
   extra=""
@@ -157,10 +172,12 @@ for arm in $ARMS; do
   fi
   "$PY" tools/noise_rescue.py --predictions "$ROOT/all70_clip" \
     --scenes "$W/scratch/hold_space.json" --xyz-root "$S" --size-mode "$arm" \
-    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold 0.4 \
+    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold "$T" \
     $extra --out "$ROOT/sp_${arm}_clip" >> "$ROOT/logs/rescue_${arm}.log" 2>&1
+  # with a new frozen t the old arm's rescued set no longer matches; assert that
+  # the *base* members are unchanged and allow a different new-instance set
   "$PY" tools/check_predictions.py --predictions "$ROOT/sp_${arm}_clip" \
-    --scenes "$W/scratch/hold_space.json" --base "$W/outputs/sp_${arm}" \
+    --scenes "$W/scratch/hold_space.json" --base "$ROOT/all70_clip" \
     --require-naming --output "$ROOT/evals/check_sp_${arm}_clip.json"
 done
 
@@ -186,16 +203,16 @@ PY
   --output "$ROOT/evals/eval_sp_base_clip.json"
 "$PY" tools/ap_eval.py --predictions "$ROOT/all70_clip" \
   --scenes "$W/scratch/hold_space.json" --xyz-root "$S" \
-  --naming "$ROOT/naming_hold_full.json" --confidence margin \
-  --missing-confidence support --output "$ROOT/evals/apfix_base_clip.json"
+  --naming "$ROOT/naming_hold_full.json" --blob-scores "$W/outputs/blob_scores_all.json" \
+  --confidence margin --missing-confidence zero --output "$ROOT/evals/apfix_base_clip.json"
 for arm in $ARMS; do
   "$PY" tools/target_eval.py --predictions "$ROOT/sp_${arm}_clip" --gt "$W/outputs/gt" \
     --saga-root "$S" --scenes "$W/scratch/hold_space.json" --formation --class-aware \
     --output "$ROOT/evals/eval_sp_${arm}_clip.json"
   "$PY" tools/ap_eval.py --predictions "$ROOT/sp_${arm}_clip" \
     --scenes "$W/scratch/hold_space.json" --xyz-root "$S" \
-    --naming "$ROOT/naming_hold_full.json" --confidence margin \
-    --missing-confidence support --output "$ROOT/evals/apfix_${arm}_clip.json"
+    --naming "$ROOT/naming_hold_full.json" --blob-scores "$W/outputs/blob_scores_all.json" \
+    --confidence margin --missing-confidence zero --output "$ROOT/evals/apfix_${arm}_clip.json"
 done
 
 # --------------------------------------------------- clean base subsets
@@ -205,14 +222,11 @@ for list in seen8 unseen15; do
     --output "$ROOT/evals/eval_base_clip_${list}.json"
   "$PY" tools/ap_eval.py --predictions "$ROOT/all70_clip" \
     --scenes "$ROOT/scenes_${list}.json" --xyz-root "$S" \
-    --naming "$ROOT/naming_hold_full.json" --confidence margin \
-    --missing-confidence support --output "$ROOT/evals/apfix_base_clip_${list}.json"
+    --naming "$ROOT/naming_hold_full.json" --blob-scores "$W/outputs/blob_scores_all.json" \
+    --confidence margin --missing-confidence zero --output "$ROOT/evals/apfix_base_clip_${list}.json"
 done
 
 # ------------------------------------------------------------------- dev sanity
-"$PY" tools/target_eval.py --predictions "$ROOT/all70_clip" --gt "$W/outputs/gt" \
-  --saga-root "$S" --scenes "$W/scratch/dev_space.json" --formation --class-aware \
-  --output "$ROOT/evals/eval_dev_base_clip.json"
 for arm in $ARMS; do
   extra="--clip-scores $W/outputs/blob_scores_all.json"
   if [ "$arm" = "shuffle" ]; then
@@ -220,7 +234,7 @@ for arm in $ARMS; do
   fi
   "$PY" tools/noise_rescue.py --predictions "$ROOT/all70_clip" \
     --scenes "$W/scratch/dev_space.json" --xyz-root "$S" --size-mode "$arm" \
-    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold 0.4 \
+    --min-points 40 --max-aspect 2.0 --max-ratio 1.3 --class-threshold "$T" \
     $extra --out "$ROOT/sp_${arm}_clip_dev" >> "$ROOT/logs/rescue_${arm}_dev.log" 2>&1
   # no old 47-scene dev arm exists (the old arm_class/arm_shuffle are 26 scenes),
   # so only check fields/naming here; the holdout arms keep the member assertion
@@ -248,13 +262,13 @@ print(json.dumps({"dev_naming_rows": len(rows)}))
 PY
 "$PY" tools/ap_eval.py --predictions "$ROOT/all70_clip" \
   --scenes "$W/scratch/dev_space.json" --xyz-root "$S" \
-  --naming "$ROOT/naming_dev_full.json" --confidence margin \
-  --missing-confidence support --output "$ROOT/evals/apfix_dev_base_clip.json"
+  --naming "$ROOT/naming_dev_full.json" --blob-scores "$W/outputs/blob_scores_all.json" \
+  --confidence margin --missing-confidence zero --output "$ROOT/evals/apfix_dev_base_clip.json"
 for arm in $ARMS; do
   "$PY" tools/ap_eval.py --predictions "$ROOT/sp_${arm}_clip_dev" \
     --scenes "$W/scratch/dev_space.json" --xyz-root "$S" \
-    --naming "$ROOT/naming_dev_full.json" --confidence margin \
-    --missing-confidence support --output "$ROOT/evals/apfix_dev_${arm}_clip.json"
+    --naming "$ROOT/naming_dev_full.json" --blob-scores "$W/outputs/blob_scores_all.json" \
+    --confidence margin --missing-confidence zero --output "$ROOT/evals/apfix_dev_${arm}_clip.json"
 done
 
 # --------------------------------------------------------------- permutation

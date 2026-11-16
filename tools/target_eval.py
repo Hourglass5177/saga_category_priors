@@ -84,7 +84,8 @@ def _counters() -> dict[str, int]:
     return {"gt": 0, "hit": 0, "absorbed": 0, "missed": 0}
 
 
-CLASS_ALIAS = {"socket": "power outlet", "switch": "light switch", "phone": "telephone"}
+CLASS_ALIAS = {"socket": "power outlet", "switch": "light switch", "phone": "telephone",
+               "sofa": "couch", "painting": "picture"}
 
 
 def _same_class(truth: str | None, predicted: str | None) -> bool:

@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
     from category_priors.taxonomy import load_taxonomy, normalize_label
-    from tools.target_eval import _vertex_instance_classes
+    from tools.target_eval import _names_equal, _vertex_instance_classes
 
     canonical = [str(name) for name in load_taxonomy().canonical_classes]
     wanted = {normalize_label(name) for name in args.classes}
@@ -73,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
             if not own.any():
                 continue
             best_iou, best_id = 0.0, -1
+            strict_iou, strict_id = 0.0, -1
+            hit = False
             for value in np.unique(labels[own]).tolist():
                 if value < 0:
                     continue
@@ -82,14 +84,18 @@ def main(argv: list[str] | None = None) -> int:
                 iou = shared / max(union, 1)
                 if iou > best_iou:
                     best_iou, best_id = iou, int(value)
+                if iou >= args.iou:
+                    hit = True
+                    if _names_equal(gt_class, pred_classes.get(int(value), "")) and iou > strict_iou:
+                        strict_iou, strict_id = iou, int(value)
             best_class = pred_classes.get(best_id, "")
-            hit = bool(best_iou >= args.iou and best_id >= 0)
-            strict = bool(hit and best_class == gt_class)
+            strict = bool(hit and strict_id >= 0)
             rows.append({
                 "scene": scene, "gt": int(gt_id), "class": gt_class,
                 "support": int(own.sum()), "best_pred": best_id,
                 "best_iou": round(float(best_iou), 4), "pred_class": best_class,
-                "hit": hit, "strict": strict,
+                "hit": bool(hit), "strict": strict,
+                "strict_pred": strict_id, "strict_iou": round(float(strict_iou), 4),
             })
     payload = {"rows": rows, "n": len(rows),
                "hit": sum(1 for row in rows if row["hit"]),

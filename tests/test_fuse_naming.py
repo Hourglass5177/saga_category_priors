@@ -48,25 +48,36 @@ def test_fuse_instance_rejects_length_mismatch():
     raise AssertionError("expected ValueError")
 
 
-def test_select_scores_aligns_by_class_name():
+def test_select_scores_keeps_full_clip_vector_and_maps_aliases():
     row = {"scene": "s", "instance": 1,
-           "classes": ["lamp", "cup", "book"], "scores": [0.2, 0.7, 0.1]}
-    names, scores = select_scores(row, {"cup", "book"})
-    assert names == ["cup", "book"]
-    assert np.allclose(scores, [0.7, 0.1])
+           "classes": ["phone", "socket", "switch", "sofa", "painting", "cup"],
+           "scores": [0.9, 0.8, 0.7, 0.6, 0.5, 0.1]}
+    names, mapped, scores = select_scores(
+        row, ["telephone", "power outlet", "light switch", "couch", "picture", "cup"])
+    assert names == ["phone", "socket", "switch", "sofa", "painting", "cup"]
+    assert mapped == ["telephone", "power outlet", "light switch", "couch",
+                      "picture", "cup"]
+    assert np.allclose(scores, [0.9, 0.8, 0.7, 0.6, 0.5, 0.1])
+
+
+def test_weight_one_can_choose_phone():
+    name, score = fuse_instance(
+        ["phone", "cup"], np.asarray([0.9, 0.1]), np.zeros(2), 1.0)
+    assert name == "phone"
+    assert 0.0 < score <= 1.0
 
 
 def test_select_scores_rejects_length_mismatch():
     try:
-        select_scores({"classes": ["cup", "book"], "scores": [0.7]}, {"cup"})
+        select_scores({"classes": ["cup", "book"], "scores": [0.7]}, ["cup"])
     except ValueError:
         return
     raise AssertionError("expected ValueError")
 
 
 def test_select_scores_returns_none_without_scores():
-    assert select_scores({"classes": ["cup"], "scores": None}, {"cup"}) is None
-    assert select_scores({"classes": [], "scores": []}, {"cup"}) is None
+    assert select_scores({"classes": ["cup"], "scores": None}, ["cup"]) is None
+    assert select_scores({"classes": [], "scores": []}, ["cup"]) is None
 
 
 if __name__ == "__main__":

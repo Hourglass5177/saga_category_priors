@@ -41,6 +41,8 @@ DEFAULT_ROOT = Path(
     "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga"
 )
 
+from category_priors.class_posterior import ALIAS  # canonical name -> prior name
+
 
 def git_head() -> str | None:
     try:
@@ -65,12 +67,15 @@ def softmax_prob(vector: np.ndarray) -> np.ndarray:
     return shifted / max(float(shifted.sum()), 1e-12)
 
 
-def select_scores(row: dict, candidates: set[str]) -> tuple[list[str], np.ndarray] | None:
-    """Return the row's (class names, CLIP scores) restricted to prior classes.
+def select_scores(row: dict, prior_names: list[str] | set[str]
+                  ) -> tuple[list[str], list[str], np.ndarray] | None:
+    """Return (CLIP names, prior names via ALIAS, scores) for one row.
 
-    The class list is read from the row itself instead of a global template:
-    different clip_name runs are allowed to use different class orders, and a
-    positional mismatch would otherwise silently rename instances.
+    The CLIP taxonomy uses ``phone/socket/switch/sofa/painting`` while the size
+    priors use ``telephone/power outlet/light switch/couch/picture``.  Filtering
+    CLIP names against prior names without applying ``ALIAS`` silently dropped
+    those five classes (0/266 phone in the 2026-11-16 audit).  We keep the full
+    CLIP vector for weight=1 and map names to prior vocabulary for geometry.
     """
     names = [str(name) for name in row.get("classes") or []]
     scores = row.get("scores")
@@ -80,11 +85,8 @@ def select_scores(row: dict, candidates: set[str]) -> tuple[list[str], np.ndarra
         raise ValueError(
             f"{row.get('scene')}#{row.get('instance')}: "
             f"{len(names)} class names but {len(scores)} scores")
-    pairs = [(name, float(score)) for name, score in zip(names, scores)
-             if name.lower() in candidates]
-    if not pairs:
-        return None
-    return [name for name, _ in pairs], np.asarray([score for _, score in pairs], dtype=np.float64)
+    mapped = [str(ALIAS.get(name.lower(), name.lower())) for name in names]
+    return names, mapped, np.asarray(scores, dtype=np.float64)
 
 
 def fuse_instance(classes: list[str], clip_scores: np.ndarray,
@@ -141,14 +143,13 @@ def main() -> int:
     if not rows:
         parser.error(f"{args.naming} has no 'rows'")
     priors = load_fusion_priors(args.priors)
-    candidates = {str(name).lower() for name in priors.candidates}
     prior_names = [str(name).lower() for name in priors.names]
     tag = args.naming_tag or ("clip" if args.weight == 1.0 else "clip+prior")
 
-    by_scene: dict[str, dict[int, tuple[list[str], np.ndarray]]] = {}
+    by_scene: dict[str, dict[int, tuple[list[str], list[str], np.ndarray]]] = {}
     skipped_rows = 0
     for row in rows:
-        parsed = select_scores(row, candidates)
+        parsed = select_scores(row, prior_names)
         if parsed is None:
             skipped_rows += 1
             continue
@@ -185,15 +186,29 @@ def main() -> int:
             if len(members) < args.min_members:
                 skipped_small += 1
                 continue
-            classes, clip_scores = parsed
-            dims = principal_dims(xyz[members])
-            log_dims = np.log(np.maximum(dims, 1e-4))
-            full = gaussian_logpdf(log_dims, priors.mean, priors.covariance)
-            geometry = np.asarray([full[prior_names.index(name.lower())]
-                                   if name.lower() in prior_names else float(full.min())
-                                   for name in classes])
-            class_name, confidence = fuse_instance(classes, clip_scores, geometry,
-                                                    args.weight)
+            classes, mapped, clip_scores = parsed
+            if args.weight == 1.0:
+                # Pure CLIP: argmax over the complete CLIP table.  Do not filter
+                # by prior vocabulary; that is what dropped phone/socket/switch/
+                # sofa/painting in the audited run.
+                class_name, confidence = fuse_instance(
+                    classes, clip_scores, np.zeros_like(clip_scores), 1.0)
+            else:
+                kept = [index for index, name in enumerate(mapped)
+                        if name in prior_names]
+                if not kept:
+                    skipped_small += 1
+                    continue
+                classes = [classes[index] for index in kept]
+                mapped = [mapped[index] for index in kept]
+                clip_scores = clip_scores[kept]
+                dims = principal_dims(xyz[members])
+                log_dims = np.log(np.maximum(dims, 1e-4))
+                full = gaussian_logpdf(log_dims, priors.mean, priors.covariance)
+                geometry = np.asarray([full[prior_names.index(name)]
+                                       for name in mapped], dtype=np.float64)
+                class_name, confidence = fuse_instance(classes, clip_scores, geometry,
+                                                        args.weight)
             entry["class"] = class_name
             entry["score"] = confidence
             entry["naming"] = tag

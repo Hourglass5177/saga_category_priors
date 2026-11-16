@@ -33,6 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from category_priors.class_posterior import ALIAS as PRIOR_ALIAS  # noqa: E402
+
+ALIAS_TO_CANONICAL = {prior: canonical for canonical, prior in PRIOR_ALIAS.items()}
+
 
 def check_payload(payload: dict, canonical: set[str] | None = None,
                   require_naming: bool = False, base: dict | None = None,
@@ -72,8 +76,11 @@ def check_payload(payload: dict, canonical: set[str] | None = None,
         name = str(entry.get("class", "")).strip()
         if not name:
             missing_class.append(key)
-        elif canonical is not None and name.lower() not in canonical:
-            unknown_class.append(f"{key}:{name}")
+        elif canonical is not None:
+            key_name = name.lower()
+            key_name = ALIAS_TO_CANONICAL.get(key_name, key_name)
+            if key_name not in canonical:
+                unknown_class.append(f"{key}:{name}")
         if require_naming and not str(entry.get("naming", "")).strip():
             missing_naming.append(key)
     if missing_class:
