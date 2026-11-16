@@ -545,6 +545,9 @@ def main() -> int:
     parser.add_argument("--assign-radius", type=float, default=0.0,
                         help="cap each centre's reach at this multiple of its cluster's own "
                              "radius (0 = off, the original soft assignment)")
+    parser.add_argument("--centers-out", type=Path, default=None,
+                        help="optional npz with tile centres/support in normalized and world "
+                             "coordinates, for host-ownership diagnostics")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -579,6 +582,15 @@ def main() -> int:
             {"tile_size": args.tile_size, "halo": args.tile_halo,
              "tile_sample": args.tile_sample, "center_merge": args.center_merge},
             minimum, min_samples, args.feature_ratio, rng)
+        if args.centers_out is not None:
+            args.centers_out.parent.mkdir(parents=True, exist_ok=True)
+            np.savez(args.centers_out,
+                     xyz_centers=np.asarray(xyz_centers, dtype=np.float64),
+                     support=np.asarray(tile_support, dtype=np.int64),
+                     radii=np.asarray(tile_radii, dtype=np.float64),
+                     span=np.asarray(span, dtype=np.float64),
+                     origin=np.asarray(xyz.min(axis=0), dtype=np.float64),
+                     feature_centers=np.asarray(feature_centers, dtype=np.float64))
         sampled_labels = None
         support_override = tile_support
         # more centres than the baseline, so the assignment is chunked to keep the
