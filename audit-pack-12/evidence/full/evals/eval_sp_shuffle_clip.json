@@ -1,0 +1,171 @@
+{
+  "per_class": {
+    "cup": {
+      "gt": 5,
+      "small": 2,
+      "small_hit": 2,
+      "hit": 5,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 3,
+      "iou_ok_class_wrong": 2,
+      "formed": 4
+    },
+    "socket": {
+      "gt": 5,
+      "small": 2,
+      "small_hit": 1,
+      "hit": 2,
+      "absorbed": 2,
+      "missed": 1,
+      "recall": 0.4,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 2,
+      "formed": 1
+    },
+    "phone": {
+      "gt": 8,
+      "small": 1,
+      "small_hit": 0,
+      "hit": 7,
+      "absorbed": 0,
+      "missed": 1,
+      "recall": 0.875,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 7,
+      "formed": 7
+    },
+    "speaker": {
+      "gt": 1,
+      "small": 1,
+      "small_hit": 1,
+      "hit": 1,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 1,
+      "iou_ok_class_wrong": 0,
+      "formed": 1
+    },
+    "switch": {
+      "gt": 1,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 1,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 1,
+      "formed": 1
+    },
+    "book": {
+      "gt": 7,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 5,
+      "absorbed": 0,
+      "missed": 2,
+      "recall": 0.7143,
+      "strict_hit": 2,
+      "iou_ok_class_wrong": 3,
+      "formed": 4
+    },
+    "lamp": {
+      "gt": 9,
+      "small": 1,
+      "small_hit": 0,
+      "hit": 5,
+      "absorbed": 1,
+      "missed": 3,
+      "recall": 0.5556,
+      "strict_hit": 3,
+      "iou_ok_class_wrong": 2,
+      "formed": 5
+    },
+    "trash can": {
+      "gt": 16,
+      "small": 3,
+      "small_hit": 3,
+      "hit": 16,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 14,
+      "iou_ok_class_wrong": 2,
+      "formed": 14
+    }
+  },
+  "buckets": {
+    "<1500": {
+      "gt": 10,
+      "hit": 7,
+      "absorbed": 0,
+      "missed": 3,
+      "strict_hit": 4,
+      "iou_ok_class_wrong": 3,
+      "formed": 5,
+      "recall": 0.7,
+      "formation": 0.5
+    },
+    "1500-5000": {
+      "gt": 25,
+      "hit": 19,
+      "absorbed": 2,
+      "missed": 4,
+      "strict_hit": 12,
+      "iou_ok_class_wrong": 7,
+      "formed": 16,
+      "recall": 0.76,
+      "formation": 0.64
+    },
+    ">=5000": {
+      "gt": 17,
+      "hit": 16,
+      "absorbed": 1,
+      "missed": 0,
+      "strict_hit": 7,
+      "iou_ok_class_wrong": 9,
+      "formed": 16,
+      "recall": 0.9412,
+      "formation": 0.9412
+    }
+  },
+  "overall": {
+    "instances": 52,
+    "precision": 0.1154,
+    "target_recall": 0.8077,
+    "large_recall": 0.5604,
+    "strict_hit": 23,
+    "strict_recall": 0.4423,
+    "iou_ok_class_wrong": 19,
+    "formed": 37,
+    "formation_rate": 0.7115
+  },
+  "scenes_used": [
+    "scene0050_00",
+    "scene0063_00",
+    "scene0144_00",
+    "scene0217_00",
+    "scene0222_01",
+    "scene0351_01",
+    "scene0356_00",
+    "scene0356_01",
+    "scene0356_02",
+    "scene0389_00",
+    "scene0474_01",
+    "scene0535_00",
+    "scene0549_01",
+    "scene0574_00",
+    "scene0580_01",
+    "scene0599_00",
+    "scene0607_00",
+    "scene0608_00",
+    "scene0608_02",
+    "scene0652_00",
+    "scene0663_00",
+    "scene0693_01",
+    "scene0697_00"
+  ]
+}

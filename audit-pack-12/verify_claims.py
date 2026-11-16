@@ -6,10 +6,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE / "evidence" / "evals"
+FULL = HERE / "evidence" / "full" / "evals"
 
 
-def load(name):
-    return json.loads((EVIDENCE / name).read_text(encoding="utf-8"))
+def load(name, root=None):
+    return json.loads(((root or EVIDENCE) / name).read_text(encoding="utf-8"))
 
 
 def check(condition, message):
@@ -33,6 +34,16 @@ def main():
     check_shuffle = load("check_sp_shuffle_clip_interim.json")
     large08 = load("eval_large08_seen8_prelim.json")
     large15 = load("eval_large15_seen8_prelim.json")
+    full_base = load("eval_sp_base_clip.json", FULL)
+    full_class = load("eval_sp_class_clip.json", FULL)
+    full_shuffle = load("eval_sp_shuffle_clip.json", FULL)
+    full_ap_base = load("apfix_base_clip.json", FULL)
+    full_ap_class = load("apfix_class_clip.json", FULL)
+    full_ap_shuffle = load("apfix_shuffle_clip.json", FULL)
+    full_check = load("check_all70_clip.json", FULL)
+    full_perm = load("perm_hold_clip.json", FULL)
+    full_seen = load("eval_base_clip_seen8.json", FULL)
+    full_unseen = load("eval_base_clip_unseen15.json", FULL)
 
     check(hold["overall"]["strict_hit"] == 26, hold["overall"])
     check(hold["overall"]["precision"] == 0.1224, hold["overall"])
@@ -62,6 +73,21 @@ def main():
     check(hold["buckets"][">=5000"]["missed"] == 0, hold["buckets"][">=5000"])
     check(large08["buckets"][">=5000"]["hit"] == 6, large08["buckets"][">=5000"])
     check(large15["buckets"][">=5000"]["hit"] == 5, large15["buckets"][">=5000"])
+    # full candidate (deployable) baseline
+    check(full_base["overall"]["strict_hit"] == 22, full_base["overall"])
+    check(full_base["buckets"]["<1500"]["strict_hit"] == 3, full_base["buckets"]["<1500"])
+    check(full_class["overall"]["strict_hit"] == 24, full_class["overall"])
+    check(full_class["buckets"]["<1500"]["strict_hit"] == 5, full_class["buckets"]["<1500"])
+    check(full_shuffle["overall"]["strict_hit"] == 23, full_shuffle["overall"])
+    check(full_ap_base["AP25"] == 0.0701, full_ap_base)
+    check(full_ap_class["AP25"] == 0.0513, full_ap_class)
+    check(full_ap_shuffle["AP25"] == 0.0403, full_ap_shuffle)
+    check(full_check["totals"]["scenes"] == 70 and full_check["totals"]["passed"] is True,
+          full_check["totals"])
+    check(full_check["totals"]["base_instances_changed"] == 0, full_check["totals"])
+    check(full_seen["buckets"]["<1500"]["gt"] == 10, full_seen["buckets"]["<1500"])
+    check(full_unseen["buckets"]["<1500"]["gt"] == 0, full_unseen["buckets"]["<1500"])
+    check(full_perm["true_hits"] == 69 and full_perm["p_perm"] == 0.2857, full_perm)
     print(json.dumps({
         "hold23_strict": hold["overall"]["strict_hit"],
         "hold23_low_strict": hold["buckets"]["<1500"]["strict_hit"],
@@ -77,6 +103,13 @@ def main():
         "large08_hit": large08["buckets"][">=5000"]["hit"],
         "large15_hit": large15["buckets"][">=5000"]["hit"],
         "large_hold_hit": hold["buckets"][">=5000"]["hit"],
+        "full_base_strict": full_base["overall"]["strict_hit"],
+        "full_base_low": full_base["buckets"]["<1500"]["strict_hit"],
+        "full_C_strict": full_class["overall"]["strict_hit"],
+        "full_D_strict": full_shuffle["overall"]["strict_hit"],
+        "full_AP25": full_ap_base["AP25"],
+        "full_C_AP25": full_ap_class["AP25"],
+        "full_check_passed": full_check["totals"]["passed"],
         "check_passed": check_file["totals"]["passed"],
     }, ensure_ascii=False, indent=2))
     return 0

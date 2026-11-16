@@ -1,0 +1,163 @@
+{
+  "per_class": {
+    "cup": {
+      "gt": 1,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 1,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 1,
+      "formed": 0
+    },
+    "socket": {
+      "gt": 3,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 1,
+      "absorbed": 1,
+      "missed": 1,
+      "recall": 0.3333,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 1,
+      "formed": 1
+    },
+    "phone": {
+      "gt": 3,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 3,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 3,
+      "formed": 3
+    },
+    "speaker": {
+      "gt": 0,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 0,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 0.0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 0,
+      "formed": 0
+    },
+    "switch": {
+      "gt": 1,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 1,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 1,
+      "formed": 1
+    },
+    "book": {
+      "gt": 2,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 2,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 1,
+      "iou_ok_class_wrong": 1,
+      "formed": 2
+    },
+    "lamp": {
+      "gt": 7,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 4,
+      "absorbed": 1,
+      "missed": 2,
+      "recall": 0.5714,
+      "strict_hit": 2,
+      "iou_ok_class_wrong": 2,
+      "formed": 3
+    },
+    "trash can": {
+      "gt": 9,
+      "small": 0,
+      "small_hit": 0,
+      "hit": 9,
+      "absorbed": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "strict_hit": 9,
+      "iou_ok_class_wrong": 0,
+      "formed": 8
+    }
+  },
+  "buckets": {
+    "<1500": {
+      "gt": 0,
+      "hit": 0,
+      "absorbed": 0,
+      "missed": 0,
+      "strict_hit": 0,
+      "iou_ok_class_wrong": 0,
+      "formed": 0,
+      "recall": 0.0,
+      "formation": 0.0
+    },
+    "1500-5000": {
+      "gt": 15,
+      "hit": 11,
+      "absorbed": 1,
+      "missed": 3,
+      "strict_hit": 7,
+      "iou_ok_class_wrong": 4,
+      "formed": 8,
+      "recall": 0.7333,
+      "formation": 0.5333
+    },
+    ">=5000": {
+      "gt": 11,
+      "hit": 10,
+      "absorbed": 1,
+      "missed": 0,
+      "strict_hit": 5,
+      "iou_ok_class_wrong": 5,
+      "formed": 10,
+      "recall": 0.9091,
+      "formation": 0.9091
+    }
+  },
+  "overall": {
+    "instances": 26,
+    "precision": 0.1177,
+    "target_recall": 0.8077,
+    "large_recall": 0.5467,
+    "strict_hit": 12,
+    "strict_recall": 0.4615,
+    "iou_ok_class_wrong": 9,
+    "formed": 18,
+    "formation_rate": 0.6923
+  },
+  "scenes_used": [
+    "scene0050_00",
+    "scene0063_00",
+    "scene0144_00",
+    "scene0217_00",
+    "scene0222_01",
+    "scene0356_00",
+    "scene0356_01",
+    "scene0549_01",
+    "scene0574_00",
+    "scene0599_00",
+    "scene0608_00",
+    "scene0608_02",
+    "scene0652_00",
+    "scene0693_01",
+    "scene0697_00"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "root": "/mnt/data/3dgs-research/project/work/scale/outputs/fix-20261115-full",
+  "arms": [
+    {
+      "arm": "base",
+      "strict": 22,
+      "loose": 41,
+      "low_strict": 3,
+      "precision": 0.1224,
+      "ap25": 0.0701,
+      "ap50": 0.0187,
+      "naming_coverage": 0.9787,
+      "gt": 52,
+      "delta_strict": 0,
+      "delta_precision": 0.0
+    },
+    {
+      "arm": "class",
+      "strict": 24,
+      "loose": 43,
+      "low_strict": 5,
+      "precision": 0.1183,
+      "ap25": 0.0513,
+      "ap50": 0.0072,
+      "naming_coverage": 0.915,
+      "gt": 52,
+      "delta_strict": 2,
+      "delta_precision": -0.0041
+    },
+    {
+      "arm": "shuffle",
+      "strict": 23,
+      "loose": 42,
+      "low_strict": 4,
+      "precision": 0.1154,
+      "ap25": 0.0403,
+      "ap50": 0.0096,
+      "naming_coverage": 0.9118,
+      "gt": 52,
+      "delta_strict": 1,
+      "delta_precision": -0.007
+    }
+  ],
+  "perm": {
+    "true_hits": 69,
+    "draws": [
+      69,
+      69,
+      69,
+      69,
+      69,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68,
+      68
+    ],
+    "mean": 68.25,
+    "max": 69,
+    "p_perm": 0.2857,
+    "draws_n": 20,
+    "draws_std": 0.433,
+    "variance_ok": true
+  },
+  "checks": {
+    "check_all70_clip": {
+      "scenes": 70,
+      "scenes_failed": 0,
+      "instances": 12030,
+      "missing_naming": 0,
+      "base_instances_checked": 12030,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_class_clip": {
+      "scenes": 23,
+      "scenes_failed": 0,
+      "instances": 3660,
+      "missing_naming": 0,
+      "base_instances_checked": 3660,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_class_clip_dev": {
+      "scenes": 47,
+      "scenes_failed": 0,
+      "instances": 9315,
+      "missing_naming": 0,
+      "base_instances_checked": 0,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_shuffle_clip": {
+      "scenes": 23,
+      "scenes_failed": 0,
+      "instances": 3673,
+      "missing_naming": 0,
+      "base_instances_checked": 3673,
+      "base_instances_changed": 0,
+      "passed": true
+    },
+    "check_sp_shuffle_clip_dev": {
+      "scenes": 47,
+      "scenes_failed": 0,
+      "instances": 9540,
+      "missing_naming": 0,
+      "base_instances_checked": 0,
+      "base_instances_changed": 0,
+      "passed": true
+    }
+  },
+  "dev": {
+    "base": {
+      "strict": 40,
+      "loose": 74,
+      "low_strict": 6,
+      "precision": 0.1089,
+      "ap25": 0.0514,
+      "ap50": 0.0206,
+      "naming_coverage": 0.929
+    },
+    "class": {
+      "strict": 42,
+      "loose": 77,
+      "low_strict": 7,
+      "precision": 0.1038,
+      "ap25": 0.0206,
+      "ap50": 0.0031,
+      "naming_coverage": 0.8585
+    },
+    "shuffle": {
+      "strict": 40,
+      "loose": 74,
+      "low_strict": 6,
+      "precision": 0.0997,
+      "ap25": 0.023,
+      "ap50": 0.0069,
+      "naming_coverage": 0.8383
+    }
+  }
+}

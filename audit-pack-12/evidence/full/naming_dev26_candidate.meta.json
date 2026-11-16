@@ -1,0 +1,37 @@
+{
+  "n": 4656,
+  "mode": "candidate",
+  "meta": {
+    "created": "2026-11-16T20:13:55+08:00",
+    "git_head": "d6d50c3",
+    "argv": [
+      "tools/clip_name.py",
+      "--mode",
+      "candidate",
+      "--predictions",
+      "/mnt/data/3dgs-research/project/work/scale/outputs/tile0.8_clip",
+      "--scenes",
+      "/mnt/data/3dgs-research/project/work/scale/scenes_small.json",
+      "--saga-root",
+      "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga",
+      "--views",
+      "8",
+      "--min-support",
+      "40",
+      "--save-scores",
+      "--output",
+      "/mnt/data/3dgs-research/project/work/scale/outputs/fix-20261115-full/naming_dev26_candidate.json"
+    ],
+    "predictions": "/mnt/data/3dgs-research/project/work/scale/outputs/tile0.8_clip",
+    "scenes": "/mnt/data/3dgs-research/project/work/scale/scenes_small.json",
+    "saga_root": "/mnt/data/3dgs-research/project/cloud-root/autodl-tmp/saga/data/scannet-saga",
+    "gt": null,
+    "views": 8,
+    "min_support": 40,
+    "min_pixels": 80,
+    "bg_weight": 0.5,
+    "iso": true,
+    "save_scores": true
+  },
+  "rows": 4656
+}

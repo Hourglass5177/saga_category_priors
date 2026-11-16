@@ -49,8 +49,32 @@
 | `evidence/evals/check_sp_class_clip_interim.json` / `check_sp_shuffle_clip_interim.json` | 两臂成员/命名断言通过 |
 | `evidence/evals/eval_large08_seen8_prelim.json` | 0.8 m seen8：大物体 6/6 |
 | `evidence/evals/eval_large15_seen8_prelim.json` | 1.5 m seen8：大物体 5/6 |
+| `evidence/full/evals/*.json` | full candidate：base 22 / C 24 / D 23、dev、seen8/unseen15、AP、置换 |
+| `evidence/full/all70_clip/manifest.json` | full `all70_clip` 的 70 场景源与命名 |
+| `evidence/full/naming_dev26_candidate.meta.json` | 26 场景 candidate CLIP 的元数据（4656 实例） |
 | `evidence/all70_clip_interim/manifest.json` | 70 场景的源目录与命名来源 |
 | `evidence/ext44_clip/manifest.json` | ext44 写回 CLIP 的 fuse manifest |
+
+## Full candidate baseline（2026-11-16 20:14，deployable）
+
+- 26 场景 candidate CLIP（4656 实例）+ 44 场景 candidate CLIP，组装 `all70_clip`；
+  `check_all70_clip`：70 场景、12030 实例、0 failed、base 成员 0 变化、命名覆盖完整。
+- 这是**可部署**的基线；此前的 interim 26 是上界，因为 8 个 seen 场景用了 GT-selected 的 `tile0.8_clip`。
+
+| 场景集 | 配置 | strict | loose | low strict | precision | AP25 | AP50 | naming cov |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| hold23 | base | **22** | 41 | 3 | 0.1224 | 0.0701 | 0.0187 | 0.9787 |
+| hold23 | C class | **24** | 43 | 5 | 0.1183 | 0.0513 | 0.0072 | 0.9150 |
+| hold23 | D shuffle | **23** | 42 | 4 | 0.1154 | 0.0403 | 0.0096 | 0.9118 |
+| dev47 | base | 40 | 74 | 6 | 0.1089 | 0.0514 | 0.0206 | 0.9290 |
+| dev47 | C class | 42 | 77 | 7 | 0.1038 | 0.0206 | 0.0031 | 0.8585 |
+| dev47 | D shuffle | 40 | 74 | 6 | 0.0997 | 0.0230 | 0.0069 | 0.8383 |
+
+- C 的 +2 **全部来自小目标 strict（3→5）**；中目标 12、大物体 7 不变。C−D=+1。方向与“类别条件救回”一致。
+- 但 AP25 从 0.0701 降到 0.0513（−27%），precision −0.004；按“准确率优先”不是净收益。
+- `seen8` full strict 10（interim 14）、`unseen15` strict 12，且 **unseen15 小目标 GT=0**；小目标仍无干净留出。
+- 置换（仓库 `perm_test`，21 类）：true 69，draws 68–69，均值 68.25，p=0.2857；**这不是 8 类 B1 的 p**，且 B1 仍因 split71 污染不可判定。
+- 结论：full candidate 下 base 22 / C 24 / D 23；旧 19/21 作废；C 有小目标 +2 但 AP 代价大，不能当净收益或留出证据。
 
 ## P1 大物体护栏（2026-11-16）
 
