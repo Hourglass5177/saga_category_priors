@@ -65,8 +65,8 @@ class MaskSequence:
 
     def _mask_image(self, path: Path) -> tuple[np.ndarray, np.ndarray, list[int]]:
         if path.suffix.lower() == ".png":
-            import cv2
-            image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+            from PIL import Image
+            image = np.asarray(Image.open(path))
             if image is None:
                 raise SystemExit(f"cannot read {path}")
             if image.ndim == 3:
