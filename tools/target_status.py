@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz
     from category_priors.taxonomy import load_taxonomy, normalize_label
-    from tools.target_eval import _names_equal, _vertex_instance_classes
+    from tools.target_eval import _same_class, _vertex_instance_classes
 
     canonical = [str(name) for name in load_taxonomy().canonical_classes]
     wanted = {normalize_label(name) for name in args.classes}
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
                     best_iou, best_id = iou, int(value)
                 if iou >= args.iou:
                     hit = True
-                    if _names_equal(gt_class, pred_classes.get(int(value), "")) and iou > strict_iou:
+                    if _same_class(gt_class, pred_classes.get(int(value), "")) and iou > strict_iou:
                         strict_iou, strict_id = iou, int(value)
             best_class = pred_classes.get(best_id, "")
             strict = bool(hit and strict_id >= 0)
