@@ -196,6 +196,8 @@ def _mask_nodes(args, point_in_mask: np.ndarray, records: list[dict],
             continue
         kept.append({"global_index": index, "frame_index": frame_index,
                      "frame": record["frame"], "mask_id": record["mask_id"],
+                     "masks": [(record["frame"], record["mask_id"])],
+                     "frames": [record["frame"]],
                      "members": members, "visible": visible[index].copy(),
                      "contained": contained[index].copy()})
     if not kept:
@@ -233,8 +235,8 @@ def _cluster(nodes: list[dict], args) -> list[dict]:
                 "visible": np.logical_or.reduce([item["visible"] for item in group]),
                 "contained": np.logical_or.reduce([item["contained"] for item in group]),
                 "members": np.unique(np.concatenate([item["members"] for item in group])),
-                "masks": [(item["frame"], item["mask_id"]) for item in group],
-                "frames": sorted({item["frame"] for item in group}),
+                "masks": [pair for item in group for pair in item["masks"]],
+                "frames": sorted({frame for item in group for frame in item["frames"]}),
             })
         current = merged
         if args.debug:
