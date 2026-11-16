@@ -1,0 +1,677 @@
+{
+ "summary": {
+  "amg_seed": {
+   "targets": 21,
+   "hit25": 4,
+   "usable": 13
+  },
+  "mc_amg": {
+   "targets": 21,
+   "hit25": 10,
+   "usable": 6
+  },
+  "mc_nms": {
+   "targets": 21,
+   "hit25": 11,
+   "usable": 10
+  },
+  "mc_cropformer": {
+   "targets": 21,
+   "hit25": 9,
+   "usable": 3
+  }
+ },
+ "rows": [
+  {
+   "scene": "scene0025_02",
+   "instance": 31,
+   "class": "cup",
+   "support": 336,
+   "amg_seed": {
+    "iou": 0.2136986301369863,
+    "coverage": 0.10714285714285714,
+    "purity": 0.7659574468085106
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.3909,
+     "coverage": 0.7143,
+     "purity": 0.4633,
+     "cluster": 139
+    },
+    "mc_nms": {
+     "iou": 0.3547,
+     "coverage": 0.6101,
+     "purity": 0.4586,
+     "cluster": 221
+    },
+    "mc_cropformer": {
+     "iou": 0.3464,
+     "coverage": 0.7917,
+     "purity": 0.3811,
+     "cluster": 127
+    }
+   }
+  },
+  {
+   "scene": "scene0025_02",
+   "instance": 34,
+   "class": "cup",
+   "support": 745,
+   "amg_seed": {
+    "iou": 0.07458912768647281,
+    "coverage": 0.07919463087248323,
+    "purity": 0.5619047619047619
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.1272,
+     "coverage": 0.2416,
+     "purity": 0.2118,
+     "cluster": 116
+    },
+    "mc_nms": {
+     "iou": 0.1647,
+     "coverage": 0.2765,
+     "purity": 0.2893,
+     "cluster": 165
+    },
+    "mc_cropformer": {
+     "iou": 0.0543,
+     "coverage": 0.0617,
+     "purity": 0.3108,
+     "cluster": 240
+    }
+   }
+  },
+  {
+   "scene": "scene0025_02",
+   "instance": 39,
+   "class": "cup",
+   "support": 1255,
+   "amg_seed": {
+    "iou": 0.19262038774233897,
+    "coverage": 0.10199203187250996,
+    "purity": 0.9078014184397163
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.3025,
+     "coverage": 0.804,
+     "purity": 0.3266,
+     "cluster": 54
+    },
+    "mc_nms": {
+     "iou": 0.0562,
+     "coverage": 0.1665,
+     "purity": 0.0782,
+     "cluster": 56
+    },
+    "mc_cropformer": {
+     "iou": 0.2566,
+     "coverage": 0.6223,
+     "purity": 0.3039,
+     "cluster": 43
+    }
+   }
+  },
+  {
+   "scene": "scene0025_02",
+   "instance": 40,
+   "class": "cup",
+   "support": 1074,
+   "amg_seed": {
+    "iou": 0.2679496669133975,
+    "coverage": 0.19273743016759776,
+    "purity": 0.971830985915493
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.2176,
+     "coverage": 0.9814,
+     "purity": 0.2185,
+     "cluster": 36
+    },
+    "mc_nms": {
+     "iou": 0.3112,
+     "coverage": 0.5205,
+     "purity": 0.4364,
+     "cluster": 115
+    },
+    "mc_cropformer": {
+     "iou": 0.1917,
+     "coverage": 0.5214,
+     "purity": 0.2327,
+     "cluster": 46
+    }
+   }
+  },
+  {
+   "scene": "scene0064_01",
+   "instance": 15,
+   "class": "socket",
+   "support": 1481,
+   "amg_seed": {
+    "iou": 0.04396284829721362,
+    "coverage": 0.04794058068872384,
+    "purity": 0.3463414634146341
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.3401,
+     "coverage": 0.6415,
+     "purity": 0.42,
+     "cluster": 96
+    },
+    "mc_nms": {
+     "iou": 0.3401,
+     "coverage": 0.6415,
+     "purity": 0.42,
+     "cluster": 122
+    },
+    "mc_cropformer": {
+     "iou": 0.3471,
+     "coverage": 0.6813,
+     "purity": 0.4144,
+     "cluster": 41
+    }
+   }
+  },
+  {
+   "scene": "scene0064_01",
+   "instance": 32,
+   "class": "book",
+   "support": 1208,
+   "amg_seed": {
+    "iou": 0.10558069381598793,
+    "coverage": 0.11589403973509933,
+    "purity": 0.5426356589147286
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.4147,
+     "coverage": 0.606,
+     "purity": 0.5679,
+     "cluster": 139
+    },
+    "mc_nms": {
+     "iou": 0.3847,
+     "coverage": 0.6076,
+     "purity": 0.5119,
+     "cluster": 190
+    },
+    "mc_cropformer": {
+     "iou": 0.425,
+     "coverage": 0.7061,
+     "purity": 0.5163,
+     "cluster": 57
+    }
+   }
+  },
+  {
+   "scene": "scene0064_01",
+   "instance": 44,
+   "class": "book",
+   "support": 1198,
+   "amg_seed": {
+    "iou": 0.04178470254957507,
+    "coverage": 0.049248747913188645,
+    "purity": 0.21611721611721613
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.2149,
+     "coverage": 0.4491,
+     "purity": 0.2919,
+     "cluster": 114
+    },
+    "mc_nms": {
+     "iou": 0.2149,
+     "coverage": 0.4491,
+     "purity": 0.2919,
+     "cluster": 153
+    },
+    "mc_cropformer": {
+     "iou": 0.2272,
+     "coverage": 0.7129,
+     "purity": 0.2501,
+     "cluster": 27
+    }
+   }
+  },
+  {
+   "scene": "scene0064_01",
+   "instance": 48,
+   "class": "book",
+   "support": 896,
+   "amg_seed": {
+    "iou": 0.05150214592274678,
+    "coverage": 0.03571428571428571,
+    "purity": 0.4050632911392405
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.1907,
+     "coverage": 0.7522,
+     "purity": 0.2035,
+     "cluster": 70
+    },
+    "mc_nms": {
+     "iou": 0.3,
+     "coverage": 0.3516,
+     "purity": 0.6716,
+     "cluster": 317
+    },
+    "mc_cropformer": {
+     "iou": 0.0934,
+     "coverage": 0.1161,
+     "purity": 0.324,
+     "cluster": 114
+    }
+   }
+  },
+  {
+   "scene": "scene0064_01",
+   "instance": 52,
+   "class": "book",
+   "support": 775,
+   "amg_seed": {
+    "iou": 0.08079625292740047,
+    "coverage": 0.08258064516129032,
+    "purity": 0.7032967032967034
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.3654,
+     "coverage": 0.5742,
+     "purity": 0.5011,
+     "cluster": 160
+    },
+    "mc_nms": {
+     "iou": 0.3417,
+     "coverage": 0.4374,
+     "purity": 0.6097,
+     "cluster": 305
+    },
+    "mc_cropformer": {
+     "iou": 0.3197,
+     "coverage": 0.4839,
+     "purity": 0.4851,
+     "cluster": 84
+    }
+   }
+  },
+  {
+   "scene": "scene0100_00",
+   "instance": 4,
+   "class": "cup",
+   "support": 1171,
+   "amg_seed": {
+    "iou": 0.09852216748768473,
+    "coverage": 0.09649871904355252,
+    "purity": 0.904
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.6221,
+     "coverage": 0.953,
+     "purity": 0.6417,
+     "cluster": 51
+    },
+    "mc_nms": {
+     "iou": 0.735,
+     "coverage": 0.8975,
+     "purity": 0.8023,
+     "cluster": 72
+    },
+    "mc_cropformer": {
+     "iou": 0.7058,
+     "coverage": 0.9137,
+     "purity": 0.7562,
+     "cluster": 45
+    }
+   }
+  },
+  {
+   "scene": "scene0100_00",
+   "instance": 19,
+   "class": "cup",
+   "support": 461,
+   "amg_seed": {
+    "iou": 0.15517241379310345,
+    "coverage": 0.175704989154013,
+    "purity": 0.5704225352112676
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.2625,
+     "coverage": 0.8655,
+     "purity": 0.2737,
+     "cluster": 58
+    },
+    "mc_nms": {
+     "iou": 0.3912,
+     "coverage": 0.9241,
+     "purity": 0.4042,
+     "cluster": 78
+    },
+    "mc_cropformer": {
+     "iou": 0.3736,
+     "coverage": 0.9393,
+     "purity": 0.3828,
+     "cluster": 46
+    }
+   }
+  },
+  {
+   "scene": "scene0231_00",
+   "instance": 13,
+   "class": "book",
+   "support": 309,
+   "amg_seed": {
+    "iou": 0.25,
+    "coverage": 0.08414239482200647,
+    "purity": 0.8666666666666667
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.0798,
+     "coverage": 0.11,
+     "purity": 0.2252,
+     "cluster": 266
+    },
+    "mc_nms": {
+     "iou": 0.2247,
+     "coverage": 0.2298,
+     "purity": 0.9103,
+     "cluster": 447
+    },
+    "mc_cropformer": {
+     "iou": 0.0217,
+     "coverage": 0.0291,
+     "purity": 0.0789,
+     "cluster": 387
+    }
+   }
+  },
+  {
+   "scene": "scene0231_00",
+   "instance": 28,
+   "class": "book",
+   "support": 1251,
+   "amg_seed": {
+    "iou": 0.15975103734439833,
+    "coverage": 0.030375699440447643,
+    "purity": 0.926829268292683
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.0108,
+     "coverage": 0.0176,
+     "purity": 0.0272,
+     "cluster": 136
+    },
+    "mc_nms": {
+     "iou": 0.3525,
+     "coverage": 0.5292,
+     "purity": 0.5136,
+     "cluster": 91
+    },
+    "mc_cropformer": {
+     "iou": 0.0073,
+     "coverage": 0.0096,
+     "purity": 0.0299,
+     "cluster": 200
+    }
+   }
+  },
+  {
+   "scene": "scene0231_00",
+   "instance": 32,
+   "class": "trash can",
+   "support": 867,
+   "amg_seed": {
+    "iou": 0.17282608695652174,
+    "coverage": 0.10957324106113034,
+    "purity": 0.76
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.4578,
+     "coverage": 0.6574,
+     "purity": 0.6013,
+     "cluster": 120
+    },
+    "mc_nms": {
+     "iou": 0.2783,
+     "coverage": 0.346,
+     "purity": 0.5871,
+     "cluster": 199
+    },
+    "mc_cropformer": {
+     "iou": 0.4555,
+     "coverage": 0.9988,
+     "purity": 0.4558,
+     "cluster": 36
+    }
+   }
+  },
+  {
+   "scene": "scene0231_00",
+   "instance": 37,
+   "class": "book",
+   "support": 984,
+   "amg_seed": {
+    "iou": 0.012769353551476457,
+    "coverage": 0.016260162601626018,
+    "purity": 0.056140350877192984
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.0256,
+     "coverage": 0.1423,
+     "purity": 0.0302,
+     "cluster": 21
+    },
+    "mc_nms": {
+     "iou": 0.0432,
+     "coverage": 0.1433,
+     "purity": 0.0582,
+     "cluster": 45
+    },
+    "mc_cropformer": {
+     "iou": 0.2278,
+     "coverage": 0.9502,
+     "purity": 0.2306,
+     "cluster": 10
+    }
+   }
+  },
+  {
+   "scene": "scene0329_02",
+   "instance": 2,
+   "class": "trash can",
+   "support": 1126,
+   "amg_seed": {
+    "iou": 0.061358655953250546,
+    "coverage": 0.0452930728241563,
+    "purity": 0.6144578313253012
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.2307,
+     "coverage": 0.6599,
+     "purity": 0.2619,
+     "cluster": 72
+    },
+    "mc_nms": {
+     "iou": 0.2036,
+     "coverage": 0.2425,
+     "purity": 0.5594,
+     "cluster": 221
+    },
+    "mc_cropformer": {
+     "iou": 0,
+     "coverage": 0,
+     "purity": 0,
+     "cluster": null
+    }
+   }
+  },
+  {
+   "scene": "scene0329_02",
+   "instance": 14,
+   "class": "lamp",
+   "support": 1155,
+   "amg_seed": {
+    "iou": 0.06720233747260775,
+    "coverage": 0.07965367965367966,
+    "purity": 0.3006535947712418
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.1055,
+     "coverage": 0.2511,
+     "purity": 0.1538,
+     "cluster": 92
+    },
+    "mc_nms": {
+     "iou": 0.2194,
+     "coverage": 0.4364,
+     "purity": 0.3062,
+     "cluster": 124
+    },
+    "mc_cropformer": {
+     "iou": 0,
+     "coverage": 0,
+     "purity": 0,
+     "cluster": null
+    }
+   }
+  },
+  {
+   "scene": "scene0329_02",
+   "instance": 30,
+   "class": "socket",
+   "support": 375,
+   "amg_seed": {
+    "iou": 0.14285714285714285,
+    "coverage": 0.16533333333333333,
+    "purity": 0.512396694214876
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.1251,
+     "coverage": 0.8,
+     "purity": 0.1291,
+     "cluster": 82
+    },
+    "mc_nms": {
+     "iou": 0.1429,
+     "coverage": 0.7627,
+     "purity": 0.1495,
+     "cluster": 110
+    },
+    "mc_cropformer": {
+     "iou": 0.0133,
+     "coverage": 0.896,
+     "purity": 0.0134,
+     "cluster": 4
+    }
+   }
+  },
+  {
+   "scene": "scene0329_02",
+   "instance": 34,
+   "class": "trash can",
+   "support": 327,
+   "amg_seed": {
+    "iou": 0.5616438356164384,
+    "coverage": 0.16819571865443425,
+    "purity": 0.859375
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.7851,
+     "coverage": 0.9052,
+     "purity": 0.8555,
+     "cluster": 176
+    },
+    "mc_nms": {
+     "iou": 0.2065,
+     "coverage": 0.2141,
+     "purity": 0.8537,
+     "cluster": 304
+    },
+    "mc_cropformer": {
+     "iou": 0,
+     "coverage": 0,
+     "purity": 0,
+     "cluster": null
+    }
+   }
+  },
+  {
+   "scene": "scene0389_00",
+   "instance": 22,
+   "class": "lamp",
+   "support": 1215,
+   "amg_seed": {
+    "iou": 0.0,
+    "coverage": 0.0,
+    "purity": 0.0
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0,
+     "coverage": 0,
+     "purity": 0,
+     "cluster": null
+    },
+    "mc_nms": {
+     "iou": 0,
+     "coverage": 0,
+     "purity": 0,
+     "cluster": null
+    },
+    "mc_cropformer": {
+     "iou": 0.2302,
+     "coverage": 0.9654,
+     "purity": 0.2321,
+     "cluster": 29
+    }
+   }
+  },
+  {
+   "scene": "scene0389_00",
+   "instance": 29,
+   "class": "trash can",
+   "support": 846,
+   "amg_seed": {
+    "iou": 0.29850746268656714,
+    "coverage": 0.06619385342789598,
+    "purity": 1.0
+   },
+   "methods": {
+    "mc_amg": {
+     "iou": 0.795,
+     "coverage": 0.8936,
+     "purity": 0.878,
+     "cluster": 107
+    },
+    "mc_nms": {
+     "iou": 0.5623,
+     "coverage": 0.5816,
+     "purity": 0.9443,
+     "cluster": 153
+    },
+    "mc_cropformer": {
+     "iou": 0.7171,
+     "coverage": 0.9799,
+     "purity": 0.7278,
+     "cluster": 50
+    }
+   }
+  }
+ ]
+}
