@@ -1,5 +1,5 @@
 import networkx as nx
-from graph.node import Node
+from tools.mc_official.node import Node
 import torch
 
 def cluster_into_new_nodes(iteration, old_nodes, graph):
