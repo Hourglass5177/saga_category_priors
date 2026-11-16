@@ -11,6 +11,9 @@ M="$ROOT/models/$sid"
 P="$ROOT/preds/a0"
 GT="$ROOT/gt_raw"
 mkdir -p "$S/saga/masks" "$S/saga/mask_scales" "$P/$sid" "$GT"
+mkdir -p "$S/output_models/point_cloud/iteration_30000"
+ln -sf "$M/point_cloud/iteration_15000/scene_point_cloud.ply" "$S/output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
+ln -sf "$M/cfg_args" "$S/output_models/cfg_args"
 if ! ls "$S/saga/masks"/*.pt >/dev/null 2>&1; then
   "$E" "$W/saga/tools/run_amg.py" --scene-root "$S" --output-dir "$S/saga/masks" --frames 120 --points-per-side 32
 fi
