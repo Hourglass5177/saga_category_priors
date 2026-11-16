@@ -27,6 +27,24 @@
 | `$W/cropformer-data/*/output/mask/` | CropFormer 2D 实例掩码 |
 | `$W/third_party/ckpt/CropFormer_hornet_3x_03823a.pth` | CropFormer 权重（用户提供） |
 
+## 场景内特征适配（2026-11-17，阴性）
+
+16 个有宿主目标：
+
+| 指标 | raw 32D | adapted |
+|---|---:|---:|
+| 目标-宿主 AUC 中位 | 0.5152 | 0.5032 |
+| margin 中位 | 0.0063 | 0.0049 |
+| AUC≥0.65 | — | 6/16 |
+
+- 每场景独立投影（32→64→32），CropFormer mask 正负对 + 硬负样本 + SupCon/margin；训练不用 GT。
+- 中位 AUC 没提高，margin 略降；单场景 scene0100 的提升不具普遍性。
+- 判定：**阴性；停全管线**。详细分析：`docs/特征适配-2026-11-17.md`。
+
+| 文件 | 内容 |
+|---|---|
+| `evidence/feature_adapt_eval_21.json` | 16 目标 raw/adapted AUC/margin |
+
 ## 复现
 
 见 `docs/新方向-MaskClustering-2026-11-17.md` §6；官方代码在 `tools/mc_official/`，数据 adapter 在 `tools/mc_backprojection.py`。
