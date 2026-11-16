@@ -1,6 +1,10 @@
 import torch
 import numpy as np
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except Exception:  # tqdm is optional; debug-only progress bar
+    def tqdm(iterable, *args, **kwargs):
+        return iterable
 from tools.mc_backprojection import frame_backprojection
 from graph.node import Node
 
