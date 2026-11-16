@@ -10,6 +10,24 @@
    `dev70 ∩ hold_space = 19/23`。C 的阈值 0.4 在 `dev70` 选、在 `hold_space` 报。
 3. **小目标无干净留出**：`unseen15`（不在旧 26 场景里）小目标 GT = 0；全部 10 个小目标在 `seen8`（旧 26 开发集内）。
 
+## 2026-11-17 修正版（当前可部署）
+
+Claude 第四轮审计发现 `fuse_naming` 未过 `ALIAS`、整类丢 phone/socket/switch/sofa/painting；
+AP 的 named margin（≤0.08）与 rescued support（≥40）量纲不同。修复后重跑：
+
+| 场景集 | base strict | C strict | D strict | AP25 (base/C/D) | precision (base/C/D) |
+|---|---:|---:|---:|---|---|
+| hold23 | **27** | **29** | **28** | **0.1260 / 0.1250 / 0.1266** | 0.1224 / 0.1183 / 0.1154 |
+| dev47 | **46** | **48** | **46** | 0.0938 / 0.0934 / 0.0940 | 0.1089 / 0.1038 / 0.0997 |
+
+- 旧 22/24/23 与 0.0701/0.0513/0.0403 **作废**；原因是 fuse 丢类 + AP 量纲，不是新实验条件。
+- 大物体 hit 16/17、strict 10/17；seen8 13、unseen15 14；unseen15 小目标仍 0。
+- C 的 +2 仍全在小目标（3→5），AP 持平；precision −0.0041；dev_space 扫 t=0.1–0.9
+  全部 < budget 0.1089，t=0.4 `feasible=false`，C 不是 accuracy-preserving。
+- P2c：11/11 未 hit 补测阴性（最高 mask IoU 0.125）；类错 14 个只测 2 个（0.104/0.202），12 个未测。
+- 证据：`evidence/full-fixed/`（summary、eval/AP/check/target_status、thresholds_space）。
+- 复算：`python audit-pack-12/verify_claims.py`（通过，打印 27/29/28、AP 0.1260/0.1250/0.1266、dev 46/48/46）。
+
 ## 新的 interim CLIP base（不依赖 GPU）
 
 | 场景集 | strict | loose | low strict | precision | AP25 | AP50 | naming cov |
@@ -49,7 +67,10 @@
 | `evidence/evals/check_sp_class_clip_interim.json` / `check_sp_shuffle_clip_interim.json` | 两臂成员/命名断言通过 |
 | `evidence/evals/eval_large08_seen8_prelim.json` | 0.8 m seen8：大物体 6/6 |
 | `evidence/evals/eval_large15_seen8_prelim.json` | 1.5 m seen8：大物体 5/6 |
-| `evidence/full/evals/*.json` | full candidate：base 22 / C 24 / D 23、dev、seen8/unseen15、AP、置换 |
+| `evidence/full-fixed/evals/*.json` | **修正版** full candidate：base 27 / C 29 / D 28、dev、seen8/unseen15、AP、check、target_status |
+| `evidence/full-fixed/summary.json` | 修正版汇总（含 C 的 blob margin/feasible t） |
+| `evidence/full-fixed/thresholds_space.json` | dev_space 阈值扫描：t=0.4，feasible=false |
+| `evidence/full/evals/*.json` | 历史（修复前）：base 22 / C 24 / D 23；仅保留审计轨迹，勿引用 |
 | `evidence/full/all70_clip/manifest.json` | full `all70_clip` 的 70 场景源与命名 |
 | `evidence/full/naming_dev26_candidate.meta.json` | 26 场景 candidate CLIP 的元数据（4656 实例） |
 | `evidence/p2a/probes/*.json` | 4 个宿主目标的归属探针结果 |
