@@ -28,7 +28,8 @@ def main() -> int:
         if not desk.is_dir():
             continue
         class_file = desk / "class.txt"
-        ply = desk / "annotated_pretrained_model(2dgs)/output/point_cloud/iteration_30000/point_cloud.ply"
+        candidates = sorted(desk.rglob("point_cloud/iteration_30000/point_cloud.ply"))
+        ply = candidates[0] if candidates else desk / "missing.ply"
         if not (class_file.is_file() and ply.is_file()):
             continue
         names = {}
