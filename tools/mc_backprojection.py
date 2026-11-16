@@ -49,7 +49,9 @@ class MaskSequence:
                         for image in self.images.values()}
         self.xyz = load_ply_xyz(root / "output_models/point_cloud/iteration_30000/"
                                       "scene_point_cloud.ply")
-        paths = sorted(self.masks_dir.glob("frame-*.pt"))
+        paths = sorted(self.masks_dir.glob("frame-*.png"))
+        if not paths:
+            paths = sorted(self.masks_dir.glob("frame-*.pt"))
         if max_frames:
             stride = max(1, len(paths) // max_frames)
             paths = paths[::stride][:max_frames]
@@ -61,14 +63,28 @@ class MaskSequence:
     def get_scene_points(self) -> np.ndarray:
         return self.xyz
 
-    def _mask_image(self, path: Path) -> tuple[np.ndarray, np.ndarray]:
+    def _mask_image(self, path: Path) -> tuple[np.ndarray, np.ndarray, list[int]]:
+        if path.suffix.lower() == ".png":
+            import cv2
+            image = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+            if image is None:
+                raise SystemExit(f"cannot read {path}")
+            if image.ndim == 3:
+                # CropFormer writes a label PNG in our setup; if a colour image is
+                # supplied, use its first channel as the label (documented upstream).
+                image = image[..., 0]
+            ids = [int(value) for value in np.unique(image) if int(value) != 0]
+            masks = np.stack([image == value for value in ids], axis=0) if ids else np.zeros((0, *image.shape), bool)
+            areas = masks.reshape(len(masks), -1).mean(axis=1) if len(masks) else np.zeros(0)
+            keep = areas <= self.max_mask_area
+            return masks[keep], areas[keep], [value for value, flag in zip(ids, keep) if flag]
         import torch
         masks = np.asarray(torch.load(path, map_location="cpu"), dtype=bool)
         if masks.ndim == 2:
             masks = masks[None]
         areas = masks.reshape(len(masks), -1).mean(axis=1)
         keep = areas <= self.max_mask_area
-        return masks[keep], areas[keep]
+        return masks[keep], areas[keep], [index + 1 for index in np.flatnonzero(keep)]
 
     def mask_info(self, frame_id: str) -> tuple[dict[int, set[int]], list[int]]:
         from tools.mask_vote_score import block_max, project, qvec_to_rotation
@@ -91,7 +107,7 @@ class MaskSequence:
         if not len(index):
             return {}, []
         cells = np.stack([cv[index], cu[index]], axis=1)
-        masks, areas = self._mask_image(self.mask_paths[frame_id])
+        masks, areas, mask_ids = self._mask_image(self.mask_paths[frame_id])
         if not len(masks):
             return {}, []
         scores_path = self.mask_paths[frame_id].with_suffix(".scores.npy")
@@ -112,6 +128,7 @@ class MaskSequence:
         labels = np.zeros((height, width), dtype=np.uint16)
         occupied = np.zeros((height, width), dtype=bool)
         selected: list[int] = []
+        selected_ids: dict[int, int] = {}
         for position in order:
             mask = masks[position]
             if factor > 1:
@@ -125,13 +142,15 @@ class MaskSequence:
                 overlap = int((mask & occupied).sum()) / area
                 if overlap > self.overlap_limit:
                     continue
+            mask_id = int(mask_ids[position])
             selected.append(int(position))
-            labels[mask] = int(position) + 1
+            selected_ids[int(position)] = mask_id
+            labels[mask] = mask_id
             occupied |= mask
         mask_info: dict[int, set[int]] = {}
         frame_points: set[int] = set()
         for position in selected:
-            mask_id = position + 1
+            mask_id = selected_ids[int(position)]
             members = index[labels[cells[:, 0], cells[:, 1]] == mask_id]
             if len(members) < self.min_support:
                 continue
