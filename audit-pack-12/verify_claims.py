@@ -81,6 +81,8 @@ def main():
     check(large15["buckets"][">=5000"]["hit"] == 5, large15["buckets"][">=5000"])
     # full candidate (deployable) baseline
     check(full_base["overall"]["strict_hit"] == 22, full_base["overall"])
+    check(full_base["buckets"][">=5000"]["hit"] == 16, full_base["buckets"][">=5000"])
+    check(full_base["buckets"][">=5000"]["strict_hit"] == 7, full_base["buckets"][">=5000"])
     check(full_base["buckets"]["<1500"]["strict_hit"] == 3, full_base["buckets"]["<1500"])
     check(full_class["overall"]["strict_hit"] == 24, full_class["overall"])
     check(full_class["buckets"]["<1500"]["strict_hit"] == 5, full_class["buckets"]["<1500"])
