@@ -7,6 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EVIDENCE = HERE / "evidence" / "evals"
 FULL = HERE / "evidence" / "full" / "evals"
+P2A = HERE / "evidence" / "p2a" / "probes"
+P2B = HERE / "evidence" / "p2b"
 
 
 def load(name, root=None):
@@ -44,6 +46,8 @@ def main():
     full_perm = load("perm_hold_clip.json", FULL)
     full_seen = load("eval_base_clip_seen8.json", FULL)
     full_unseen = load("eval_base_clip_unseen15.json", FULL)
+    p2a = [load(name, P2A) for name in sorted(p2a_name.name for p2a_name in P2A.glob("*.json"))]
+    p2b = [load(name, P2B) for name in sorted(p2b_name.name for p2b_name in P2B.glob("reassign_*.json"))]
 
     check(hold["overall"]["strict_hit"] == 26, hold["overall"])
     check(hold["overall"]["precision"] == 0.1224, hold["overall"])
@@ -88,6 +92,22 @@ def main():
     check(full_seen["buckets"]["<1500"]["gt"] == 10, full_seen["buckets"]["<1500"])
     check(full_unseen["buckets"]["<1500"]["gt"] == 0, full_unseen["buckets"]["<1500"])
     check(full_perm["true_hits"] == 69 and full_perm["p_perm"] == 0.2857, full_perm)
+    check(len(p2a) == 4, len(p2a))
+    check(all(row["repro_labels_match"] is True for row in p2a), "repro labels must match")
+    classes = sorted(row["classification"] for row in p2a)
+    check(classes == ["assignment_competition", "host_center_dominant",
+                      "host_center_dominant", "host_center_dominant"], classes)
+    check(all(row["classification"] != "clustering_merge" for row in p2a), "no clustering merge")
+    check(len(p2b) == 4, len(p2b))
+    by_scene = {row["scene"]: row for row in p2b}
+    check(all(item["claimed"] == 0 for item in by_scene["scene0050_00"]["margins"]),
+          "cup should claim nothing")
+    check(all(item["claimed"] == 0 for item in by_scene["scene0652_00"]["margins"]),
+          "book should claim nothing")
+    socket = by_scene["scene0356_02"]["margins"][0]
+    check(socket["claimed"] == 1234 and socket["damage"] == 0.5746, socket)
+    check(not any(item["recovery"] and item["damage"] <= 0.05
+                  for row in p2b for item in row["margins"]), "P2b must have no working point")
     print(json.dumps({
         "hold23_strict": hold["overall"]["strict_hit"],
         "hold23_low_strict": hold["buckets"]["<1500"]["strict_hit"],
@@ -110,6 +130,9 @@ def main():
         "full_AP25": full_ap_base["AP25"],
         "full_C_AP25": full_ap_class["AP25"],
         "full_check_passed": full_check["totals"]["passed"],
+        "p2a_classes": [row["classification"] for row in p2a],
+        "p2b_working_points": sum(1 for row in p2b for item in row["margins"]
+                                  if item["recovery"] and item["damage"] <= 0.05),
         "check_passed": check_file["totals"]["passed"],
     }, ensure_ascii=False, indent=2))
     return 0

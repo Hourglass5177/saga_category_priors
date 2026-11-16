@@ -52,6 +52,10 @@
 | `evidence/full/evals/*.json` | full candidate：base 22 / C 24 / D 23、dev、seen8/unseen15、AP、置换 |
 | `evidence/full/all70_clip/manifest.json` | full `all70_clip` 的 70 场景源与命名 |
 | `evidence/full/naming_dev26_candidate.meta.json` | 26 场景 candidate CLIP 的元数据（4656 实例） |
+| `evidence/p2a/probes/*.json` | 4 个宿主目标的归属探针结果 |
+| `evidence/p2a/logs/repro.log` | 0.8 m 重跑日志 |
+| `evidence/p2b/reassign_*.json` | P2b 4 个目标的 margin 曲线 |
+| `evidence/p2b/logs/reassign.log` | P2b 运行日志 |
 | `evidence/all70_clip_interim/manifest.json` | 70 场景的源目录与命名来源 |
 | `evidence/ext44_clip/manifest.json` | ext44 写回 CLIP 的 fuse manifest |
 
@@ -75,6 +79,35 @@
 - `seen8` full strict 10（interim 14）、`unseen15` strict 12，且 **unseen15 小目标 GT=0**；小目标仍无干净留出。
 - 置换（仓库 `perm_test`，21 类）：true 69，draws 68–69，均值 68.25，p=0.2857；**这不是 8 类 B1 的 p**，且 B1 仍因 split71 污染不可判定。
 - 结论：full candidate 下 base 22 / C 24 / D 23；旧 19/21 作废；C 有小目标 +2 但 AP 代价大，不能当净收益或留出证据。
+
+## P2b 简单归属认领：阴性（2026-11-16）
+
+按真实 `feature+space` 分数让 P2a 候选小中心从宿主认领高斯：
+
+| 场景 | GT/类 | target | 宿主 | 最好低损伤点 | 读数 |
+|---|---|---:|---:|---|---|
+| scene0050_00 | 25 cup | 3819 | 12629 | margin 0，claimed 0 | 所有 margin claimed=0 |
+| scene0356_02 | 9 socket | 981 | 2615 | 无 | margin 0 claimed 1234、damage **57.5%**、IoU 0.311 |
+| scene0389_00 | 29 trash can | 846 | 818 | margin 0.2，claimed 0 | margin 0 claimed 20、damage 90% |
+| scene0652_00 | 9 book | 2772 | 4119 | margin 0，claimed 0 | 所有 margin claimed=0 |
+
+- 4/4 没有 recovery 且 damage≤5% 的工作点；简单改归属救不回来。
+- 候选小中心是碎片/混合结构，不是干净的目标中心；下一步 P2c 用 2D 单块掩码一致率 + 类别尺寸先验选子集。
+
+## P2a 宿主归属诊断（2026-11-16）
+
+4 个宿主占多数的目标，0.8 m 重跑中心与 `all70_clip` 成员逐点一致：
+
+| 场景 | GT | 类 | target | 宿主占比 | 最近小中心 | 小中心占比 | 分类 |
+|---|---|---|---:|---:|---|---:|---|
+| scene0050_00 | 25 | cup | 3819 | 0.964 | 464@0.175 | 5.2% | host_center_dominant |
+| scene0356_02 | 9 | socket | 981 | 0.934 | 112@0.187 | 1.1% | host_center_dominant |
+| scene0389_00 | 29 | trash can | 846 | 0.845 | 820@0.505 | 0.0% | host_center_dominant |
+| scene0652_00 | 9 | book | 2772 | 0.884 | 1565@0.152 | 15.6% | assignment_competition |
+
+- **4/4 有小中心，0 个 clustering_merge**：宿主吸收是归属/竞争问题，不是没有中心。
+- 下一步 P2b 类别条件归属（在 assign 的 feature+space 混合距离上算候选/宿主差距），
+  不是 P2c 硬切，也不是 E2 的 min_cluster_size。
 
 ## P1 大物体护栏（2026-11-16）
 
