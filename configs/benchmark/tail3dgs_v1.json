@@ -1,0 +1,757 @@
+{
+  "version": "tail3dgs-v1",
+  "source": "ScanNet++ v1",
+  "raw_root": "/mnt/3dgs-archive/scannetpp_raw",
+  "target_classes": [
+    "cup",
+    "socket",
+    "phone",
+    "speaker",
+    "switch",
+    "book",
+    "lamp",
+    "trash can"
+  ],
+  "scenes": [
+    {
+      "sid": "4e0b8cbd33",
+      "groups": 640,
+      "targets": [
+        {
+          "annotation_group": 104,
+          "object_id": 104,
+          "class": "trash can",
+          "obb_axes": [
+            0.382,
+            0.40473,
+            0.2854
+          ],
+          "obb_diagonal": 0.6254
+        },
+        {
+          "annotation_group": 251,
+          "object_id": 251,
+          "class": "cup",
+          "obb_axes": [
+            0.11325,
+            0.07528,
+            0.08902
+          ],
+          "obb_diagonal": 0.1625
+        },
+        {
+          "annotation_group": 285,
+          "object_id": 285,
+          "class": "book",
+          "obb_axes": [
+            0.26601,
+            0.04647,
+            0.24523
+          ],
+          "obb_diagonal": 0.3648
+        },
+        {
+          "annotation_group": 293,
+          "object_id": 293,
+          "class": "cup",
+          "obb_axes": [
+            0.08408,
+            0.13166,
+            0.08076
+          ],
+          "obb_diagonal": 0.1759
+        },
+        {
+          "annotation_group": 357,
+          "object_id": 357,
+          "class": "trash can",
+          "obb_axes": [
+            0.28558,
+            0.32237,
+            0.2064
+          ],
+          "obb_diagonal": 0.4776
+        },
+        {
+          "annotation_group": 372,
+          "object_id": 372,
+          "class": "trash can",
+          "obb_axes": [
+            0.40198,
+            0.75696,
+            0.37922
+          ],
+          "obb_diagonal": 0.9372
+        },
+        {
+          "annotation_group": 531,
+          "object_id": 531,
+          "class": "book",
+          "obb_axes": [
+            0.13332,
+            0.24221,
+            0.05987
+          ],
+          "obb_diagonal": 0.2829
+        },
+        {
+          "annotation_group": 532,
+          "object_id": 532,
+          "class": "book",
+          "obb_axes": [
+            0.06187,
+            0.23738,
+            0.1086
+          ],
+          "obb_diagonal": 0.2683
+        },
+        {
+          "annotation_group": 533,
+          "object_id": 533,
+          "class": "book",
+          "obb_axes": [
+            0.05017,
+            0.20719,
+            0.12302
+          ],
+          "obb_diagonal": 0.2461
+        },
+        {
+          "annotation_group": 542,
+          "object_id": 542,
+          "class": "book",
+          "obb_axes": [
+            0.18603,
+            0.23787,
+            0.05623
+          ],
+          "obb_diagonal": 0.3072
+        },
+        {
+          "annotation_group": 568,
+          "object_id": 568,
+          "class": "cup",
+          "obb_axes": [
+            0.11991,
+            0.16947,
+            0.08498
+          ],
+          "obb_diagonal": 0.2243
+        },
+        {
+          "annotation_group": 593,
+          "object_id": 593,
+          "class": "cup",
+          "obb_axes": [
+            0.09609,
+            0.10266,
+            0.07267
+          ],
+          "obb_diagonal": 0.1583
+        },
+        {
+          "annotation_group": 637,
+          "object_id": 637,
+          "class": "cup",
+          "obb_axes": [
+            0.09831,
+            0.16849,
+            0.09251
+          ],
+          "obb_diagonal": 0.2159
+        }
+      ],
+      "target_count": 13,
+      "class_counts": {
+        "trash can": 3,
+        "cup": 5,
+        "book": 5
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/4e0b8cbd33",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/4e0b8cbd33/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/4e0b8cbd33/scans/mesh_aligned_0.05.ply",
+      "split": "holdout"
+    },
+    {
+      "sid": "618310ed87",
+      "groups": 159,
+      "targets": [
+        {
+          "annotation_group": 58,
+          "object_id": 58,
+          "class": "speaker",
+          "obb_axes": [
+            0.40562,
+            0.23055,
+            0.0983
+          ],
+          "obb_diagonal": 0.4768
+        },
+        {
+          "annotation_group": 59,
+          "object_id": 59,
+          "class": "cup",
+          "obb_axes": [
+            0.11649,
+            0.08336,
+            0.0922
+          ],
+          "obb_diagonal": 0.1704
+        },
+        {
+          "annotation_group": 60,
+          "object_id": 60,
+          "class": "cup",
+          "obb_axes": [
+            0.123,
+            0.08004,
+            0.09316
+          ],
+          "obb_diagonal": 0.1738
+        },
+        {
+          "annotation_group": 61,
+          "object_id": 61,
+          "class": "cup",
+          "obb_axes": [
+            0.10305,
+            0.07427,
+            0.08581
+          ],
+          "obb_diagonal": 0.1533
+        },
+        {
+          "annotation_group": 62,
+          "object_id": 62,
+          "class": "cup",
+          "obb_axes": [
+            0.10364,
+            0.05229,
+            0.08733
+          ],
+          "obb_diagonal": 0.1453
+        },
+        {
+          "annotation_group": 63,
+          "object_id": 63,
+          "class": "cup",
+          "obb_axes": [
+            0.07749,
+            0.07486,
+            0.02652
+          ],
+          "obb_diagonal": 0.111
+        },
+        {
+          "annotation_group": 67,
+          "object_id": 67,
+          "class": "book",
+          "obb_axes": [
+            0.11705,
+            0.14124,
+            0.04623
+          ],
+          "obb_diagonal": 0.1892
+        },
+        {
+          "annotation_group": 112,
+          "object_id": 112,
+          "class": "trash can",
+          "obb_axes": [
+            0.30957,
+            0.3475,
+            0.20275
+          ],
+          "obb_diagonal": 0.5076
+        }
+      ],
+      "target_count": 8,
+      "class_counts": {
+        "speaker": 1,
+        "cup": 5,
+        "book": 1,
+        "trash can": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/618310ed87",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/618310ed87/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/618310ed87/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    },
+    {
+      "sid": "66ba53719a",
+      "groups": 63,
+      "targets": [
+        {
+          "annotation_group": 27,
+          "object_id": 27,
+          "class": "speaker",
+          "obb_axes": [
+            0.32216,
+            0.23602,
+            0.11655
+          ],
+          "obb_diagonal": 0.416
+        }
+      ],
+      "target_count": 1,
+      "class_counts": {
+        "speaker": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/66ba53719a",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/66ba53719a/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/66ba53719a/scans/mesh_aligned_0.05.ply",
+      "split": "holdout"
+    },
+    {
+      "sid": "6855e1ac32",
+      "groups": 89,
+      "targets": [
+        {
+          "annotation_group": 56,
+          "object_id": 56,
+          "class": "cup",
+          "obb_axes": [
+            0.11329,
+            0.12319,
+            0.08792
+          ],
+          "obb_diagonal": 0.1891
+        },
+        {
+          "annotation_group": 54,
+          "object_id": 54,
+          "class": "cup",
+          "obb_axes": [
+            0.11295,
+            0.13204,
+            0.07542
+          ],
+          "obb_diagonal": 0.1894
+        }
+      ],
+      "target_count": 2,
+      "class_counts": {
+        "cup": 2
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/6855e1ac32",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/6855e1ac32/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/6855e1ac32/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    },
+    {
+      "sid": "69922a42d8",
+      "groups": 85,
+      "targets": [
+        {
+          "annotation_group": 46,
+          "object_id": 46,
+          "class": "lamp",
+          "obb_axes": [
+            0.91762,
+            0.04127,
+            0.01935
+          ],
+          "obb_diagonal": 0.9187
+        },
+        {
+          "annotation_group": 6,
+          "object_id": 6,
+          "class": "socket",
+          "obb_axes": [
+            0.07754,
+            0.07715,
+            0.00915
+          ],
+          "obb_diagonal": 0.1098
+        },
+        {
+          "annotation_group": 5,
+          "object_id": 5,
+          "class": "socket",
+          "obb_axes": [
+            0.08208,
+            0.09674,
+            0.0109
+          ],
+          "obb_diagonal": 0.1273
+        }
+      ],
+      "target_count": 3,
+      "class_counts": {
+        "lamp": 1,
+        "socket": 2
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/69922a42d8",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/69922a42d8/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/69922a42d8/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    },
+    {
+      "sid": "80ffca8a48",
+      "groups": 64,
+      "targets": [
+        {
+          "annotation_group": 63,
+          "object_id": 63,
+          "class": "trash can",
+          "obb_axes": [
+            0.28344,
+            0.3538,
+            0.28007
+          ],
+          "obb_diagonal": 0.5329
+        }
+      ],
+      "target_count": 1,
+      "class_counts": {
+        "trash can": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/80ffca8a48",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/80ffca8a48/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/80ffca8a48/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    },
+    {
+      "sid": "8e22c48c20",
+      "groups": 155,
+      "targets": [
+        {
+          "annotation_group": 31,
+          "object_id": 31,
+          "class": "trash can",
+          "obb_axes": [
+            0.31332,
+            0.33781,
+            0.31072
+          ],
+          "obb_diagonal": 0.5557
+        },
+        {
+          "annotation_group": 147,
+          "object_id": 147,
+          "class": "book",
+          "obb_axes": [
+            0.4361,
+            0.04689,
+            0.32002
+          ],
+          "obb_diagonal": 0.5429
+        }
+      ],
+      "target_count": 2,
+      "class_counts": {
+        "trash can": 1,
+        "book": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/8e22c48c20",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/8e22c48c20/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/8e22c48c20/scans/mesh_aligned_0.05.ply",
+      "split": "holdout"
+    },
+    {
+      "sid": "8e6ff28354",
+      "groups": 104,
+      "targets": [
+        {
+          "annotation_group": 67,
+          "object_id": 67,
+          "class": "speaker",
+          "obb_axes": [
+            0.20439,
+            0.1047,
+            0.23209
+          ],
+          "obb_diagonal": 0.3265
+        },
+        {
+          "annotation_group": 68,
+          "object_id": 68,
+          "class": "speaker",
+          "obb_axes": [
+            0.18578,
+            0.23836,
+            0.15853
+          ],
+          "obb_diagonal": 0.3413
+        },
+        {
+          "annotation_group": 88,
+          "object_id": 88,
+          "class": "book",
+          "obb_axes": [
+            0.27672,
+            0.06098,
+            0.22873
+          ],
+          "obb_diagonal": 0.3642
+        },
+        {
+          "annotation_group": 89,
+          "object_id": 89,
+          "class": "book",
+          "obb_axes": [
+            0.30388,
+            0.091,
+            0.29533
+          ],
+          "obb_diagonal": 0.4334
+        },
+        {
+          "annotation_group": 90,
+          "object_id": 90,
+          "class": "book",
+          "obb_axes": [
+            0.4403,
+            0.06562,
+            0.29727
+          ],
+          "obb_diagonal": 0.5353
+        },
+        {
+          "annotation_group": 91,
+          "object_id": 91,
+          "class": "book",
+          "obb_axes": [
+            0.22147,
+            0.30355,
+            0.06408
+          ],
+          "obb_diagonal": 0.3812
+        },
+        {
+          "annotation_group": 92,
+          "object_id": 92,
+          "class": "book",
+          "obb_axes": [
+            0.07079,
+            0.3038,
+            0.01145
+          ],
+          "obb_diagonal": 0.3121
+        },
+        {
+          "annotation_group": 93,
+          "object_id": 93,
+          "class": "book",
+          "obb_axes": [
+            0.05572,
+            0.29764,
+            0.0084
+          ],
+          "obb_diagonal": 0.3029
+        },
+        {
+          "annotation_group": 94,
+          "object_id": 94,
+          "class": "book",
+          "obb_axes": [
+            0.201,
+            0.31174,
+            0.01549
+          ],
+          "obb_diagonal": 0.3712
+        },
+        {
+          "annotation_group": 95,
+          "object_id": 95,
+          "class": "book",
+          "obb_axes": [
+            0.16193,
+            0.03214,
+            0.30248
+          ],
+          "obb_diagonal": 0.3446
+        },
+        {
+          "annotation_group": 96,
+          "object_id": 96,
+          "class": "book",
+          "obb_axes": [
+            0.04368,
+            0.26974,
+            0.00927
+          ],
+          "obb_diagonal": 0.2734
+        },
+        {
+          "annotation_group": 97,
+          "object_id": 97,
+          "class": "book",
+          "obb_axes": [
+            0.21603,
+            0.30338,
+            0.10453
+          ],
+          "obb_diagonal": 0.3868
+        }
+      ],
+      "target_count": 12,
+      "class_counts": {
+        "speaker": 2,
+        "book": 10
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/8e6ff28354",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/8e6ff28354/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/8e6ff28354/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    },
+    {
+      "sid": "909a9ea5fc",
+      "groups": 40,
+      "targets": [
+        {
+          "annotation_group": 21,
+          "object_id": 21,
+          "class": "trash can",
+          "obb_axes": [
+            0.35973,
+            0.36768,
+            0.20567
+          ],
+          "obb_diagonal": 0.554
+        },
+        {
+          "annotation_group": 38,
+          "object_id": 38,
+          "class": "trash can",
+          "obb_axes": [
+            0.33899,
+            0.31332,
+            0.17739
+          ],
+          "obb_diagonal": 0.4945
+        },
+        {
+          "annotation_group": 6,
+          "object_id": 6,
+          "class": "socket",
+          "obb_axes": [
+            0.08421,
+            0.08584,
+            0.02241
+          ],
+          "obb_diagonal": 0.1223
+        }
+      ],
+      "target_count": 3,
+      "class_counts": {
+        "trash can": 2,
+        "socket": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/909a9ea5fc",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/909a9ea5fc/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/909a9ea5fc/scans/mesh_aligned_0.05.ply",
+      "split": "holdout"
+    },
+    {
+      "sid": "928c9da20c",
+      "groups": 140,
+      "targets": [
+        {
+          "annotation_group": 63,
+          "object_id": 63,
+          "class": "trash can",
+          "obb_axes": [
+            0.33448,
+            0.37457,
+            0.29359
+          ],
+          "obb_diagonal": 0.5817
+        },
+        {
+          "annotation_group": 81,
+          "object_id": 81,
+          "class": "book",
+          "obb_axes": [
+            0.20116,
+            0.23411,
+            0.10253
+          ],
+          "obb_diagonal": 0.3252
+        },
+        {
+          "annotation_group": 89,
+          "object_id": 89,
+          "class": "book",
+          "obb_axes": [
+            0.2895,
+            0.17912,
+            0.02896
+          ],
+          "obb_diagonal": 0.3417
+        }
+      ],
+      "target_count": 3,
+      "class_counts": {
+        "trash can": 1,
+        "book": 2
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/928c9da20c",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/928c9da20c/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/928c9da20c/scans/mesh_aligned_0.05.ply",
+      "split": "holdout"
+    },
+    {
+      "sid": "9444b90aaa",
+      "groups": 160,
+      "targets": [
+        {
+          "annotation_group": 25,
+          "object_id": 25,
+          "class": "trash can",
+          "obb_axes": [
+            0.32128,
+            0.41671,
+            0.17609
+          ],
+          "obb_diagonal": 0.5549
+        }
+      ],
+      "target_count": 1,
+      "class_counts": {
+        "trash can": 1
+      },
+      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa",
+      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa/scans/segments_anno.json",
+      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa/scans/mesh_aligned_0.05.ply",
+      "split": "dev"
+    }
+  ],
+  "split": {
+    "dev": [
+      "618310ed87",
+      "6855e1ac32",
+      "69922a42d8",
+      "80ffca8a48",
+      "8e6ff28354",
+      "9444b90aaa"
+    ],
+    "holdout": [
+      "4e0b8cbd33",
+      "66ba53719a",
+      "8e22c48c20",
+      "909a9ea5fc",
+      "928c9da20c"
+    ],
+    "missing_holdout": []
+  },
+  "totals": {
+    "scenes": 11,
+    "target_instances": 49,
+    "dev_targets": 27,
+    "holdout_targets": 22,
+    "class_counts": {
+      "book": 19,
+      "cup": 12,
+      "lamp": 1,
+      "socket": 3,
+      "speaker": 4,
+      "trash can": 10
+    }
+  },
+  "notes": [
+    "scene-level split; no scene may appear in both dev and holdout",
+    "target instance IDs are assigned by scannetpp_gt.py, not by annotation_group",
+    "only scenes with both segments_anno.json and mesh_aligned_0.05.ply are included"
+  ]
+}

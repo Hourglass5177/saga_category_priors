@@ -57,18 +57,27 @@ def main() -> int:
     parser.add_argument("--raw-root", type=Path, default=DEFAULT_RAW)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--holdout", nargs="+", default=list(DEFAULT_HOLDOUT))
+    parser.add_argument("--exclude", nargs="*", default=["9444b90aaa"],
+                        help="scenes failing reconstruction/geometry checks")
+    parser.add_argument("--exclude-reason", default="geometric self-check failed (union 0.148 < 0.30)")
     parser.add_argument("--min-targets", type=int, default=1)
     args = parser.parse_args()
 
     target = set(TARGET_CLASSES)
     data_root = args.raw_root / "data"
     scenes = []
+    excluded = []
     for scene_dir in sorted(data_root.iterdir()):
         if not scene_dir.is_dir():
             continue
         audited = audit_scene(scene_dir, target)
         if audited and audited["target_count"] >= args.min_targets:
-            scenes.append(audited)
+            if audited["sid"] in set(args.exclude):
+                audited["excluded"] = True
+                audited["exclude_reason"] = args.exclude_reason
+                excluded.append(audited)
+            else:
+                scenes.append(audited)
     holdout_set = set(args.holdout)
     for scene in scenes:
         scene["split"] = "holdout" if scene["sid"] in holdout_set else "dev"
@@ -84,6 +93,8 @@ def main() -> int:
         "raw_root": str(args.raw_root),
         "target_classes": list(TARGET_CLASSES),
         "scenes": scenes,
+        "excluded": [{"sid": scene["sid"], "target_count": scene["target_count"],
+                      "reason": scene["exclude_reason"]} for scene in excluded],
         "split": {
             "dev": [scene["sid"] for scene in dev],
             "holdout": [scene["sid"] for scene in holdout],
