@@ -43,6 +43,8 @@ def main() -> int:
     parser.add_argument("--priority", choices=("small", "large", "score"), default="small")
     parser.add_argument("--max-frames", type=int, default=0)
     parser.add_argument("--depth-tolerance", type=float, default=0.15)
+    parser.add_argument("--overlap-limit", type=float, default=0.0,
+                        help="0 = classic overwrite; 0.2 = keep masks with <=20%% overlap")
     parser.add_argument("--mask-visible-threshold", type=float, default=0.3)
     parser.add_argument("--contained-threshold", type=float, default=0.5)
     parser.add_argument("--undersegment-filter-threshold", type=float, default=0.5)
@@ -59,7 +61,7 @@ def main() -> int:
 
     dataset = MaskSequence(args.scene, args.saga_root, args.masks, args.factor,
                            args.min_support, args.max_mask_area, args.priority,
-                           args.max_frames, args.depth_tolerance)
+                           args.max_frames, args.depth_tolerance, args.overlap_limit)
     graph_args = SimpleNamespace(
         debug=args.debug,
         mask_visible_threshold=args.mask_visible_threshold,

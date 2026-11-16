@@ -25,7 +25,8 @@ class MaskSequence:
     def __init__(self, scene: str, saga_root: Path, masks_dir: Path,
                  factor: int = 1, min_support: int = 40,
                  max_mask_area: float = 0.25, priority: str = "small",
-                 max_frames: int = 0, depth_tolerance: float = 0.15):
+                 max_frames: int = 0, depth_tolerance: float = 0.15,
+                 overlap_limit: float = 0.0):
         import torch
 
         from category_priors.evaluator import load_ply_xyz
@@ -39,6 +40,7 @@ class MaskSequence:
         self.max_mask_area = float(max_mask_area)
         self.priority = priority
         self.depth_tolerance = float(depth_tolerance)
+        self.overlap_limit = float(overlap_limit)
         root = self.saga_root / scene
         sparse = root / "fastRecon/dense/sparse/0"
         self.cameras = read_cameras(sparse / "cameras.txt")
@@ -102,22 +104,33 @@ class MaskSequence:
             except Exception:
                 scores = None
         if self.priority == "score" and scores is not None:
-            order = np.argsort(scores)  # high score overwrites last
+            order = np.argsort(-scores)  # highest priority first
         elif self.priority == "large":
-            order = np.argsort(-areas)  # large overwrites last
+            order = np.argsort(-areas)
         else:
-            order = np.argsort(areas)  # small overwrites last
+            order = np.argsort(areas)  # smallest objects first
         labels = np.zeros((height, width), dtype=np.uint16)
+        occupied = np.zeros((height, width), dtype=bool)
+        selected: list[int] = []
         for position in order:
             mask = masks[position]
             if factor > 1:
                 mask = block_max(mask, factor)
                 if mask.shape != (height, width):
                     continue
+            area = int(mask.sum())
+            if area == 0:
+                continue
+            if self.overlap_limit < 1.0:
+                overlap = int((mask & occupied).sum()) / area
+                if overlap > self.overlap_limit:
+                    continue
+            selected.append(int(position))
             labels[mask] = int(position) + 1
+            occupied |= mask
         mask_info: dict[int, set[int]] = {}
         frame_points: set[int] = set()
-        for position in range(len(masks)):
+        for position in selected:
             mask_id = position + 1
             members = index[labels[cells[:, 0], cells[:, 1]] == mask_id]
             if len(members) < self.min_support:
@@ -143,11 +156,13 @@ def main() -> int:
     parser.add_argument("--max-mask-area", type=float, default=0.25)
     parser.add_argument("--priority", choices=("small", "large", "score"), default="small")
     parser.add_argument("--max-frames", type=int, default=0)
+    parser.add_argument("--overlap-limit", type=float, default=0.0,
+                        help="0 = classic overwrite; 0.2 = keep masks with <=20%% overlap")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     dataset = MaskSequence(args.scene, args.saga_root, args.masks, args.factor,
                            args.min_support, args.max_mask_area, args.priority,
-                           args.max_frames)
+                           args.max_frames, 0.15, args.overlap_limit)
     rows = []
     for frame_id in dataset.frame_list:
         info, points = dataset.mask_info(frame_id)
