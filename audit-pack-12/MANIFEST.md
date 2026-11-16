@@ -56,6 +56,7 @@
 | `evidence/p2a/logs/repro.log` | 0.8 m 重跑日志 |
 | `evidence/p2b/reassign_*.json` | P2b 4 个目标的 margin 曲线 |
 | `evidence/p2b/logs/reassign.log` | P2b 运行日志 |
+| `evidence/p2c/p2c_summary.json` | P2c mask 候选/严格命中汇总与结论 |
 | `evidence/all70_clip_interim/manifest.json` | 70 场景的源目录与命名来源 |
 | `evidence/ext44_clip/manifest.json` | ext44 写回 CLIP 的 fuse manifest |
 
@@ -79,6 +80,24 @@
 - `seen8` full strict 10（interim 14）、`unseen15` strict 12，且 **unseen15 小目标 GT=0**；小目标仍无干净留出。
 - 置换（仓库 `perm_test`，21 类）：true 69，draws 68–69，均值 68.25，p=0.2857；**这不是 8 类 B1 的 p**，且 B1 仍因 split71 污染不可判定。
 - 结论：full candidate 下 base 22 / C 24 / D 23；旧 19/21 作废；C 有小目标 +2 但 AP 代价大，不能当净收益或留出证据。
+
+## P2c 现有 AMG 掩码释放：阴性（2026-11-16）
+
+52 个 holdout 目标：hit 41 / strict 22；30 个 strict miss 中 19 个已 hit 但类别错。
+AMG mask lift（16/33 帧）6 个案例：
+
+| 场景 | GT/类 | target | 最佳 mask IoU | coverage | base strict |
+|---|---|---:|---:|---:|---|
+| scene0652_00 | 9 book | 2772 | 0.186 | 22.7% | 是 |
+| scene0389_00 | 29 trash can | 846 | **0.374** | 39.4% | **是** |
+| scene0356_02 | 9 socket | 981 | 0.104 | 13.0% | 否 |
+| scene0580_01 | 20 trash can | 349 | **0.202** | 28.7% | 否 |
+| scene0356_01 | 18 socket | 2462 | 0.070 | 7.6% | 否 |
+| scene0697_00 | 20 lamp | 5616 | 0.088 | 10.8% | 否 |
+
+- 没有一个 strict miss 有 ≥0.25 的 mask 候选；唯一 ≥0.25 的候选已 strict，oracle 释放增益 0。
+- 原因是掩码覆盖不足（最好 strict-miss 候选仅覆盖 28.7%），不是选择/lift。
+- **宿主释放路线结算为阴性**；剩余 strict miss 主体是类别错，不是几何没命中。
 
 ## P2b 简单归属认领：阴性（2026-11-16）
 

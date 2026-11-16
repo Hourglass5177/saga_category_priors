@@ -1,0 +1,33 @@
+{
+  "method": "render_mask_members on AMG masks (16/33 frames matched cameras), 0.8m all70_clip holdout",
+  "target8_holdout": {"n": 52, "hit": 41, "strict": 22, "strict_misses": 30,
+                      "hit_but_class_wrong": 19, "not_hit": 11},
+  "cases": [
+    {"scene": "scene0652_00", "gt": 9, "class": "book", "target_support": 2772,
+     "best_iou": 0.186, "coverage": 0.227, "candidate_support": 1240,
+     "candidate_extent": 2.959, "strict_in_base": true},
+    {"scene": "scene0389_00", "gt": 29, "class": "trash can", "target_support": 846,
+     "best_iou": 0.374, "coverage": 0.394, "candidate_support": 377,
+     "candidate_extent": 1.245, "strict_in_base": true},
+    {"scene": "scene0356_02", "gt": 9, "class": "socket", "target_support": 981,
+     "best_iou": 0.104, "coverage": 0.130, "candidate_support": 378,
+     "candidate_extent": 0.868, "strict_in_base": false},
+    {"scene": "scene0580_01", "gt": 20, "class": "trash can", "target_support": 349,
+     "best_iou": 0.202, "coverage": 0.287, "candidate_support": 245,
+     "candidate_extent": 1.282, "strict_in_base": false},
+    {"scene": "scene0356_01", "gt": 18, "class": "socket", "target_support": 2462,
+     "best_iou": 0.070, "coverage": 0.076, "candidate_support": 373,
+     "candidate_extent": 0.563, "strict_in_base": false},
+    {"scene": "scene0697_00", "gt": 20, "class": "lamp", "target_support": 5616,
+     "best_iou": 0.088, "coverage": 0.108, "candidate_support": 1939,
+     "candidate_extent": 1.140, "strict_in_base": false}
+  ],
+  "conclusion": {
+    "strict_misses_with_mask_candidate_iou_ge_025": 0,
+    "best_strict_miss_iou": 0.202,
+    "only_iou_ge_025_candidate_is_already_strict": true,
+    "oracle_release_trash846": {"base_strict": 1, "release_strict": 1, "gain": 0},
+    "reason": "AMG mask coverage of the strict-miss targets is the limit: best strict-miss candidate covers 28.7% of the target; better selection/lift cannot reach IoU 0.25."
+  },
+  "caveat": "Only 16 of 33 AMG frames matched reconstruction cameras. More/better masks could change coverage, but the current data cannot recover these strict misses."
+}

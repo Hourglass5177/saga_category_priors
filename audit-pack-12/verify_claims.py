@@ -9,6 +9,7 @@ EVIDENCE = HERE / "evidence" / "evals"
 FULL = HERE / "evidence" / "full" / "evals"
 P2A = HERE / "evidence" / "p2a" / "probes"
 P2B = HERE / "evidence" / "p2b"
+P2C = HERE / "evidence" / "p2c"
 
 
 def load(name, root=None):
@@ -48,6 +49,7 @@ def main():
     full_unseen = load("eval_base_clip_unseen15.json", FULL)
     p2a = [load(name, P2A) for name in sorted(p2a_name.name for p2a_name in P2A.glob("*.json"))]
     p2b = [load(name, P2B) for name in sorted(p2b_name.name for p2b_name in P2B.glob("reassign_*.json"))]
+    p2c = load("p2c_summary.json", P2C)
 
     check(hold["overall"]["strict_hit"] == 26, hold["overall"])
     check(hold["overall"]["precision"] == 0.1224, hold["overall"])
@@ -108,6 +110,14 @@ def main():
     check(socket["claimed"] == 1234 and socket["damage"] == 0.5746, socket)
     check(not any(item["recovery"] and item["damage"] <= 0.05
                   for row in p2b for item in row["margins"]), "P2b must have no working point")
+    check(p2c["target8_holdout"] == {"n": 52, "hit": 41, "strict": 22,
+                                     "strict_misses": 30, "hit_but_class_wrong": 19,
+                                     "not_hit": 11}, p2c["target8_holdout"])
+    check(p2c["conclusion"]["strict_misses_with_mask_candidate_iou_ge_025"] == 0,
+          p2c["conclusion"])
+    check(p2c["conclusion"]["best_strict_miss_iou"] == 0.202, p2c["conclusion"])
+    check(p2c["conclusion"]["only_iou_ge_025_candidate_is_already_strict"] is True,
+          p2c["conclusion"])
     print(json.dumps({
         "hold23_strict": hold["overall"]["strict_hit"],
         "hold23_low_strict": hold["buckets"]["<1500"]["strict_hit"],
@@ -133,6 +143,7 @@ def main():
         "p2a_classes": [row["classification"] for row in p2a],
         "p2b_working_points": sum(1 for row in p2b for item in row["margins"]
                                   if item["recovery"] and item["damage"] <= 0.05),
+        "p2c_strict_misses_with_candidate": p2c["conclusion"]["strict_misses_with_mask_candidate_iou_ge_025"],
         "check_passed": check_file["totals"]["passed"],
     }, ensure_ascii=False, indent=2))
     return 0
