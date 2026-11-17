@@ -131,9 +131,9 @@ def main() -> int:
                 # hard host seeds: source -> i (cut if target/sink)
                 host_seed_count = max(1, int(args.host_seed_ratio * len(host_non_target)))
                 centroid = xyz[seeds].mean(axis=0)
-                d = np.linalg.norm(host_xyz[host_non_target] - centroid, axis=1)
-                far = host_non_target[np.argsort(d)[-host_seed_count:]]
-                far_pos = np.searchsorted(host_points, far)
+                host_non_target_pos = np.searchsorted(host_points, host_non_target)
+                d = np.linalg.norm(host_xyz[host_non_target_pos] - centroid, axis=1)
+                far_pos = host_non_target_pos[np.argsort(d)[-host_seed_count:]]
                 for position in far_pos:
                     rr.append(source); cc.append(int(position)); cap.append(10**9)
                 # kNN pairwise; undirected cut represented by both arcs
