@@ -1,0 +1,52 @@
+# 第十四包：Tail3DGS-Bench v1（2026-11-17）
+
+## 结论
+
+**Real 子集完成：10 个 ScanNet++ 场景 / 48 个目标，A0 在干净高分辨率数据上仍然只有 6 hit（12.5%）。**
+
+| split | GT | hit | absorbed | missed | hit rate |
+|---|---:|---:|---:|---:|---:|
+| dev | 26 | 3 | 15 | 8 | 11.5% |
+| holdout | 22 | 3 | 10 | 9 | 13.6% |
+| **all** | **48** | **6** | **25** | **17** | **12.5%** |
+
+- 干净 ScanNet++ 人工 GT + 1920×1440 + 120 帧 + 3DGS 15k，仍然 25/48 absorbed、17/48 missed。
+- 4e0b 的目标支撑中位 **33 个高斯**，9/13 直接 missed；8e6 中位 422，11/12 absorbed。
+- 所以“小物体被吞/漏”不是 ScanNet GT 脏；同时存在 **3DGS 支撑不足** 和 **A0 形成机制** 两类问题。
+- `9444b90aaa` 因相机覆盖自检失败（union 0.148）排除，不是结果筛选。
+
+## Real 逐场景
+
+| 场景 | split | GT | hit | absorbed | missed | map% | support median |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 618310ed87 | dev | 8 | 0 | 2 | 6 | 78.2 | 168 |
+| 6855e1ac32 | dev | 2 | 1 | 0 | 1 | 79.7 | 2,474 |
+| 69922a42d8 | dev | 3 | 0 | 2 | 1 | 88.6 | 7,378 |
+| 80ffca8a48 | dev | 1 | 1 | 0 | 0 | 66.8 | 6,606 |
+| 8e6ff28354 | dev | 12 | 1 | 11 | 0 | 78.6 | 422 |
+| 4e0b8cbd33 | holdout | 13 | 0 | 4 | 9 | 61.1 | 33 |
+| 66ba53719a | holdout | 1 | 0 | 1 | 0 | 82.4 | 9,851 |
+| 8e22c48c20 | holdout | 2 | 1 | 1 | 0 | 71.0 | 25,701 |
+| 909a9ea5fc | holdout | 3 | 2 | 1 | 0 | 86.1 | 4,082 |
+| 928c9da20c | holdout | 3 | 0 | 3 | 0 | 84.0 | 895 |
+
+## Table 子集（数据审计完成，baseline 待做）
+
+- DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
+- 每桌 3DGS PLY 带 `inst_label` 与 `class.txt`；适合 controlled 小物体机制验证；
+- 尚未跑 A0/Table baseline，不冒充 Real 结果。
+
+## 证据
+
+| 文件 | 内容 |
+|---|---|
+| `evidence/tail3dgs_v1.json` | 10 场景/48 目标、dev/holdout、排除 9444 |
+| `evidence/benchmark_a0_summary.json` | 逐场景 A0/hit/absorbed/missed/support |
+| `evidence/eval/*.json` | 10 个场景的 scannetpp_eval 原始结果 |
+| `evidence/table_v1.json` | Table 6 桌/56 物体/3D 标注审计 |
+| `../docs/benchmark/Tail3DGS-Bench.md` | 完整数据卡/协议/结果/限制 |
+| `../configs/benchmark/*.json` | 可复现场景清单 |
+
+## 复现
+
+见 `docs/benchmark/Tail3DGS-Bench.md` §6；代码 commit `fde78c4` 之后，`tools/benchmark_audit.py`、`run_benchmark_scene.sh`、`benchmark_report.py`。

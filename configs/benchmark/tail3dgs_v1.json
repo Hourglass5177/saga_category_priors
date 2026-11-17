@@ -690,31 +690,13 @@
       "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/928c9da20c/scans/segments_anno.json",
       "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/928c9da20c/scans/mesh_aligned_0.05.ply",
       "split": "holdout"
-    },
+    }
+  ],
+  "excluded": [
     {
       "sid": "9444b90aaa",
-      "groups": 160,
-      "targets": [
-        {
-          "annotation_group": 25,
-          "object_id": 25,
-          "class": "trash can",
-          "obb_axes": [
-            0.32128,
-            0.41671,
-            0.17609
-          ],
-          "obb_diagonal": 0.5549
-        }
-      ],
       "target_count": 1,
-      "class_counts": {
-        "trash can": 1
-      },
-      "scene_dir": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa",
-      "annotation": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa/scans/segments_anno.json",
-      "mesh": "/mnt/3dgs-archive/scannetpp_raw/data/9444b90aaa/scans/mesh_aligned_0.05.ply",
-      "split": "dev"
+      "reason": "geometric self-check failed (union 0.148 < 0.30)"
     }
   ],
   "split": {
@@ -723,8 +705,7 @@
       "6855e1ac32",
       "69922a42d8",
       "80ffca8a48",
-      "8e6ff28354",
-      "9444b90aaa"
+      "8e6ff28354"
     ],
     "holdout": [
       "4e0b8cbd33",
@@ -736,9 +717,9 @@
     "missing_holdout": []
   },
   "totals": {
-    "scenes": 11,
-    "target_instances": 49,
-    "dev_targets": 27,
+    "scenes": 10,
+    "target_instances": 48,
+    "dev_targets": 26,
     "holdout_targets": 22,
     "class_counts": {
       "book": 19,
@@ -746,7 +727,7 @@
       "lamp": 1,
       "socket": 3,
       "speaker": 4,
-      "trash can": 10
+      "trash can": 9
     }
   },
   "notes": [

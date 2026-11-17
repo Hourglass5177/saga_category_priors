@@ -2,61 +2,115 @@
 
 > 目的：把“数据 vs 观测 vs 特征 vs 实例形成”分开，而不是继续在 ScanNet 70 上调后处理。
 >
-> 状态：v1 构建中。审计完成；3 个 pilot 场景（8e6、4e0b、618）已跑通全链路，其余 7 个可用场景 3DGS/AMG/feature 构建中；`9444b90aaa` 因几何自检失败排除。
+> 状态：**Real 子集完成**（10 场景/48 目标，全部 A0 评测）；Table 子集数据已审计（6 桌/56 物体）；Legacy 70 只作宽域对照。
 
 ## 1. 子集
 
 | 子集 | 来源 | 场景 | 目标 | 用途 |
 |---|---|---:|---:|---|
 | `Real` | ScanNet++ 20 mesh+anno 中 10 个可用 target 场景 | 10 | 48 | 干净、高分辨率、类感知主基准 |
-| `Table` | DesktopObjects-360（待接入） | 6 | 56 | 受控小物体/遮挡；类无关机制验证 |
+| `Table` | DesktopObjects-360（CC BY 4.0） | 6 | 56 | 受控小物体/遮挡；类无关机制验证 |
 | `Legacy` | 现有 ScanNet 70 | 70 | 10 small | 宽域对照；不进干净 claim |
 
-### 场景/分裂（`Real`）
+### 为什么是 10 而不是 20
+
+20 个 mesh+anno 场景里只有 11 个含目标实例；`9444b90aaa` 的相机覆盖自检失败（union 0.148 < 0.30，相机没有覆盖点云），只有 1 个目标，按数据质检排除。最终 **10 场景/48 目标**，不是“挑好结果”。
+
+### 分裂（按物理场景）
 
 | split | 场景 | 目标 |
 |---|---|---:|
 | dev | 8e6ff28354, 618310ed87, 69922a42d8, 6855e1ac32, 80ffca8a48 | 26 |
 | holdout | 4e0b8cbd33, 928c9da20c, 909a9ea5fc, 8e22c48c20, 66ba53719a | 22 |
-| 排除 | 9444b90aaa（几何自检 union 0.148，相机未覆盖点云；1 个目标） | 0 |
+| 排除 | 9444b90aaa（几何自检失败） | 0 |
 
-- 共 48 个目标实例；类别：book 19、cup 12、trash can 10、speaker 4、socket 3、lamp 1（按 annotations；GT 重建后略有差异）。
-- 分裂按物理场景；任何场景只出现在一个 split；holdout 不参与调参。
+- 场景不跨 split；holdout 不参与调参。
+- 目标类别：book 19、cup 12、trash can 9、speaker 4、socket 3、lamp 1。
+- 5-fold scene-grouped CV 仍建议用于最终论文；v1 先固定 split 保证可复现。
 
-## 2. Pilot 结果（全链路已跑通）
+## 2. 构建协议
 
-| 场景 | split | GT targets | hit | absorbed | missed | map% | 预测实例 |
+- 图像：ScanNet++ iPhone `rgb.mkv`，解码 **120 帧**，1920×1440；
+- 3DGS：`train_scene.py -r 2 --iterations 15000 --densify_until_iter 3000`；
+- SAGA 路径：`output_models/point_cloud/iteration_30000 -> iteration_15000` 软链；
+- 2D mask：SAM AMG，120 帧、`points_per_side=32`；
+- 尺度：`get_scale.py`；特征：`train_contrastive_feature.py --resolution 2 --iterations 5000 --num_sampled_rays 200`；
+- GT：`scannetpp_gt.py --vocab raw`（人工激光标注、米制 OBB；不是 ScanNet 5 cm 映射）；
+- 评测：`scannetpp_eval.py`，A0 类无关实例形成，support<1500 为 small，IoU≥0.25 为 hit。
+
+## 3. Real 结果（A0，完整 10 场景）
+
+| 场景 | split | GT | hit | absorbed | missed | map% | 目标支撑中位 |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 8e6ff28354 | dev | 12 | 1 | 11 | 0 | 78.6 | 60 |
-| 4e0b8cbd33 | holdout | 13 | 0 | 4 | 9 | 61.1 | 107 |
-| 618310ed87 | dev | 8 | 0 | 2 | 6 | 78.2 | 67 |
-| **合计** |  | **33** | **1** | **17** | **15** |  |  |
+| 618310ed87 | dev | 8 | 0 | 2 | 6 | 78.2 | 168 |
+| 6855e1ac32 | dev | 2 | 1 | 0 | 1 | 79.7 | 2,474 |
+| 69922a42d8 | dev | 3 | 0 | 2 | 1 | 88.6 | 7,378 |
+| 80ffca8a48 | dev | 1 | 1 | 0 | 0 | 66.8 | 6,606 |
+| 8e6ff28354 | dev | 12 | 1 | 11 | 0 | 78.6 | 422 |
+| 4e0b8cbd33 | holdout | 13 | 0 | 4 | 9 | 61.1 | 33 |
+| 66ba53719a | holdout | 1 | 0 | 1 | 0 | 82.4 | 9,851 |
+| 8e22c48c20 | holdout | 2 | 1 | 1 | 0 | 71.0 | 25,701 |
+| 909a9ea5fc | holdout | 3 | 2 | 1 | 0 | 86.1 | 4,082 |
+| 928c9da20c | holdout | 3 | 0 | 3 | 0 | 84.0 | 895 |
+| **合计** |  | **48** | **6** | **25** | **17** |  |  |
 
-**结论（pilot）**：干净 GT + 1920×1440 + 120 帧 + 3DGS 15k，仍然只有 1/33 hit。  
-`4e0b` 的 13 个目标里，book 只有 **7–33** 个高斯、cup **15–363**；`618` 的 cup **17–449**；`8e6` 相对好（book 83–1,753，speaker 1,167–2,984）。  
-这直接说明：**部分目标在 3DGS 里点数太少，A0 无法形成实例；不是 GT 脏。**
+- **hit 率 6/48 = 12.5%**；dev 3/26（11.5%），holdout 3/22（13.6%）。
+- **absorbed 25/48（52.1%）**；missed 17/48（35.4%）。
+- 4e0b 的目标支撑中位只有 **33 个高斯**，9/13 直接 missed；618 中位 168，6/8 missed；8e6 中位 422，11/12 absorbed。
+- 高支撑场景（8e22 25,701；909a 4,082；6855 2,474）开始出现 hit，但仍有 absorbed/missed。
 
-## 3. 数据质量轴（必须随每个场景记录）
+**结论**：在人工精标、高分辨率、干净边界的 ScanNet++ 上，A0 仍然只有 12.5% hit。  
+“小物体被吞并/漏掉”不是 ScanNet GT 脏造成的；至少同时存在 **3DGS 支撑不足**（4e0b 的 33 个高斯）和 **A0 形成机制**（8e6 的 11/12 absorbed）两类问题。这个基准第一次把这两类问题分开量化。
+
+## 4. Table 子集（数据已审计）
+
+| desk | objects | Gaussians | 2D masks |
+|---|---:|---:|---:|
+| Desk1 | 10 | 154,947 | 324 |
+| Desk2 | 10 | 121,152 | 373 |
+| Desk3 | 10 | 174,916 | 957 |
+| Desk4 | 9 | 138,378 | 740 |
+| Desk5 | 10 | 192,247 | 764 |
+| Desk6 | 7 | 119,210 | 206 |
+| **合计** | **56** | **900,850**（6 桌） | **3,364** |
+
+- 每桌 `point_cloud.ply` 带 `inst_label`（3D 实例）+ `class.txt` + 2D masks；
+- 6 桌/56 物体，目标大、遮挡可控、360° 覆盖；适合验证类别尺寸/平滑先验的“机制”；
+- **尚未跑 A0/Table baseline**；先作为 controlled evidence，不冒充室内长尾。
+
+## 5. 数据质量轴（每个场景随结果记录）
 
 - 目标 GT 支撑（Gaussian 数）、GT mesh 顶点数；
-- Gaussian→mesh 映射率；
+- Gaussian→mesh 映射率（本基准 61–89%）；
 - 目标可见帧数/像素面积；
-- 2D mask 覆盖可见帧比例；
-- A0 的 hit/absorbed/missed；
-- 目标 vs 宿主特征 AUC。
+- 2D mask 覆盖可见帧比例（后续补）；
+- A0 hit/absorbed/missed；
+- 目标 vs 宿主特征 AUC（后续补）。
 
-## 4. 复现路径
+## 6. 复现
 
-- 审计：`tools/benchmark_audit.py --raw-root /mnt/3dgs-archive/scannetpp_raw --output configs/benchmark/tail3dgs_v1.json`
-- 单场景：`tools/benchmark_build.py --sid <sid> --stage all`（prepare → 3DGS → AMG → get_scale → features → GT；eval 单独调 `scannetpp_eval.py`）
-- 3DGS：`train_scene.py -r 2 --iterations 15000 --densify_until_iter 3000`；SAGA 路径 `iteration_30000 -> iteration_15000`
-- 特征：`train_contrastive_feature.py --resolution 2 --iterations 5000 --num_sampled_rays 200`
-- GT：`scannetpp_gt.py --vocab raw`
+```bash
+W=/mnt/data/3dgs-research/project/work/scale
+cd $W/saga
+# 审计：20 个 mesh+anno -> 10 场景/48 目标
+$W/venv/bin/python tools/benchmark_audit.py --raw-root /mnt/3dgs-archive/scannetpp_raw \
+  --output $W/outputs/benchmark/tail3dgs_v1.json
+# 单场景全链路（prepare -> 3DGS -> AMG -> get_scale -> features -> GT；A0/eval 见脚本）
+bash tools/run_benchmark_scene.sh <sid>
+# 聚合
+$W/venv/bin/python tools/benchmark_report.py --root $W/outputs/benchmark \
+  --manifest configs/benchmark/tail3dgs_v1.json --output $W/outputs/benchmark/benchmark_a0_summary.json
+```
 
-## 5. 已知限制
+- 结果 JSON：`outputs/benchmark/benchmark_a0_summary.json`；
+- 证据：`audit-pack-14/evidence/`；
+- 代码：`tools/benchmark_audit.py`、`benchmark_build.py`、`run_benchmark_scene.sh`、`benchmark_report.py`、`desktopobjects_audit.py`。
 
-- `Real` 只有 10 场景/48 目标；统计量小，必须报 5-fold scene-grouped CV，不能只报一次 holdout。
-- 目标类别只覆盖 6/8 类；phone/switch 在 ScanNet++ 这些场景没有实例。
-- 9444 因几何自检排除；不是“挑好结果”，而是相机覆盖失败。
-- `Table` 是桌面域，只做 controlled 机制验证，不冒充室内长尾。
-- `Legacy` GT 5 cm 映射放大 1.4–1.8×，只做宽域对照。
+## 7. 已知限制
+
+- 48 个目标统计量小；最终必须报 5-fold scene-grouped CV，不能只报一次 holdout。
+- 目标类别只覆盖 6/8 类；phone/switch 在这些 ScanNet++ 场景没有实例。
+- 4e0b 的目标支撑低至 33 个高斯，这类目标已经接近“重建不可见”；不能把它和 8e6 的 absorbed 混为一谈。
+- Table 是桌面域；只做 controlled 机制验证，不冒充室内长尾。
+- Legacy GT 5 cm 映射放大 1.4–1.8×；只做宽域对照。
+- 9444 排除是几何自检失败，不是结果筛选。
