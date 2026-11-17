@@ -69,7 +69,8 @@ def main() -> int:
         name = str(classes[instance - 1]).lower()
         if name not in TARGET:
             continue
-        own = np.flatnonzero(truth == instance)
+        own_mask = truth == instance
+        own = np.flatnonzero(own_mask)
         if len(own) < 20:
             continue
         values, counts = np.unique(labels[own], return_counts=True)
@@ -86,10 +87,10 @@ def main() -> int:
         baseline_cover = 0.0
         for prediction in np.unique(labels[labels >= 0]):
             predicted = labels == prediction
-            inter = int(np.count_nonzero(predicted & own))
+            inter = int(np.count_nonzero(predicted & own_mask))
             if inter == 0:
                 continue
-            baseline_iou = max(baseline_iou, inter / float(np.count_nonzero(predicted | own)))
+            baseline_iou = max(baseline_iou, inter / float(np.count_nonzero(predicted | own_mask)))
             baseline_cover = max(baseline_cover, inter / max(len(own), 1))
         if args.only_absorbed and not (baseline_iou < 0.25 and baseline_cover >= 0.5):
             continue
