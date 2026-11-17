@@ -89,6 +89,18 @@
 
 **结论**：对高支撑、被 absorbed 的目标（尤其 8e6），特征并非不可分；瓶颈在 **A0 的分组/归属**（cluster 把目标并进宿主，或没有形成目标实例）。低支撑目标则是另一类问题：**3DGS 点数不足**。这两类必须在报告里分开。
 
+## 4c. A0 formation sanity sweep（8e6，dev）
+
+在 8e6（12 目标，特征 AUC 中位 0.894，baseline 1 hit / 11 absorbed）上只改 formation 参数，不动 holdout：
+
+| 配置 | hit | absorbed | missed |
+|---|---:|---:|---:|
+| baseline A0 | 1 | 11 | 0 |
+| tile 0.8 m / tile-sample 4000 | 0 | 2 | 10 |
+| sample 20k / min-size 2 | 0 | 10 | 2 |
+
+两种“更细”配置都没有改善；tile 只是把 absorbed 变成 missed。**A0 失败是结构性的，不是 min-size/tile/sample 参数能修**；下一步应换形成机制/主干，而不是继续扫参数。
+
 ## 5. 数据质量轴（每个场景随结果记录）
 
 - 目标 GT 支撑（Gaussian 数）、GT mesh 顶点数；

@@ -37,6 +37,14 @@
 - 4e0b：9 个低支撑目标直接 missed（支撑中位 33），属于 **3DGS 支撑不足**；
 - 证据：`evidence/benchmark_feature_diag.json`。
 
+## A0 formation sweep（8e6，dev）
+
+- baseline 1 hit / 11 absorbed / 0 missed；
+- tile 0.8 m：0 / 2 / 10；
+- sample 20k + min-size 2：0 / 10 / 2；
+- 更细配置没有改善，只是把 absorbed 变 missed → **结构性形成问题，不是参数问题**；
+- 证据：`evidence/8e6_formation_sweep.json`。
+
 ## Table 子集（数据审计完成，baseline 待做）
 
 - DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
