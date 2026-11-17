@@ -15,6 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_W = Path("/mnt/data/3dgs-research/project/work/scale")
+TARGET = {"cup", "socket", "phone", "speaker", "switch", "book", "lamp", "trash can"}
 SPECIAL = {"8e6ff28354": DEFAULT_W / "outputs/scannetpp/prepared_small/scenes/8e6ff28354"}
 
 
@@ -61,6 +62,8 @@ def main() -> int:
             if instance <= 0 or instance - 1 >= len(classes):
                 continue
             name = str(classes[instance - 1]).lower()
+            if name not in TARGET:
+                continue
             own = np.flatnonzero(truth == instance)
             if len(own) < 20:
                 continue
