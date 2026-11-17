@@ -115,6 +115,14 @@
 - speaker59 的 best component IoU 从 **0.081 → 0.454**，但总 hit 未变；books 完全没被切出，best component 仍是 29k host（IoU 0.01）。
 - 说明：**简单特征切边无法把 book 从 host 的连通图里分出来**；阈值/半径不是主因。轻量原型失败，不进入 holdout；下一步换形成机制/主干，不再扫这组参数。
 
+## 4e. P0：GT-seeded 宿主分解上限（8e6，11 absorbed，oracle）
+
+- 种子：目标在宿主内的 GT Gaussian 抽 10%/20%/40%，5 次；target prototype=种子均值，host prototype=宿主内 GT 目标外均值；分数=cos(target)−cos(host)；
+- 评价：未参与种子的 GT 目标成员；成功门槛：≥6/11 IoU≥.25 且 damage≤5%；
+- 结果：**1–2/11**；40% 中位 IoU 0.0203；speaker59 IoU 0.261 但 damage 0.099；books 0.005–0.157；
+- **P0 失败**：即使知道 GT 种子，简单 target-prototype 相对宿主打分也不足以恢复成员；不能把 AUC .894 当成自动能力。
+- 证据：`audit-pack-14/evidence/p0_oracle_seed.json`；详细：`docs/第十二轮审计回应-P0-2026-11-17.md`。
+
 ## 5. 数据质量轴（每个场景随结果记录）
 
 - 目标 GT 支撑（Gaussian 数）、GT mesh 顶点数；

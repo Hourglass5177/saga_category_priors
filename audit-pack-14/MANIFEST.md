@@ -52,6 +52,13 @@
 - 结论：简单切边不足以拆 book/host；轻量原型失败，不跑 holdout；下一步换形成机制/主干；
 - 证据：`evidence/fg_split_sweep.json`。
 
+## P0 GT-seeded 宿主分解（8e6，oracle，阴性）
+
+- 11 个 absorbed 目标；GT 种子 10%/20%/40%，5 次；target prototype vs host 外原型；
+- **1–2/11** 达到 IoU≥.25；40% 中位 IoU 0.0203；speaker59 0.261 但 damage 0.099；
+- **P0 失败**：即使知道 GT 种子，简单原型差异也不足以恢复成员；
+- 证据：`evidence/p0_oracle_seed.json`；详细：`../docs/第十二轮审计回应-P0-2026-11-17.md`。
+
 ## Table 子集（数据审计完成，baseline 待做）
 
 - DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
