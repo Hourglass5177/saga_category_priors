@@ -23,6 +23,10 @@ opt:
   var_lambda: 0.5
   random_background: true
   random_background_features: true
+  densify_from_iter: 100000
+  densify_until_iter: 0
+  densification_interval: 100000
+  opacity_reset_interval: 100000
 cluster:
   enabled: true
   min_size: 32
