@@ -1,0 +1,33 @@
+# Full official OpenSplat3D training on 8e6 (no frozen SAGA geometry).
+model:
+  source_path: /mnt/data/3dgs-research/project/work/scale/outputs/os3d-20261118/data/8e6
+  model_path: /mnt/data/3dgs-research/project/work/scale/outputs/os3d-20261118/runs/8e6_full
+  images: images
+  eval: false
+  resolution: 2
+  num_frames: 120
+  nth_frames: -1
+  init_points: 200000
+  init_type: sample
+  mask_subdir: sam
+  mask_level: default
+  mask_dim: 8
+  white_background: false
+opt:
+  iterations: 30000
+  only_features: false
+  static_xyz: false
+  inst2d_lambda: 0.1
+  var_lambda: 0.5
+  random_background: true
+  random_background_features: true
+cluster:
+  enabled: true
+  min_size: 32
+  min_samples: 16
+  position: 0.0
+  color: 0.0
+lang:
+  enabled: false
+export_scannetpp:
+  enabled: false
