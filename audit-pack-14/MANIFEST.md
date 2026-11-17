@@ -30,6 +30,13 @@
 | 909a9ea5fc | holdout | 3 | 2 | 1 | 0 | 86.1 | 4,082 |
 | 928c9da20c | holdout | 3 | 0 | 3 | 0 | 84.0 | 895 |
 
+## 特征可分性诊断
+
+- 27 个有宿主 target：AUC 中位 **0.878**，20/27 ≥0.65；
+- 8e6：12 个目标 AUC 中位 0.894，但 A0 11/12 absorbed → **不是特征不可分，是 A0 分组/归属**；
+- 4e0b：9 个低支撑目标直接 missed（支撑中位 33），属于 **3DGS 支撑不足**；
+- 证据：`evidence/benchmark_feature_diag.json`。
+
 ## Table 子集（数据审计完成，baseline 待做）
 
 - DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
