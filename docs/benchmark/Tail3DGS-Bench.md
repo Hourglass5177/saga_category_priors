@@ -101,6 +101,20 @@
 
 两种“更细”配置都没有改善；tile 只是把 absorbed 变成 missed。**A0 失败是结构性的，不是 min-size/tile/sample 参数能修**；下一步应换形成机制/主干，而不是继续扫参数。
 
+## 4d. Feature-guided split 原型（8e6，dev）
+
+保留 A0 骨架，对 support>4000 的大 cluster 建空间 kNN 图，按特征余弦切边，取 support 40–4000、extent≤1.5m、coherence≥0.5 的连通块；不读 GT。
+
+| 配置 | hit | absorbed | missed |
+|---|---:|---:|---:|
+| baseline A0 | 1 | 11 | 0 |
+| cos 0.70 / radius 0.05 | 1 | 11 | 0 |
+| cos 0.80 / 0.60 / 0.93 / 0.95 | 1 | 11 | 0 |
+| cos 0.95 / radius 0.10 / min 20 | 1 | 11 | 0 |
+
+- speaker59 的 best component IoU 从 **0.081 → 0.454**，但总 hit 未变；books 完全没被切出，best component 仍是 29k host（IoU 0.01）。
+- 说明：**简单特征切边无法把 book 从 host 的连通图里分出来**；阈值/半径不是主因。轻量原型失败，不进入 holdout；下一步换形成机制/主干，不再扫这组参数。
+
 ## 5. 数据质量轴（每个场景随结果记录）
 
 - 目标 GT 支撑（Gaussian 数）、GT mesh 顶点数；

@@ -45,6 +45,13 @@
 - 更细配置没有改善，只是把 absorbed 变 missed → **结构性形成问题，不是参数问题**；
 - 证据：`evidence/8e6_formation_sweep.json`。
 
+## Feature-guided split 原型（8e6，dev，阴性）
+
+- A0 大 cluster 上做空间 kNN + 特征余弦切边；baseline 1/11/0，所有 cos/radius 配置仍 1/11/0；
+- speaker59 best IoU 0.081→0.454，但总 hit 未变；books 仍是 29k host component（IoU 0.01）；
+- 结论：简单切边不足以拆 book/host；轻量原型失败，不跑 holdout；下一步换形成机制/主干；
+- 证据：`evidence/fg_split_sweep.json`。
+
 ## Table 子集（数据审计完成，baseline 待做）
 
 - DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
