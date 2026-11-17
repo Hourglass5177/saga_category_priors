@@ -119,7 +119,7 @@
 
 - 种子：目标在宿主内的 GT Gaussian 抽 10%/20%/40%，5 次；target prototype=种子均值，host prototype=宿主内 GT 目标外均值；分数=cos(target)−cos(host)；
 - 评价：未参与种子的 GT 目标成员；成功门槛：≥6/11 IoU≥.25 且 damage≤5%；
-- 结果：**1–2/11**；40% 中位 IoU 0.0203；speaker59 IoU 0.261 但 damage 0.099；books 0.005–0.157；
+- 结果：**1–2/11**；40% 中位 IoU 0.0203；speaker59 IoU 0.261 但 damage 0.099；books 0.005–0.157；O0 90% 种子 0/10（中位 0.0014–0.0066）；
 - **P0 失败**：即使知道 GT 种子，简单 target-prototype 相对宿主打分也不足以恢复成员；不能把 AUC .894 当成自动能力。
 - 证据：`audit-pack-14/evidence/p0_oracle_seed.json`；详细：`docs/第十二轮审计回应-P0-2026-11-17.md`。
 
