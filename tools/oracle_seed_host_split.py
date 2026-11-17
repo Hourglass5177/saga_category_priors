@@ -38,6 +38,7 @@ def main() -> int:
     parser.add_argument("--fractions", nargs="+", type=float, default=[0.1, 0.2, 0.4])
     parser.add_argument("--thresholds", nargs="+", type=float, default=[0.0, 0.05, 0.1])
     parser.add_argument("--draws", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--only-absorbed", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
