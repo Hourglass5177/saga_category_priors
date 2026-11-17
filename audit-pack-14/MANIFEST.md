@@ -59,6 +59,12 @@
 - **P0 失败**：即使知道 GT 种子，简单原型差异也不足以恢复成员；
 - 证据：`evidence/p0_oracle_seed.json`；详细：`../docs/第十二轮审计回应-P0-2026-11-17.md`。
 
+## P0.5 GT-seeded 图割（8e6，oracle，阴性）
+
+- GT 20%/40% 种子、固定 kNN 图割，均 **0/11**；中位 IoU 0.0163/0.0122；
+- 停止图割/自动种子，转新形成机制/主干；
+- 证据：`evidence/p0_graphcut_20.json`、`evidence/p0_graphcut_40.json`。
+
 ## Table 子集（数据审计完成，baseline 待做）
 
 - DesktopObjects-360（CC BY 4.0）：6 桌 / 56 物体 / 3,364 张 2D masks / 900,850 Gaussians；
