@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/mnt/data/3dgs-research/project/work/scale/saga/tools/eval_protocol.py", line 140, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt/data/3dgs-research/project/work/scale/saga/tools/eval_protocol.py", line 105, in main
+    report["overall"] = ap_score(
+                        ^^^^^^^^^
+  File "/mnt/data/3dgs-research/project/work/scale/saga/tools/tail_ap.py", line 118, in score
+    ground_truth, predicted, missing = load(gt_dir, predictions, saga_root, scenes, radius)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/3dgs-research/project/work/scale/saga/tools/tail_ap.py", line 66, in load
+    scene_predictions, diagnostics = saga_scene_predictions(
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/3dgs-research/project/work/scale/saga/category_priors/evaluator.py", line 180, in saga_scene_predictions
+    raise ValueError(
+ValueError: scene0019_01: instance 209 is missing an AP score
