@@ -1,0 +1,56 @@
+{
+ "protocol": "ScanNet200-SAGA20",
+ "official_server_result": false,
+ "scenes": "configs/baseline/phase1-scenes.json",
+ "profiles": {
+  "historical10": {
+   "overlaps": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+   ],
+   "primary": "historical_map_50_95"
+  },
+  "official9": {
+   "overlaps": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9
+   ],
+   "primary": "map_50_90"
+  }
+ },
+ "reference": {
+  "B0": {
+   "profile": "historical10",
+   "map_50_95": 0.048225,
+   "ap50": 0.1229,
+   "ap25": 0.1805,
+   "source": "docs/基线.md 2026-10-29 default run",
+   "tolerance": 0.0005
+  },
+  "B1": {
+   "profile": "historical10",
+   "map_50_95": 0.05616,
+   "source": "docs/基线.md / H4 2026-10-29",
+   "tolerance": 0.0005
+  }
+ },
+ "notes": [
+  "B1 5.616 is historical; reproduce current default, do not tune to it.",
+  "A0/Tail3DGS hit/absorbed are diagnostics, not AP."
+ ]
+}

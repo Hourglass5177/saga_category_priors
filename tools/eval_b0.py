@@ -2,7 +2,7 @@
 
 Builds the manifest that ``category_priors.evaluator.evaluate_manifest`` wants
 (one entry per scene), runs it, and prints the aggregate numbers next to the
-recorded 48-scene reference (mAP50:95 = 5.452%).
+recorded 48-scene reference (B0 = 4.8225%, B1 = 5.616%, historical10).
 
     python tools/eval_b0.py --outputs /root/autodl-tmp/outputs/b0-20261029 \
         --gt /root/autodl-tmp/outputs/b0-20261029/gt \
@@ -19,12 +19,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from category_priors.evaluator import HISTORICAL_10_OVERLAPS, evaluate_manifest  # noqa: E402
+from category_priors.evaluator import (  # noqa: E402
+    HISTORICAL_10_OVERLAPS,
+    SCANNET_OFFICIAL_OVERLAPS,
+    evaluate_manifest,
+)
 from category_priors.taxonomy import load_taxonomy  # noqa: E402
 
-REFERENCE = {"source": "results/category_priors_phase1/confirmatory_analysis.json",
-             "condition": "B0-legacy", "metric": "historical_map_50_95",
-             "value": 0.0545234117003063, "tolerance": 0.0005}
+REFERENCE_PATH = ROOT / "configs/baseline/reference.json"
 
 
 def main() -> int:
@@ -37,6 +39,8 @@ def main() -> int:
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--mlp", type=float, default=0.05, help="gaussian->gt radius")
     parser.add_argument("--min-region-size", type=int, default=100)
+    parser.add_argument("--condition", choices=("B0", "B1"), default="B0")
+    parser.add_argument("--profile", choices=("historical10", "official9"), default="historical10")
     args = parser.parse_args()
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
@@ -63,16 +67,25 @@ def main() -> int:
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    overlaps = (HISTORICAL_10_OVERLAPS if args.profile == "historical10"
+                else SCANNET_OFFICIAL_OVERLAPS)
     result = evaluate_manifest(manifest_path, load_taxonomy(), args.report,
                                radius_m=args.mlp, min_region_size=args.min_region_size,
-                               overlaps=HISTORICAL_10_OVERLAPS)
+                               overlaps=overlaps)
     aggregate = result["aggregate"]
     shown = {k: round(v, 6) for k, v in aggregate.items() if v is not None}
-    print(json.dumps(shown, ensure_ascii=False))
-    reference = aggregate.get(REFERENCE["metric"])
-    print(f"scenes={len(entries)} {REFERENCE['metric']}="
-          f"{reference if reference is None else round(reference, 6)} "
-          f"reference={REFERENCE['value']}")
+    print(json.dumps({"profile": args.profile, "condition": args.condition,
+                      "mapped_scenes": len(entries), "missing": len(missing),
+                      "metrics": shown}, ensure_ascii=False))
+
+    reference_payload = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))
+    reference = reference_payload["reference"].get(args.condition)
+    if reference is not None and reference["profile"] == args.profile:
+        metric = ("historical_map_50_95" if args.profile == "historical10"
+                  else "map_50_90")
+        value = aggregate.get(metric)
+        expected = reference.get("map_50_95", reference.get("map_50_90"))
+        print(f"reference={expected} actual={value} tolerance={reference['tolerance']}")
     return 0
 
 

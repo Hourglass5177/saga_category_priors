@@ -18,6 +18,14 @@ Two axes are supported and must not be mixed:
     ``category_priors/evaluation_strata.json``. This is the ScanNet200
     long-tail-by-frequency axis.
 
+``--mode support-large``
+    keep instances with at least ``--support`` mapped Gaussians; the
+    complement of the small-object axis, used for the large-object guardrail.
+
+``--mode class-head``
+    keep the complement of the frozen tail-class list; used for the head-class
+    AP guardrail.
+
     python tools/make_tail_gt.py --gt outputs/gt --saga-root <root> \
         --scenes configs/baseline/phase1-scenes.json --mode support --support 1500 \
         --output outputs/gt-tail-support1500
@@ -63,9 +71,20 @@ def select_instances(mode: str, counts: dict[int, int], semantic: np.ndarray,
             # would add a permanent false negative rather than information
             if 0 < counts.get(value, 0) < support:
                 keep_ids.add(value)
+        elif mode == "support-large":
+            # Complement of ``support``: keep instances with enough Gaussian evidence.
+            # This is a guardrail/stratification view, not a replacement for overall AP.
+            if counts.get(value, 0) >= support:
+                keep_ids.add(value)
         elif mode == "class":
             labels = np.unique(semantic[instance == value])
             if any(int(label) in tail_ids for label in labels):
+                keep_ids.add(value)
+        elif mode == "class-head":
+            # All non-tail classes; the tail membership itself comes from the frozen strata.
+            labels = np.unique(semantic[instance == value])
+            labels = labels[labels >= 0]
+            if len(labels) and not any(int(label) in tail_ids for label in labels):
                 keep_ids.add(value)
         else:
             keep_ids.add(value)
@@ -105,7 +124,9 @@ def main() -> int:
     parser.add_argument("--saga-root", type=Path, required=True)
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--mode", choices=("support", "class", "all"), default="support")
+    parser.add_argument("--mode",
+                        choices=("support", "support-large", "class", "class-head", "all"),
+                        default="support")
     parser.add_argument("--support", type=int, default=1500)
     parser.add_argument("--strata", type=Path,
                         default=ROOT / "category_priors/evaluation_strata.json")
@@ -119,7 +140,7 @@ def main() -> int:
     canonical = [name.lower() for name in taxonomy.canonical_classes]
 
     tail_ids: set[int] = set()
-    if args.mode == "class":
+    if args.mode in ("class", "class-head"):
         strata = json.loads(args.strata.read_text(encoding="utf-8"))
         for name in strata["tail_classes"]["names"]:
             if name.lower() not in canonical:

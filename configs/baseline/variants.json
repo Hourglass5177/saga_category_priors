@@ -1,0 +1,55 @@
+{
+ "protocol": "ScanNet200-SAGA20",
+ "primary_scenes": "configs/baseline/phase1-scenes.json",
+ "arms": [
+  {
+   "name": "B0",
+   "kind": "teacher",
+   "predictions": "outputs/repro-20261118/b0-seed42",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "pending"
+  },
+  {
+   "name": "B1",
+   "kind": "teacher",
+   "predictions": "outputs/repro-20261118/b1-seed42",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "pending"
+  },
+  {
+   "name": "base",
+   "kind": "candidate",
+   "predictions": "outputs/fix-20261117/all70_clip",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "available"
+  },
+  {
+   "name": "C-class",
+   "kind": "candidate",
+   "predictions": "outputs/fix-20261117/sp_class_clip",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "available"
+  },
+  {
+   "name": "D-shuffle",
+   "kind": "candidate",
+   "predictions": "outputs/fix-20261117/sp_shuffle_clip",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "available"
+  },
+  {
+   "name": "P111",
+   "kind": "archived",
+   "predictions": "results/category_priors_phase1",
+   "scenes": "configs/baseline/phase1-scenes.json",
+   "status": "not_evaluable"
+  },
+  {
+   "name": "A0/Tail3DGS",
+   "kind": "diagnostic",
+   "predictions": null,
+   "scenes": null,
+   "status": "diagnostic_not_ap"
+  }
+ ]
+}
