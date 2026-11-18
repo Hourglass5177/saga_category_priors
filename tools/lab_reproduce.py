@@ -82,6 +82,7 @@ def _patch_parser(source: str) -> str:
         '    parser.add_argument("--protect_max", type=int, default=9)\n'
         '    parser.add_argument("--protect_summary", type=str, default="")\n'
         '    parser.add_argument("--protect_ids", type=str, default="")\n'
+        '    parser.add_argument("--vote_dump", type=str, default="")\n'
         '    parser.add_argument("--candidate_dump", type=str, default="")\n'
     )
     return source.replace(anchor, anchor + extra, 1)
@@ -239,6 +240,56 @@ def _patch_candidate_dump(source: str) -> str:
     return source
 
 
+def _patch_vote_dump(source: str) -> str:
+    anchor = '    clazz = {instance: get_class(args.classes, ratio) for instance, ratio in instance_ratio.items()}\n'
+    if source.count(anchor) != 1:
+        raise RuntimeError("source vote-dump anchor not unique")
+    block = r'''    if args.vote_dump and args.protect_ids:
+        import json as _json
+        with open(args.protect_ids, "r", encoding="utf-8") as _f:
+            _ids = [int(x) for x in _json.load(_f)]
+        records = []
+        for _id in _ids:
+            raw = vote.get(_id)
+            ratio = instance_ratio.get(_id)
+            records.append({
+                "instance_id": _id,
+                "raw": raw,
+                "best_class": str(args.classes[int(np.argmax(ratio))]) if ratio is not None else None,
+                "best_ratio": float(np.max(ratio)) if ratio is not None else None,
+                "declared_class": clazz.get(_id),
+                "present": raw is not None,
+            })
+        with open(args.vote_dump, "w", encoding="utf-8") as _f:
+            _json.dump({"instances": records}, _f, ensure_ascii=False, indent=2)
+'''
+    return source.replace(anchor, anchor + block, 1)
+
+
+def _patch_candidate_vote(source: str) -> str:
+    anchor = '    clazz = {instance: get_class(args.classes, ratio) for instance, ratio in instance_ratio.items()}\n'
+    if source.count(anchor) != 1:
+        raise RuntimeError("source class-declaration anchor not unique")
+    block = r'''    if args.candidate_dump:
+        for row in candidate_dump:
+            mid = int(row["merged_id"])
+            raw = vote.get(mid)
+            ratio = instance_ratio.get(mid)
+            if raw is not None:
+                row["vote_raw"] = [int(x) for x in raw]
+                total = max(1, int(sum(raw)))
+                row["background_share"] = float(raw[-1] / total)
+            if ratio is not None:
+                best = int(np.argmax(ratio))
+                row["vote_best_class"] = str(args.classes[best])
+                row["vote_best_ratio"] = float(ratio[best])
+            row["declared_class"] = clazz.get(mid)
+        with open(args.candidate_dump, "w", encoding="utf-8") as f:
+            json.dump({"candidates": candidate_dump, "count": len(candidate_dump)}, f, ensure_ascii=False, indent=2)
+'''
+    return source.replace(anchor, anchor + block, 1)
+
+
 def _materialize_source(source_ref: str, work: Path) -> Path:
     archive = work / "source.zip"
     subprocess.run(
@@ -268,6 +319,7 @@ def _apply_protect_patch(source_dir: Path) -> None:
     source = _patch_parser(source)
     source = _patch_merge(source)
     source = _patch_restore(source)
+    source = _patch_vote_dump(source)
     path.write_text(source, encoding="utf-8")
 
 
@@ -276,6 +328,7 @@ def _apply_candidate_patch(source_dir: Path) -> None:
     source = path.read_text(encoding="utf-8")
     source = _patch_parser(source)
     source = _patch_candidate_dump(source)
+    source = _patch_candidate_vote(source)
     path.write_text(source, encoding="utf-8")
 
 
@@ -307,6 +360,8 @@ def _run_job(args, source_dir: Path, output: Path, protect_summary: Path | None,
         cmd += ["--candidate_dump", str(candidate_dump)]
     if args.protect_ids is not None:
         cmd += ["--protect_ids", str(args.protect_ids)]
+    if getattr(args, "vote_dump", None) is not None:
+        cmd += ["--vote_dump", str(args.vote_dump)]
     env = dict(os.environ)
     env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + str(source_dir)
     with log.open("w", encoding="utf-8") as f:
@@ -364,6 +419,7 @@ def main() -> int:
     parser.add_argument("--protect-min", type=int, default=5)
     parser.add_argument("--protect-max", type=int, default=9)
     parser.add_argument("--protect-ids", type=Path, default=None)
+    parser.add_argument("--vote-dump", type=Path, default=None)
     parser.add_argument("--keep-source", action="store_true")
     args = parser.parse_args()
     if args.mode == "protect":
@@ -400,6 +456,8 @@ def main() -> int:
             log = out / "candidates.log" if args.dump_candidates else "baseline.log"
         psum = (out / "protection.json") if args.protect else None
         cand = (out / "candidates.json") if args.dump_candidates else None
+        if args.vote_dump is None and args.protect_ids is not None:
+            args.vote_dump = out / "vote_dump.json"
         _run_job(args, source_dir, output, psum, cand, log)
         payload = _summary(output, canonical)
         payload.update({
