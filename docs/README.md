@@ -35,6 +35,6 @@
 - `configs/baseline/`：当前 reference、48 场景、47 共同场景、5-fold、variants。
 - `configs/benchmark/`：Tail3DGS-Bench 数据卡配置。
 - `evidence/teacher-g2/`：老师 9/11 G2 关键结果的小型证据。
-- `audit-pack-16/evidence/`：当前 B0/B1/变体证据。
+- `evidence/2026-11-18/`：当前 B0/B1/变体证据。
 
 历史审计与旧实验只从归档读取，不再进入工作树。
