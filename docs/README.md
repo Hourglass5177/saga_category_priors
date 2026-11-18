@@ -2,9 +2,9 @@
 
 本仓库只保留老师四步 SAGA 管线、当前评测/协议代码和最近的必要结果记录。旧审计包、历史实验文档、`artifacts/`、`outputs/`、`tmp/`、旧工具和旧测试已移到仓库外：
 
-`F:\3DGS_Research\archive-saga-20261119`
+`F:\3DGS_Research_archive_20261119\saga-repo-archive`
 
-清理前完整 git bundle：`archive-saga-20261119/repo-before-cleanup.bundle`；归档清单：`archive-saga-20261119/MANIFEST.md`。所有移出的内容可原路径恢复。
+清理前完整 git bundle：`F:\3DGS_Research_archive_20261119\saga-repo-archive/repo-before-cleanup.bundle`；归档清单：`F:\3DGS_Research_archive_20261119\saga-repo-archive/MANIFEST.md`。所有移出的内容可原路径恢复。
 
 ## 当前结果，先读
 
