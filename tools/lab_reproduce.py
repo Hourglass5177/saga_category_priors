@@ -81,6 +81,8 @@ def _patch_parser(source: str) -> str:
         '    parser.add_argument("--protect_min", type=int, default=5)\n'
         '    parser.add_argument("--protect_max", type=int, default=9)\n'
         '    parser.add_argument("--protect_summary", type=str, default="")\n'
+        '    parser.add_argument("--protect_ids", type=str, default="")\n'
+        '    parser.add_argument("--candidate_dump", type=str, default="")\n'
     )
     return source.replace(anchor, anchor + extra, 1)
 
@@ -120,8 +122,14 @@ def _patch_restore(source: str) -> str:
         raise RuntimeError("source filter anchor not unique")
     extra = (
         '    if args.protect and merged_partition is not None:\n'
-        '        from category_priors.small_object_protection import protected_small_mask, protection_summary\n'
-        '        mask = protected_small_mask(merged_partition, protected_ids, args.protect_min, args.protect_max)\n'
+        '        from category_priors.small_object_protection import protected_small_mask, protected_id_mask, protection_summary\n'
+        '        if args.protect_ids:\n'
+        '            import json as _json\n'
+        '            with open(args.protect_ids, "r", encoding="utf-8") as _f:\n'
+        '                _ids = [int(x) for x in _json.load(_f)]\n'
+        '            mask = protected_id_mask(merged_partition, _ids)\n'
+        '        else:\n'
+        '            mask = protected_small_mask(merged_partition, protected_ids, args.protect_min, args.protect_max)\n'
         '        point_labels = point_labels.cpu()\n'
         '        point_labels[mask] = merged_partition[mask]\n'
         '        if args.protect_summary:\n'
@@ -130,6 +138,105 @@ def _patch_restore(source: str) -> str:
         '                json.dump(stats, f, ensure_ascii=False, indent=2)\n'
     )
     return source.replace(anchor, anchor + extra, 1)
+
+
+def _patch_candidate_dump(source: str) -> str:
+    anchor0 = (
+        '    if label_features is not None and class_to_idx is not None and len(args.other_classes) > 0:\n'
+    )
+    if source.count(anchor0) != 1:
+        raise RuntimeError("source branch anchor not unique")
+    source = source.replace(
+        anchor0,
+        '    candidate_dump = []\n'
+        '    base_labels = None\n'
+        '    filter3d_labels = None\n'
+        '    filter_num_labels = None\n' + anchor0,
+        1,
+    )
+    anchor_merge = (
+        '        # ========== MERGE other_class instances into main labels (BEFORE filters) ==========\n'
+    )
+    if source.count(anchor_merge) != 1:
+        raise RuntimeError("source candidate merge anchor not unique")
+    source = source.replace(
+        anchor_merge,
+        '        base_labels = point_labels.detach().cpu().clone()\n' + anchor_merge,
+        1,
+    )
+    anchor_count = (
+        '            print(f"Total instances before filters: {len(torch.unique(point_labels))}")\n'
+    )
+    if source.count(anchor_count) != 1:
+        raise RuntimeError("source candidate count anchor not unique")
+    capture = r'''            if args.candidate_dump:
+                base_np = base_labels.numpy()
+                for other_instance_id, other_class in other_instance_to_class.items():
+                    raw_mask = (other_point_labels == other_instance_id).detach().cpu().numpy()
+                    if not raw_mask.any():
+                        continue
+                    merged_id = int(max_main_instance_id) + 1 + int(other_instance_id)
+                    support = int(raw_mask.sum())
+                    host_values = base_np[raw_mask]
+                    host_values = host_values[host_values >= 0]
+                    if len(host_values):
+                        host_label = int(np.bincount(host_values).argmax())
+                        host_support = int((host_values == host_label).sum())
+                    else:
+                        host_label, host_support = -1, 0
+                    cluster_xyz = point_xyz[torch.from_numpy(raw_mask).to(point_xyz.device)].detach().cpu().numpy()
+                    extents = [0.0, 0.0, 0.0]
+                    ratios = [0.0, 0.0]
+                    if len(cluster_xyz):
+                        extents = np.sort(np.ptp(cluster_xyz, axis=0)).tolist()
+                    if len(cluster_xyz) >= 3:
+                        centered = cluster_xyz - cluster_xyz.mean(axis=0, keepdims=True)
+                        covariance = centered.T @ centered / max(1, len(centered))
+                        eigenvalues = np.sort(np.maximum(np.linalg.eigvalsh(covariance), 0.0))[::-1]
+                        if eigenvalues[0] > 1e-12:
+                            ratios = (eigenvalues[1:] / eigenvalues[0]).tolist()
+                    candidate_dump.append({
+                        "candidate_id": int(other_instance_id),
+                        "merged_id": int(merged_id),
+                        "class": str(other_class),
+                        "support": support,
+                        "point_indices": np.where(raw_mask)[0].tolist(),
+                        "host_label": host_label,
+                        "host_support": host_support,
+                        "extents_m": extents,
+                        "pca_ratios": ratios,
+                    })
+'''
+    source = source.replace(anchor_count, anchor_count + capture, 1)
+    anchor_f3d = (
+        '    if args.k>0:\n'
+        '        point_labels = filter3d(point_xyz, point_labels, args.k)\n'
+    )
+    if source.count(anchor_f3d) != 1:
+        raise RuntimeError("source candidate filter3d anchor not unique")
+    source = source.replace(
+        anchor_f3d,
+        '    if args.k>0:\n'
+        '        point_labels = filter3d(point_xyz, point_labels, args.k)\n'
+        '    if args.candidate_dump:\n'
+        '        filter3d_labels = point_labels.detach().cpu().clone()\n',
+        1,
+    )
+    anchor_fnum = '    point_labels = filter_num(point_labels, min_num=10)\n'
+    if source.count(anchor_fnum) != 1:
+        raise RuntimeError("source candidate filter_num anchor not unique")
+    capture2 = r'''    if args.candidate_dump:
+        filter_num_labels = point_labels.detach().cpu().clone()
+        for row in candidate_dump:
+            mid = int(row["merged_id"])
+            row["after_filter3d_support"] = int((filter3d_labels == mid).sum()) if filter3d_labels is not None else 0
+            row["after_filter_num_support"] = int((filter_num_labels == mid).sum())
+            row["survives_filters"] = bool(row["after_filter_num_support"] > 0)
+        with open(args.candidate_dump, "w", encoding="utf-8") as f:
+            json.dump({"candidates": candidate_dump, "count": len(candidate_dump)}, f, ensure_ascii=False, indent=2)
+'''
+    source = source.replace(anchor_fnum, anchor_fnum + capture2, 1)
+    return source
 
 
 def _materialize_source(source_ref: str, work: Path) -> Path:
@@ -164,7 +271,16 @@ def _apply_protect_patch(source_dir: Path) -> None:
     path.write_text(source, encoding="utf-8")
 
 
-def _run_job(args, source_dir: Path, output: Path, protect_summary: Path | None, log: Path) -> None:
+def _apply_candidate_patch(source_dir: Path) -> None:
+    path = source_dir / "postprocess.py"
+    source = path.read_text(encoding="utf-8")
+    source = _patch_parser(source)
+    source = _patch_candidate_dump(source)
+    path.write_text(source, encoding="utf-8")
+
+
+def _run_job(args, source_dir: Path, output: Path, protect_summary: Path | None,
+             candidate_dump: Path | None, log: Path) -> None:
     lab = args.lab_root
     cmd = [
         args.python, "postprocess.py",
@@ -187,6 +303,10 @@ def _run_job(args, source_dir: Path, output: Path, protect_summary: Path | None,
     if protect_summary is not None:
         cmd += ["--protect", "--protect_min", str(args.protect_min),
                 "--protect_max", str(args.protect_max), "--protect_summary", str(protect_summary)]
+    if candidate_dump is not None:
+        cmd += ["--candidate_dump", str(candidate_dump)]
+    if args.protect_ids is not None:
+        cmd += ["--protect_ids", str(args.protect_ids)]
     env = dict(os.environ)
     env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + str(source_dir)
     with log.open("w", encoding="utf-8") as f:
@@ -233,20 +353,25 @@ def _summary(output: Path, canonical: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=("baseline", "protect"), default=None)
+    parser.add_argument("mode", nargs="?", choices=("baseline", "protect", "candidates"), default=None)
     parser.add_argument("--lab-root", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--source-ref", default="8c5e167")
     parser.add_argument("--python", default="/mnt/data/3dgs-research/project/work/scale/env-saga/bin/python")
     parser.add_argument("--canonical", type=Path, default=None)
     parser.add_argument("--protect", action="store_true")
+    parser.add_argument("--dump-candidates", action="store_true")
     parser.add_argument("--protect-min", type=int, default=5)
     parser.add_argument("--protect-max", type=int, default=9)
+    parser.add_argument("--protect-ids", type=Path, default=None)
     parser.add_argument("--keep-source", action="store_true")
     args = parser.parse_args()
     if args.mode == "protect":
         args.protect = True
     elif args.mode == "baseline":
+        args.protect = False
+    elif args.mode == "candidates":
+        args.dump_candidates = True
         args.protect = False
 
     lab = args.lab_root.resolve()
@@ -265,13 +390,20 @@ def main() -> int:
         _write_shim(source_dir)
         if args.protect:
             _apply_protect_patch(source_dir)
-        output = out / ("protect.json" if args.protect else "baseline.json")
-        log = out / ("protect.log" if args.protect else "baseline.log")
+        elif args.dump_candidates:
+            _apply_candidate_patch(source_dir)
+        if args.protect:
+            output = out / "protect.json"
+            log = out / "protect.log"
+        else:
+            output = out / "baseline.json"
+            log = out / "candidates.log" if args.dump_candidates else "baseline.log"
         psum = (out / "protection.json") if args.protect else None
-        _run_job(args, source_dir, output, psum, log)
+        cand = (out / "candidates.json") if args.dump_candidates else None
+        _run_job(args, source_dir, output, psum, cand, log)
         payload = _summary(output, canonical)
         payload.update({
-            "mode": "protect" if args.protect else "baseline",
+            "mode": "candidates" if args.dump_candidates else ("protect" if args.protect else "baseline"),
             "source_ref": commit,
             "lab_root": str(lab),
             "requested_classes": LAB_CLASSES,
@@ -279,6 +411,7 @@ def main() -> int:
             "other_classes": LAB_OTHER,
             "protect_min": args.protect_min if args.protect else None,
             "protect_max": args.protect_max if args.protect else None,
+            "candidate_dump": str(cand) if cand is not None else None,
         })
         (out / "summary.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps(payload, ensure_ascii=False, indent=2))

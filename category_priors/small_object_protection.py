@@ -73,6 +73,18 @@ def protected_small_mask(
     return mask
 
 
+def protected_id_mask(
+    merged_partition: torch.Tensor,
+    protected_ids: Iterable[int],
+) -> torch.Tensor:
+    """Boolean mask for explicit instance ids (used by prior-scored arms)."""
+    labels = _as_long_tensor(merged_partition)
+    mask = torch.zeros_like(labels, dtype=torch.bool)
+    for instance_id in protected_ids:
+        mask |= labels == int(instance_id)
+    return mask
+
+
 def protection_summary(
     merged_partition: torch.Tensor,
     protected_ids: Iterable[int],
@@ -98,5 +110,6 @@ __all__ = [
     "ProtectedCluster",
     "protected_clusters",
     "protected_small_mask",
+    "protected_id_mask",
     "protection_summary",
 ]
