@@ -122,7 +122,7 @@
 - 结果：**1–2/11**；40% 中位 IoU 0.0203；speaker59 IoU 0.261 但 damage 0.099；books 0.005–0.157；O0 90% 种子 0/10（中位 0.0014–0.0066）；
 - **P0 失败**：即使知道 GT 种子，简单 target-prototype 相对宿主打分也不足以恢复成员；不能把 AUC .894 当成自动能力。
 - **P0.5 图割**：GT 20%/40% 种子、固定能量，均 **0/11**（中位 IoU 0.0163/0.0122）；图割路线也失败。
-- 证据：`audit-pack-14/evidence/p0_oracle_seed.json`；详细：`docs/第十二轮审计回应-P0-2026-11-17.md`。
+- 证据：`archive-saga-20261119/audit-pack-14/evidence/p0_oracle_seed.json`；详细：`archive-saga-20261119/docs/第十二轮审计回应-P0-2026-11-17.md`。
 
 ## 5. 数据质量轴（每个场景随结果记录）
 
@@ -149,7 +149,7 @@ $W/venv/bin/python tools/benchmark_report.py --root $W/outputs/benchmark \
 ```
 
 - 结果 JSON：`outputs/benchmark/benchmark_a0_summary.json`；
-- 证据：`audit-pack-14/evidence/`；
+- 证据：`archive-saga-20261119/audit-pack-14/evidence/`；
 - 代码：`tools/benchmark_audit.py`、`benchmark_build.py`、`run_benchmark_scene.sh`、`benchmark_report.py`、`desktopobjects_audit.py`。
 
 ## 7. 已知限制
