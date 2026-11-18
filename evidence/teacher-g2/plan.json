@@ -1,0 +1,1250 @@
+{
+  "experiment": "C4-v1-saved-and-no-point-G0-G2",
+  "experiment_version": "dev2-object-scope-v2-20260909",
+  "diagnostic_development_cohort": true,
+  "cases": [
+    {
+      "case_id": "original-C4-01",
+      "scene_id": "scene0645_00",
+      "candidate_uid": "scene0645_00:C0:000075",
+      "views": [
+        {
+          "camera_uid": "scene0645_00:frame-000900",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-000900.jpg",
+          "role": "manual_construction_I1",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-01/I1.npz"
+        },
+        {
+          "camera_uid": "scene0645_00:frame-000880",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-000880.jpg",
+          "role": "manual_construction_I2",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-01/I2.npz"
+        },
+        {
+          "camera_uid": "scene0645_00:frame-000920",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-000920.jpg",
+          "role": "offline_evaluation_third",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-01/third_evaluation.npz"
+        }
+      ],
+      "old_identity": {
+        "alternative_groups": [
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1"
+          ],
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2"
+          ]
+        ],
+        "groups": [
+          [
+            "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1"
+          ]
+        ],
+        "pair_records": [
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "first_coverage": 0.85,
+            "first_positive": 40,
+            "intersection": 34,
+            "jaccard": 0.8292682926829268,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0",
+            "second_coverage": 0.9714285714285714,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "first_coverage": 0.85,
+            "first_positive": 40,
+            "intersection": 34,
+            "jaccard": 0.8292682926829268,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1",
+            "second_coverage": 0.9714285714285714,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:0",
+            "first_coverage": 0.875,
+            "first_positive": 40,
+            "intersection": 35,
+            "jaccard": 0.8536585365853658,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2",
+            "second_coverage": 0.9722222222222222,
+            "second_positive": 36,
+            "union": 41
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "first_coverage": 0.8536585365853658,
+            "first_positive": 41,
+            "intersection": 35,
+            "jaccard": 0.8536585365853658,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0",
+            "second_coverage": 1.0,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "first_coverage": 0.8536585365853658,
+            "first_positive": 41,
+            "intersection": 35,
+            "jaccard": 0.8536585365853658,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1",
+            "second_coverage": 1.0,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:1",
+            "first_coverage": 0.8780487804878049,
+            "first_positive": 41,
+            "intersection": 36,
+            "jaccard": 0.8780487804878049,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2",
+            "second_coverage": 1.0,
+            "second_positive": 36,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "first_coverage": 0.8536585365853658,
+            "first_positive": 41,
+            "intersection": 35,
+            "jaccard": 0.8536585365853658,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0",
+            "second_coverage": 1.0,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "first_coverage": 0.8536585365853658,
+            "first_positive": 41,
+            "intersection": 35,
+            "jaccard": 0.8536585365853658,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1",
+            "second_coverage": 1.0,
+            "second_positive": 35,
+            "union": 41
+          },
+          {
+            "common_visible": 406,
+            "compatible": true,
+            "first": "original-C4-01:scene0645_00:frame-000880:L-auto:sam:2",
+            "first_coverage": 0.8780487804878049,
+            "first_positive": 41,
+            "intersection": 36,
+            "jaccard": 0.8780487804878049,
+            "reason": "compatible",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2",
+            "second_coverage": 1.0,
+            "second_positive": 36,
+            "union": 41
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-01:scene0645_00:frame-000900:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          }
+        ],
+        "reason": "unique_pairwise_identity",
+        "status": "accepted"
+      },
+      "old_raw": {
+        "scene0645_00:frame-000900": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-01/raw/cd257992be5bfca5d0b02d069fd99ae48186be9396187b1ccb1269216e0d530e.json",
+        "scene0645_00:frame-000880": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-01/raw/0819bf3839dfcad567ac58cda1931c0a9e32e5b739e4976adca263f457339f09.json"
+      }
+    },
+    {
+      "case_id": "original-C4-02",
+      "scene_id": "scene0645_00",
+      "candidate_uid": "scene0645_00:C0:000099",
+      "views": [
+        {
+          "camera_uid": "scene0645_00:frame-000240",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-000240.jpg",
+          "role": "manual_construction_I1",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-02/I1.npz"
+        },
+        {
+          "camera_uid": "scene0645_00:frame-004400",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-004400.jpg",
+          "role": "manual_construction_I2",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-02/I2.npz"
+        },
+        {
+          "camera_uid": "scene0645_00:frame-000520",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0645_00/fastRecon/dense/sparse/0/images/frame-000520.jpg",
+          "role": "offline_evaluation_third",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-02/third_evaluation.npz"
+        }
+      ],
+      "old_identity": {
+        "alternative_groups": [
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1"
+          ],
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2"
+          ]
+        ],
+        "groups": [
+          [
+            "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1"
+          ]
+        ],
+        "pair_records": [
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "first_coverage": 0.75,
+            "first_positive": 20,
+            "intersection": 15,
+            "jaccard": 0.6818181818181818,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0",
+            "second_coverage": 0.8823529411764706,
+            "second_positive": 17,
+            "union": 22
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "first_coverage": 0.8,
+            "first_positive": 20,
+            "intersection": 16,
+            "jaccard": 0.7272727272727273,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1",
+            "second_coverage": 0.8888888888888888,
+            "second_positive": 18,
+            "union": 22
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:0",
+            "first_coverage": 0.8,
+            "first_positive": 20,
+            "intersection": 16,
+            "jaccard": 0.7272727272727273,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2",
+            "second_coverage": 0.8888888888888888,
+            "second_positive": 18,
+            "union": 22
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "first_coverage": 0.7272727272727273,
+            "first_positive": 22,
+            "intersection": 16,
+            "jaccard": 0.6956521739130435,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 23
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "first_coverage": 0.7727272727272727,
+            "first_positive": 22,
+            "intersection": 17,
+            "jaccard": 0.7391304347826086,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1",
+            "second_coverage": 0.9444444444444444,
+            "second_positive": 18,
+            "union": 23
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:1",
+            "first_coverage": 0.7727272727272727,
+            "first_positive": 22,
+            "intersection": 17,
+            "jaccard": 0.7391304347826086,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2",
+            "second_coverage": 0.9444444444444444,
+            "second_positive": 18,
+            "union": 23
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "first_coverage": 0.7272727272727273,
+            "first_positive": 22,
+            "intersection": 16,
+            "jaccard": 0.6956521739130435,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 23
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "first_coverage": 0.7727272727272727,
+            "first_positive": 22,
+            "intersection": 17,
+            "jaccard": 0.7391304347826086,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1",
+            "second_coverage": 0.9444444444444444,
+            "second_positive": 18,
+            "union": 23
+          },
+          {
+            "common_visible": 72,
+            "compatible": true,
+            "first": "original-C4-02:scene0645_00:frame-000240:L-auto:sam:2",
+            "first_coverage": 0.7727272727272727,
+            "first_positive": 22,
+            "intersection": 17,
+            "jaccard": 0.7391304347826086,
+            "reason": "compatible",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2",
+            "second_coverage": 0.9444444444444444,
+            "second_positive": 18,
+            "union": 23
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-02:scene0645_00:frame-004400:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          }
+        ],
+        "reason": "unique_pairwise_identity",
+        "status": "accepted"
+      },
+      "old_raw": {
+        "scene0645_00:frame-000240": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-02/raw/6e2d9af9a3fb615fb29f0d45e33d79f7e6f1987e4bad3ca752d5899d3197321e.json",
+        "scene0645_00:frame-004400": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-02/raw/9fb8532f52a7265893fb52183282d1acedc55c4d9b1e95d334d7efa82115b7ab.json"
+      }
+    },
+    {
+      "case_id": "original-C4-03",
+      "scene_id": "scene0025_01",
+      "candidate_uid": "scene0025_01:C0:000041",
+      "views": [
+        {
+          "camera_uid": "scene0025_01:frame-001040",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001040.jpg",
+          "role": "manual_construction_I1",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-03/I1.npz"
+        },
+        {
+          "camera_uid": "scene0025_01:frame-001060",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001060.jpg",
+          "role": "manual_construction_I2",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-03/I2.npz"
+        },
+        {
+          "camera_uid": "scene0025_01:frame-001080",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001080.jpg",
+          "role": "offline_evaluation_third",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-03/third_evaluation.npz"
+        }
+      ],
+      "old_identity": {
+        "alternative_groups": [
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1"
+          ],
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2"
+          ]
+        ],
+        "groups": [
+          [
+            "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2"
+          ]
+        ],
+        "pair_records": [
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "first_coverage": 0.5294117647058824,
+            "first_positive": 17,
+            "intersection": 9,
+            "jaccard": 0.5,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0",
+            "second_coverage": 0.9,
+            "second_positive": 10,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:0",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "first_coverage": 0.5294117647058824,
+            "first_positive": 17,
+            "intersection": 9,
+            "jaccard": 0.5,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0",
+            "second_coverage": 0.9,
+            "second_positive": 10,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:1",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "first_coverage": 0.5294117647058824,
+            "first_positive": 17,
+            "intersection": 9,
+            "jaccard": 0.5,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0",
+            "second_coverage": 0.9,
+            "second_positive": 10,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 251,
+            "compatible": true,
+            "first": "original-C4-03:scene0025_01:frame-001040:L-auto:sam:2",
+            "first_coverage": 0.9411764705882353,
+            "first_positive": 17,
+            "intersection": 16,
+            "jaccard": 0.8888888888888888,
+            "reason": "compatible",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2",
+            "second_coverage": 0.9411764705882353,
+            "second_positive": 17,
+            "union": 18
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-03:scene0025_01:frame-001060:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          }
+        ],
+        "reason": "unique_pairwise_identity",
+        "status": "accepted"
+      },
+      "old_raw": {
+        "scene0025_01:frame-001040": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-03/raw/c4ac73de2a45aeb20ff954aa67cf4962c4cbdecda83f5437977856ae2f2e4910.json",
+        "scene0025_01:frame-001060": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-03/raw/ea8d4bb5091e2b6353214594e2c407efad26c55560e3f6741479f9061a438167.json"
+      }
+    },
+    {
+      "case_id": "original-C4-04",
+      "scene_id": "scene0025_01",
+      "candidate_uid": "scene0025_01:C0:000122",
+      "views": [
+        {
+          "camera_uid": "scene0025_01:frame-001740",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001740.jpg",
+          "role": "manual_construction_I1",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-04/I1.npz"
+        },
+        {
+          "camera_uid": "scene0025_01:frame-001760",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001760.jpg",
+          "role": "manual_construction_I2",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-04/I2.npz"
+        },
+        {
+          "camera_uid": "scene0025_01:frame-001720",
+          "rgb": "/root/autodl-tmp/saga/data/scannet-saga/scene0025_01/fastRecon/dense/sparse/0/images/frame-001720.jpg",
+          "role": "offline_evaluation_third",
+          "contributors": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/c4-cpu-replay-06/original-C4-04/third_evaluation.npz"
+        }
+      ],
+      "old_identity": {
+        "alternative_groups": [
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1"
+          ],
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2"
+          ]
+        ],
+        "groups": [
+          [
+            "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2"
+          ]
+        ],
+        "pair_records": [
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "first_coverage": 1.0,
+            "first_positive": 5,
+            "intersection": 5,
+            "jaccard": 0.7142857142857143,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0",
+            "second_coverage": 0.7142857142857143,
+            "second_positive": 7,
+            "union": 7
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "first_coverage": 1.0,
+            "first_positive": 5,
+            "intersection": 5,
+            "jaccard": 0.7142857142857143,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1",
+            "second_coverage": 0.7142857142857143,
+            "second_positive": 7,
+            "union": 7
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:0",
+            "first_coverage": 1.0,
+            "first_positive": 5,
+            "intersection": 5,
+            "jaccard": 0.7142857142857143,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2",
+            "second_coverage": 0.7142857142857143,
+            "second_positive": 7,
+            "union": 7
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:1",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 714,
+            "compatible": true,
+            "first": "original-C4-04:scene0025_01:frame-001740:L-auto:sam:2",
+            "first_coverage": 0.875,
+            "first_positive": 8,
+            "intersection": 7,
+            "jaccard": 0.875,
+            "reason": "compatible",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2",
+            "second_coverage": 1.0,
+            "second_positive": 7,
+            "union": 8
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:0",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          },
+          {
+            "common_visible": 0,
+            "compatible": false,
+            "first": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:1",
+            "first_coverage": null,
+            "first_positive": 0,
+            "intersection": 0,
+            "jaccard": null,
+            "reason": "same_or_nonindependent_camera",
+            "second": "original-C4-04:scene0025_01:frame-001760:L-auto:sam:2",
+            "second_coverage": null,
+            "second_positive": 0,
+            "union": 0
+          }
+        ],
+        "reason": "unique_pairwise_identity",
+        "status": "accepted"
+      },
+      "old_raw": {
+        "scene0025_01:frame-001740": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-04/raw/1e793e78c0e662dd4a9b4bd38c71bf9ae78fb1c88d505cc9320bcb4cb0818db9.json",
+        "scene0025_01:frame-001760": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/frontend-localization-jobs/attempt-001/output/original-C4-04/raw/ec188dc3aa60e30131fa2e999be4eb9f65a9e5df6ea1c8abd0311badb4d794bf.json"
+      }
+    }
+  ],
+  "classes32": [
+    "chair",
+    "table",
+    "plant",
+    "flower",
+    "foliage",
+    "tv",
+    "painting",
+    "sofa",
+    "cabinet",
+    "bed",
+    "wall",
+    "floor",
+    "ceiling",
+    "person",
+    "socket",
+    "remote",
+    "key",
+    "book",
+    "lighting",
+    "switch",
+    "door",
+    "window",
+    "lamp",
+    "speaker",
+    "computer",
+    "fan",
+    "refrigerator",
+    "robot",
+    "cup",
+    "vase",
+    "phone",
+    "trash can"
+  ],
+  "bindings": {
+    "scene0025_01": {
+      "asset_identity_sha256": "e923ef398940152b18d4971cda7f545bd9d5ae9cebeadf3e18818c7cfd6e88d3",
+      "assets": {
+        "path": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/formal-bindings-01/scene0025_01_scene_assets.json",
+        "sha256": "bc6c64beb8c61c27be272ba41676438bbd3124d308c9a2e318a4034f03b470b4"
+      },
+      "spec": {
+        "path": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/formal-bindings-01/scene0025_01_scene_spec.json",
+        "sha256": "2dde5c11192bf2cd705abb55b1546b3e00cb069c9238eae3a93b4a5dc689f32a"
+      }
+    },
+    "scene0645_00": {
+      "asset_identity_sha256": "1d7d2dbeb5ae2f16540fd1605dace3b12028a1f2b76272d0f429c17b187efddb",
+      "assets": {
+        "path": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/formal-bindings-01/scene0645_00_scene_assets.json",
+        "sha256": "e1363db94e4c0f0c471faf03c3e6d7adc829f74a7685775ff6646df015680417"
+      },
+      "spec": {
+        "path": "/root/autodl-tmp/saga/artifacts/dev2-object-verification-v1-20260908/formal-bindings-01/scene0645_00_scene_spec.json",
+        "sha256": "f3906ba3298fb9863f97bfd1f94fb8add36b410fc520c530c6b891bff4e7641c"
+      }
+    }
+  },
+  "sam_spec": "/root/autodl-tmp/saga/assets/dev2-object-scope-v2-20260909/model-specs-02/sam.json",
+  "alpha_spec": "/root/autodl-tmp/saga/assets/dev2-object-scope-v2-20260909/model-specs-02/alpha.json",
+  "main_comparison": "original C0 support vs automatic local SAM + region semantics + G0 direct members",
+  "localization": "reliable max-contributor pixels of frozen C0 support, no anchor and no manual point",
+  "sam": "B original encoded RGB and crop box, remove only positive point, all three retained",
+  "semantics": "same existing detail-object 1.5 mask bbox AlphaCLIP, all 32 classes",
+  "members": {
+    "G0": "two hard-or-qualified-alpha supports minus reliable negatives",
+    "G2": "sum inside >= .5 and sum inside / sum visible >= .5; minimum 3"
+  },
+  "G1": "at least one hard support, secondary diagnostic only; G0 is primary before this run",
+  "final_score": "reclassify actual G0 member projections in both I views; unique matching top1, mean cosine rescaled (1+x)/2",
+  "evaluation": "third original human view only after proposal is saved; all four retained",
+  "not_claimed": [
+    "formal AP",
+    "automatic whole-object identity",
+    "B0 transaction",
+    "iterative feedback",
+    "U/D effect"
+  ],
+  "input_data": "/root/autodl-tmp/saga/c4-v1-mask-transfer-inputs-01",
+  "arms": [
+    "old_saved",
+    "old_no_point"
+  ],
+  "additional_hard_cap_seconds": 1800,
+  "selection": "A frozen old L-auto adopted masks; B original identity_consensus and SAM quality",
+  "third_view": "offline evaluation only; no SAM, semantics, or selection on H",
+  "alpha_measurement": "fresh native alpha for each selected automatic mask; valid original RGB domain"
+}

@@ -4,7 +4,7 @@
 
 论文链接：<https://arxiv.org/abs/2312.00860>
 
-![SAGA teaser](./assets/saga-teaser.png)
+> **2026-11-19 仓库清理后：** 旧审计包、历史实验文档、`artifacts/`、`outputs/`、`tmp/` 和旧工具已移到 `F:\3DGS_Research\archive-saga-20261119`。当前目录与结果索引见 [docs/README.md](./docs/README.md)。本 README 保留老师原始管线的使用说明。
 
 ## 快速开始
 
