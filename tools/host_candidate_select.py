@@ -68,34 +68,50 @@ def main() -> int:
     parser.add_argument("--max-extent", type=float, default=0.8)
     parser.add_argument("--min-support", type=int, default=10)
     parser.add_argument("--max-support", type=int, default=5000)
+    parser.add_argument("--require-sources", choices=("any", "both"), default="any")
+    parser.add_argument("--top-k", type=int, default=1,
+                        help="no-GT top-k candidates per group")
     args = parser.parse_args()
 
     rows = json.loads(args.ledger.read_text(encoding="utf-8"))["rows"]
     groups = cluster(rows)
+    if args.require_sources == "both":
+        for group in groups:
+            sources = {str(r.get("source", "unknown")) for r in group["rows"]}
+            group["has_both_sources"] = {"full", "crop"}.issubset(sources)
     selected = select_groups(
         groups, args.min_frames, args.min_auc, args.min_extent,
         args.max_extent, args.min_support, args.max_support,
     )
+    if args.require_sources == "both":
+        selected = [g for g in selected if g.get("has_both_sources")]
     # evaluation-only: fields below are never read by select_groups
     hits, selected_rows = [], []
     for group in selected:
-        best = group["representative"]
-        target = best.get("best_target")
-        iou = float(best.get("iou", 0.0) or 0.0)
-        selected_rows.append({
-            "host": group["host"],
-            "frames": group["frames"],
-            "median_auc": round(group["median_auc"], 4),
-            "median_extent": round(group["median_extent"], 4),
-            "median_support": int(group["median_support"]),
-            "median_cut": int(group["median_cut"]),
-            "frame": best["frame"], "mask_id": best["mask_id"],
-            "eval_target": target, "eval_iou": iou,
-            "eval_damage": best.get("damage"),
-            "hit": bool(target is not None and iou >= 0.25),
-        })
-        if target is not None and iou >= 0.25 and target not in hits:
-            hits.append(target)
+        candidates = sorted(group["rows"], key=lambda r: (r.get("seed_auc", 0), r.get("positive_seeds", 0)), reverse=True)
+        # no-GT NMS inside the group: keep diverse centroids
+        keep = []
+        for row in candidates:
+            if all(np.linalg.norm(np.asarray(row["centroid"]) - np.asarray(q["centroid"])) >= 0.10 for q in keep):
+                keep.append(row)
+        for best in keep[: args.top_k]:
+            target = best.get("best_target")
+            iou = float(best.get("iou", 0.0) or 0.0)
+            selected_rows.append({
+                "host": group["host"],
+                "frames": group["frames"],
+                "sources": sorted({str(r.get("source", "unknown")) for r in group["rows"]}),
+                "median_auc": round(group["median_auc"], 4),
+                "median_extent": round(group["median_extent"], 4),
+                "median_support": int(group["median_support"]),
+                "median_cut": int(group["median_cut"]),
+                "frame": best["frame"], "mask_id": best.get("mask_id"),
+                "eval_target": target, "eval_iou": iou,
+                "eval_damage": best.get("damage"),
+                "hit": bool(target is not None and iou >= 0.25 and best.get("damage", 1) <= 0.05),
+            })
+            if target is not None and iou >= 0.25 and best.get("damage", 1) <= 0.05 and target not in hits:
+                hits.append(target)
     payload = {
         "groups": len(groups),
         "selected": len(selected_rows),
@@ -106,6 +122,7 @@ def main() -> int:
             "min_frames": args.min_frames, "min_auc": args.min_auc,
             "min_extent": args.min_extent, "max_extent": args.max_extent,
             "min_support": args.min_support, "max_support": args.max_support,
+            "require_sources": args.require_sources, "top_k": args.top_k,
         },
         "note": "no-GT selection; eval_target/iou/damage used only after selection",
     }

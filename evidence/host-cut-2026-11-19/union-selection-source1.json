@@ -1,0 +1,221 @@
+{
+  "groups": 86,
+  "selected": 11,
+  "hits": [
+    55,
+    79,
+    88
+  ],
+  "false_selected": 8,
+  "selected_rows": [
+    {
+      "host": 29,
+      "frames": 10,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9597,
+      "median_extent": 0.298,
+      "median_support": 166,
+      "median_cut": 297,
+      "frame": "frame_000970",
+      "mask_id": 65,
+      "eval_target": 55,
+      "eval_iou": 0.3021,
+      "eval_damage": 0.0002,
+      "hit": true
+    },
+    {
+      "host": 29,
+      "frames": 4,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9626,
+      "median_extent": 0.667,
+      "median_support": 377,
+      "median_cut": 1233,
+      "frame": "frame_001060",
+      "mask_id": 79,
+      "eval_target": 55,
+      "eval_iou": 0.0194,
+      "eval_damage": 0.0807,
+      "hit": false
+    },
+    {
+      "host": 29,
+      "frames": 4,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9097,
+      "median_extent": 0.6162,
+      "median_support": 696,
+      "median_cut": 1382,
+      "frame": "frame_001120",
+      "mask_id": 47,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.0497,
+      "hit": false
+    },
+    {
+      "host": 21,
+      "frames": 12,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9735,
+      "median_extent": 0.5099,
+      "median_support": 82,
+      "median_cut": 374,
+      "frame": "frame_001110",
+      "mask_id": 117,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.0021,
+      "hit": false
+    },
+    {
+      "host": 21,
+      "frames": 5,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9969,
+      "median_extent": 0.4304,
+      "median_support": 15,
+      "median_cut": 263,
+      "frame": "frame_000300",
+      "mask_id": 127,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.0338,
+      "hit": false
+    },
+    {
+      "host": 21,
+      "frames": 7,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9141,
+      "median_extent": 0.3208,
+      "median_support": 280,
+      "median_cut": 186,
+      "frame": "frame_000770",
+      "mask_id": 145,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.0272,
+      "hit": false
+    },
+    {
+      "host": 2,
+      "frames": 4,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.914,
+      "median_extent": 0.4199,
+      "median_support": 405,
+      "median_cut": 166,
+      "frame": "frame_000060",
+      "mask_id": 213,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.002,
+      "hit": false
+    },
+    {
+      "host": 2,
+      "frames": 4,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9715,
+      "median_extent": 0.3839,
+      "median_support": 1242,
+      "median_cut": 663,
+      "frame": "frame_000000",
+      "mask_id": 186,
+      "eval_target": 84,
+      "eval_iou": 0.218,
+      "eval_damage": 0.0546,
+      "hit": false
+    },
+    {
+      "host": 2,
+      "frames": 8,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9622,
+      "median_extent": 0.7953,
+      "median_support": 625,
+      "median_cut": 917,
+      "frame": "frame_000000",
+      "mask_id": 172,
+      "eval_target": 79,
+      "eval_iou": 0.2659,
+      "eval_damage": 0.0033,
+      "hit": true
+    },
+    {
+      "host": 2,
+      "frames": 7,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9123,
+      "median_extent": 0.6333,
+      "median_support": 2711,
+      "median_cut": 1705,
+      "frame": "frame_000000",
+      "mask_id": 163,
+      "eval_target": 88,
+      "eval_iou": 0.8442,
+      "eval_damage": 0.0054,
+      "hit": true
+    },
+    {
+      "host": 2,
+      "frames": 4,
+      "sources": [
+        "crop",
+        "full"
+      ],
+      "median_auc": 0.9942,
+      "median_extent": 0.2551,
+      "median_support": 341,
+      "median_cut": 144,
+      "frame": "frame_000000",
+      "mask_id": 183,
+      "eval_target": null,
+      "eval_iou": 0.0,
+      "eval_damage": 0.0015,
+      "hit": false
+    }
+  ],
+  "rule": {
+    "min_frames": 4,
+    "min_auc": 0.9,
+    "min_extent": 0.25,
+    "max_extent": 0.9,
+    "min_support": 10,
+    "max_support": 5000,
+    "require_sources": "both",
+    "top_k": 1
+  },
+  "note": "no-GT selection; eval_target/iou/damage used only after selection"
+}
