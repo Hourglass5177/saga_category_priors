@@ -14,7 +14,8 @@
 4. [Tail3DGS-Bench 数据卡](benchmark/Tail3DGS-Bench.md)
 5. [易错清单](易错清单.md)
 6. [原始 SAGA 与四楼数据](原始SAGA与四楼数据-2026-11-19.md)（lab 基线已复现）
-7. [Host 判别切分 8e6](Host-判别切分-8e6-2026-11-19.md)
+7. [Reference 候选身份与合并](Reference-候选身份与合并-2026-11-19.md)
+8. [Host 判别切分 8e6](Host-判别切分-8e6-2026-11-19.md)
 8. [Host 多视角 Lift 6 案例](Host-多视角Lift-6案例-2026-11-19.md)
 8. [Lab 类别证据 CLIP](Lab-类别证据-CLIP-2026-11-19.md)
 8. [Lab 候选先验](Lab-候选先验-2026-11-19.md)
