@@ -95,6 +95,7 @@ def main() -> int:
     parser.add_argument("--features", default="saga/contrastive_feature_point_cloud.ply")
     parser.add_argument("--max-candidates", type=int, default=40)
     parser.add_argument("--frames", type=int, default=8)
+    parser.add_argument("--members-dir", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -149,6 +150,8 @@ def main() -> int:
     for target in targets:
         by_host.setdefault(target["host"], []).append(target)
 
+    if args.members_dir:
+        args.members_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for host, host_targets in by_host.items():
         host_points = np.flatnonzero(labels == host)
@@ -179,6 +182,10 @@ def main() -> int:
             matched = truth == int(best_target["instance"]) if best_target is not None else np.zeros(len(xyz), bool)
             host_other = host_points[~matched[host_points]]
             damage = int(np.count_nonzero(pred[host_other])) / max(len(host_other), 1)
+            members_file = None
+            if args.members_dir:
+                members_file = f"row_{len(rows):04d}.npz"
+                np.savez_compressed(args.members_dir / members_file, members=comp.astype(np.int64))
             rows.append({
                 "candidate_id": len(rows),
                 "host": int(host),
@@ -196,6 +203,7 @@ def main() -> int:
                 "iou": round(best_iou, 4),
                 "damage": round(float(damage), 4),
                 "accepted": bool(best_iou >= 0.25 and damage <= 0.05),
+                "members_file": members_file,
             })
     # best candidate per target
     per_target = {}

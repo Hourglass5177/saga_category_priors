@@ -37,6 +37,7 @@ def main() -> int:
     parser.add_argument("--max-frames", type=int, default=24)
     parser.add_argument("--points-per-side", type=int, default=16)
     parser.add_argument("--max-candidates", type=int, default=80)
+    parser.add_argument("--members-dir", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -86,6 +87,8 @@ def main() -> int:
         sam, points_per_side=args.points_per_side, pred_iou_thresh=0.7,
         stability_score_thresh=0.85, min_mask_region_area=16,
     )
+    if args.members_dir:
+        args.members_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for host, host_targets in by_host.items():
         host_points = np.flatnonzero(labels == host)
@@ -158,6 +161,10 @@ def main() -> int:
             matched = truth == int(best_target["instance"]) if best_target else np.zeros(len(xyz), bool)
             host_other = host_points[~matched[host_points]]
             damage = int(np.count_nonzero(pred[host_other])) / max(len(host_other), 1)
+            members_file = None
+            if args.members_dir:
+                members_file = f"row_{len(rows):04d}.npz"
+                np.savez_compressed(args.members_dir / members_file, members=comp.astype(np.int64))
             rows.append({
                 "host": int(host), "frame": cand["frame"], "support": cand["support"],
                 "seed_auc": round(float(auc), 4), "cut_points": int(len(comp)),
@@ -166,6 +173,7 @@ def main() -> int:
                 "best_target": best_target["instance"] if best_target else None,
                 "best_class": best_target["class"] if best_target else None,
                 "iou": round(best_iou, 4), "damage": round(float(damage), 4),
+                "members_file": members_file,
             })
     per_target = {}
     for row in rows:
