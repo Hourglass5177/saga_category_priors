@@ -11,3 +11,4 @@
 - 类别统计与评价数据分开，评价真值不参与自动分割；保留失败与退化，不混用局部二维和整场三维口径。
 - 发现明确的实现或参数错误时，直接修复并继续推进，不要停下来征询；只有方向性选择（换研究问题、改主线）才需要先问。修完在 docs/易错清单.md 补一条早发现的方法。
 - 新接手先读 [docs/README.md](docs/README.md)；历史接手/全史文档在 `F:\3DGS_Research_archive_20261119\saga-repo-archive\docs`，需要追溯时再读。
+- 下载模型、权重和依赖时**永远优先镜像站**：HuggingFace 用 `https://hf-mirror.com`，PyPI 用国内镜像；GitHub release 先找镜像/代理。直连 GitHub/HuggingFace 只作 fallback，不得在直连慢速/不可达时干等；记录来源、版本和校验和。
