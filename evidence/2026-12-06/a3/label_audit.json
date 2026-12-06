@@ -1,0 +1,405 @@
+{
+ "box_threshold": 0.35,
+ "text_threshold": 0.35,
+ "nms": 0.8,
+ "boxes_after_nms": {
+  "rot": 681,
+  "norot": 1107
+ },
+ "distribution": {
+  "rot-phrase": {
+   "painting": 56,
+   "wall": 55,
+   "chair": 51,
+   "cabinet": 51,
+   "socket": 44,
+   "door": 43,
+   "window": 42,
+   "ceiling": 36,
+   "floor": 34,
+   "person": 31,
+   "tv": 30,
+   "<none>": 28,
+   "table": 23,
+   "book": 22,
+   "lamp": 18,
+   "remote": 18,
+   "robot": 17,
+   "bed": 15,
+   "speaker": 14,
+   "sofa": 11,
+   "cup": 10,
+   "computer": 8,
+   "foliage": 7,
+   "flower": 6,
+   "refrigerator": 6,
+   "phone": 2,
+   "plant": 2,
+   "fan": 1
+  },
+  "rot-span": {
+   "wall": 55,
+   "painting": 55,
+   "chair": 50,
+   "cabinet": 50,
+   "socket": 44,
+   "door": 43,
+   "window": 42,
+   "ceiling": 36,
+   "floor": 36,
+   "person": 31,
+   "tv": 30,
+   "trash can": 28,
+   "book": 23,
+   "table": 21,
+   "lamp": 18,
+   "remote": 18,
+   "robot": 17,
+   "bed": 15,
+   "speaker": 14,
+   "sofa": 12,
+   "cup": 10,
+   "foliage": 8,
+   "computer": 8,
+   "refrigerator": 7,
+   "flower": 6,
+   "phone": 2,
+   "fan": 1,
+   "plant": 1
+  },
+  "norot-phrase": {
+   "cabinet": 125,
+   "chair": 107,
+   "floor": 104,
+   "wall": 88,
+   "table": 76,
+   "<none>": 64,
+   "painting": 59,
+   "cup": 55,
+   "door": 52,
+   "person": 51,
+   "window": 45,
+   "socket": 42,
+   "book": 33,
+   "remote": 30,
+   "bed": 30,
+   "tv": 24,
+   "ceiling": 17,
+   "lamp": 16,
+   "sofa": 15,
+   "computer": 11,
+   "speaker": 10,
+   "refrigerator": 9,
+   "plant": 9,
+   "phone": 9,
+   "robot": 8,
+   "vase": 7,
+   "flower": 6,
+   "fan": 3,
+   "foliage": 2
+  },
+  "norot-span": {
+   "cabinet": 125,
+   "chair": 107,
+   "floor": 104,
+   "wall": 88,
+   "table": 77,
+   "trash can": 63,
+   "painting": 58,
+   "cup": 55,
+   "door": 52,
+   "person": 51,
+   "window": 47,
+   "socket": 42,
+   "book": 34,
+   "bed": 30,
+   "remote": 29,
+   "tv": 22,
+   "ceiling": 17,
+   "lamp": 16,
+   "sofa": 15,
+   "computer": 11,
+   "speaker": 10,
+   "phone": 10,
+   "refrigerator": 9,
+   "plant": 9,
+   "robot": 8,
+   "vase": 7,
+   "flower": 5,
+   "foliage": 3,
+   "fan": 3
+  }
+ },
+ "gt2d_accuracy": {
+  "rot-phrase": {
+   "correct": 22,
+   "scored": 76,
+   "accuracy": 0.2894736842105263
+  },
+  "rot-span": {
+   "correct": 23,
+   "scored": 84,
+   "accuracy": 0.27380952380952384
+  },
+  "norot-phrase": {
+   "correct": 57,
+   "scored": 140,
+   "accuracy": 0.40714285714285714
+  },
+  "norot-span": {
+   "correct": 71,
+   "scored": 162,
+   "accuracy": 0.4382716049382716
+  }
+ },
+ "top_confusions": {
+  "rot-phrase": [
+   [
+    "book->cabinet",
+    7
+   ],
+   [
+    "window->painting",
+    5
+   ],
+   [
+    "cabinet->socket",
+    4
+   ],
+   [
+    "trash can->lamp",
+    3
+   ],
+   [
+    "door->bed",
+    3
+   ],
+   [
+    "chair->computer",
+    3
+   ],
+   [
+    "window->door",
+    3
+   ],
+   [
+    "door->floor",
+    2
+   ],
+   [
+    "speaker->wall",
+    2
+   ],
+   [
+    "chair->table",
+    2
+   ],
+   [
+    "window->socket",
+    2
+   ],
+   [
+    "chair->cabinet",
+    2
+   ],
+   [
+    "book->remote",
+    2
+   ],
+   [
+    "trash can->floor",
+    1
+   ],
+   [
+    "trash can->robot",
+    1
+   ]
+  ],
+  "rot-span": [
+   [
+    "book->cabinet",
+    7
+   ],
+   [
+    "window->painting",
+    5
+   ],
+   [
+    "cabinet->socket",
+    4
+   ],
+   [
+    "cup->trash can",
+    3
+   ],
+   [
+    "trash can->lamp",
+    3
+   ],
+   [
+    "door->bed",
+    3
+   ],
+   [
+    "chair->computer",
+    3
+   ],
+   [
+    "window->door",
+    3
+   ],
+   [
+    "chair->trash can",
+    3
+   ],
+   [
+    "door->floor",
+    2
+   ],
+   [
+    "speaker->wall",
+    2
+   ],
+   [
+    "chair->table",
+    2
+   ],
+   [
+    "window->socket",
+    2
+   ],
+   [
+    "chair->cabinet",
+    2
+   ],
+   [
+    "book->remote",
+    2
+   ]
+  ],
+  "norot-phrase": [
+   [
+    "chair->table",
+    12
+   ],
+   [
+    "chair->floor",
+    12
+   ],
+   [
+    "book->cabinet",
+    11
+   ],
+   [
+    "chair->cabinet",
+    6
+   ],
+   [
+    "cabinet->remote",
+    5
+   ],
+   [
+    "trash can->floor",
+    4
+   ],
+   [
+    "window->painting",
+    4
+   ],
+   [
+    "window->socket",
+    4
+   ],
+   [
+    "chair->wall",
+    3
+   ],
+   [
+    "speaker->wall",
+    3
+   ],
+   [
+    "trash can->door",
+    2
+   ],
+   [
+    "door->wall",
+    2
+   ],
+   [
+    "window->computer",
+    2
+   ],
+   [
+    "door->floor",
+    2
+   ],
+   [
+    "trash can->cabinet",
+    1
+   ]
+  ],
+  "norot-span": [
+   [
+    "chair->table",
+    12
+   ],
+   [
+    "chair->floor",
+    12
+   ],
+   [
+    "book->cabinet",
+    11
+   ],
+   [
+    "chair->cabinet",
+    6
+   ],
+   [
+    "cup->trash can",
+    5
+   ],
+   [
+    "cabinet->remote",
+    5
+   ],
+   [
+    "trash can->floor",
+    4
+   ],
+   [
+    "window->painting",
+    4
+   ],
+   [
+    "window->socket",
+    4
+   ],
+   [
+    "chair->wall",
+    3
+   ],
+   [
+    "speaker->wall",
+    3
+   ],
+   [
+    "trash can->door",
+    2
+   ],
+   [
+    "door->wall",
+    2
+   ],
+   [
+    "window->computer",
+    2
+   ],
+   [
+    "chair->trash can",
+    2
+   ]
+  ]
+ }
+}
