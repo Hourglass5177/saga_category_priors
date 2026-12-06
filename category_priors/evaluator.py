@@ -48,6 +48,29 @@ class GroundTruthScene:
     scene_id: str
     semantic: np.ndarray
     instance: np.ndarray
+    # Vertex coordinates in metres; only needed when AP is restricted to a size range.
+    coords: np.ndarray | None = None
+
+
+def obb_diagonal(points: np.ndarray) -> float:
+    """PCA oriented-box diagonal in metres.
+
+    Same definition as the frozen small-object threshold in ``evaluation_strata.json``
+    (``scannet.py`` builds ``bbox_diag_m`` with ``pca_obb``), so GT and predictions are
+    measured with the ruler the threshold was derived from.
+    """
+    from .scannet import pca_obb
+
+    points = np.asarray(points, dtype=np.float64)
+    if len(points) == 0:
+        return 0.0
+    extents, _, _ = pca_obb(points)
+    return float(np.linalg.norm(extents))
+
+
+def _outside(value: float, size_range: tuple[float, float]) -> bool:
+    low, high = size_range
+    return not (low <= value <= high)
 
 
 @dataclass(frozen=True)
@@ -305,39 +328,44 @@ def _prepare_class_matches(
     class_id: int,
     min_region_size: int,
     valid_semantic_ids: np.ndarray,
-) -> tuple[
-    dict[
-        str,
-        tuple[
-            list[np.ndarray],
-            list[int],
-            list[tuple[int, PredictedInstance, int, int, list[tuple[int, int]]]],
-        ],
-    ],
-    int,
-    bool,
-]:
-    """Associate predictions with GT once, as ScanNet does before AP thresholds."""
-    prepared: dict[
-        str,
-        tuple[
-            list[np.ndarray],
-            list[int],
-            list[tuple[int, PredictedInstance, int, int, list[tuple[int, int]]]],
-        ],
-    ] = {}
+    size_range: tuple[float, float] | None = None,
+) -> tuple[dict[str, tuple], int, bool]:
+    """Associate predictions with GT once, as ScanNet does before AP thresholds.
+
+    Per scene: ``(all_gt, gt_counts, scene_predictions, gt_ignored)``, where each
+    prediction entry is ``(index, prediction, pred_count, void_intersection,
+    intersections, out_of_range)``. Without ``size_range`` nothing is ignored or out of
+    range, so the result equals the official ScanNet matching.
+
+    With ``size_range`` this is COCO's area-range rule in 3D: a GT outside the range is
+    *ignored* (it still absorbs the predictions that match it, which are then neither
+    TP nor FP, and it is not a false negative); an unmatched prediction is a false
+    positive only if its own size is inside the range. Turning out-of-range GT into void
+    instead would also forgive a small junk cluster lying on a large object -- exactly
+    the error a small-object metric has to count.
+    """
+    prepared: dict[str, tuple] = {}
     total_gt = 0
     has_prediction = False
 
     for scene in ground_truth:
         all_gt = _all_ground_truth_instances(scene, class_id)
         gt_counts = [int(mask.sum()) for mask in all_gt]
-        total_gt += sum(count >= min_region_size for count in gt_counts)
+        if size_range is not None:
+            if scene.coords is None:
+                raise ValueError(f"{scene.scene_id}: size_range needs GT vertex coords")
+            gt_ignored = [
+                _outside(obb_diagonal(scene.coords[mask]), size_range) for mask in all_gt
+            ]
+        else:
+            gt_ignored = [False] * len(all_gt)
+        total_gt += sum(
+            count >= min_region_size and not ignored
+            for count, ignored in zip(gt_counts, gt_ignored)
+        )
         void_mask = ~np.isin(scene.semantic, valid_semantic_ids)
 
-        scene_predictions: list[
-            tuple[int, PredictedInstance, int, int, list[tuple[int, int]]]
-        ] = []
+        scene_predictions: list[tuple] = []
         for prediction_index, prediction in predictions_by_scene.get(
             scene.scene_id, []
         ):
@@ -352,6 +380,9 @@ def _prepare_class_matches(
                 for gt_index, gt_mask in enumerate(all_gt)
             ]
             intersections = [item for item in intersections if item[1] > 0]
+            out_of_range = size_range is not None and _outside(
+                obb_diagonal(scene.coords[prediction.mask]), size_range
+            )
             scene_predictions.append(
                 (
                     prediction_index,
@@ -359,29 +390,28 @@ def _prepare_class_matches(
                     pred_count,
                     int(np.count_nonzero(prediction.mask & void_mask)),
                     intersections,
+                    out_of_range,
                 )
             )
-        prepared[scene.scene_id] = (all_gt, gt_counts, scene_predictions)
+        prepared[scene.scene_id] = (all_gt, gt_counts, scene_predictions, gt_ignored)
 
     return prepared, total_gt, has_prediction
 
 
 def _evaluate_class_at_overlap(
     ground_truth: Sequence[GroundTruthScene],
-    prepared: dict[
-        str,
-        tuple[
-            list[np.ndarray],
-            list[int],
-            list[tuple[int, PredictedInstance, int, int, list[tuple[int, int]]]],
-        ],
-    ],
+    prepared: dict[str, tuple],
     total_gt: int,
     has_prediction: bool,
     overlap_threshold: float,
     min_region_size: int,
 ) -> float | None:
-    """Evaluate one class/overlap using ScanNet's official matching semantics."""
+    """Evaluate one class/overlap using ScanNet's official matching semantics.
+
+    Size-range ignores (see ``_prepare_class_matches``): ignored GT are left out of the
+    TP/FN loop, so a prediction matching one is skipped by the ``found_gt`` branch below
+    instead of becoming a false positive; unmatched out-of-range predictions are skipped.
+    """
 
     if total_gt == 0:
         return None
@@ -389,20 +419,20 @@ def _evaluate_class_at_overlap(
         return 0.0
 
     prediction_visited = {
-        prediction_index: False
-        for _, _, scene_predictions in prepared.values()
-        for prediction_index, _, _, _, _ in scene_predictions
+        entry[0]: False
+        for _, _, scene_predictions, _ in prepared.values()
+        for entry in scene_predictions
     }
     y_true: list[float] = []
     y_score: list[float] = []
     hard_false_negatives = 0
 
     for scene in ground_truth:
-        _, gt_counts, scene_predictions = prepared[scene.scene_id]
+        _, gt_counts, scene_predictions, gt_ignored = prepared[scene.scene_id]
         valid_gt_indices = [
             index
             for index, count in enumerate(gt_counts)
-            if count >= min_region_size
+            if count >= min_region_size and not gt_ignored[index]
         ]
         current_true = [1.0] * len(valid_gt_indices)
         current_score = [-math.inf] * len(valid_gt_indices)
@@ -417,6 +447,7 @@ def _evaluate_class_at_overlap(
                 pred_count,
                 _,
                 intersections,
+                _,
             ) in scene_predictions:
                 if prediction_visited[prediction_index]:
                     continue
@@ -464,6 +495,7 @@ def _evaluate_class_at_overlap(
             pred_count,
             void_intersection,
             intersections,
+            out_of_range,
         ) in scene_predictions:
             found_gt = False
             for gt_index, intersection in intersections:
@@ -473,7 +505,7 @@ def _evaluate_class_at_overlap(
                 if overlap > overlap_threshold:
                     found_gt = True
                     break
-            if found_gt:
+            if found_gt or out_of_range:
                 continue
             ignored = void_intersection + sum(
                 intersection
@@ -492,14 +524,123 @@ def _evaluate_class_at_overlap(
     )
 
 
+def point_metrics(
+    ground_truth: Sequence[GroundTruthScene],
+    predictions: Sequence[PredictedInstance],
+    class_names: Sequence[str],
+    size_range: tuple[float, float],
+    min_region_size: int = 100,
+    overlaps: Sequence[float] = (0.25, 0.50),
+) -> dict[str, Any]:
+    """Precision-oriented 3D numbers for one size range, next to AP (ObjectGS-style).
+
+    GT side: for every in-range GT instance (>= ``min_region_size`` vertices), take the
+    same-class prediction with the highest IoU. Point precision = |P∩G|/|P| (how much of
+    the prediction leaks into other objects), point recall = |P∩G|/|G|. Precision is
+    averaged over GT that have any same-class overlap; recall over all GT.
+
+    Prediction side: every in-range prediction (>= ``min_region_size`` vertices) is
+    checked against all same-class GT; ``instance_precision@t`` is the share whose best
+    IoU exceeds ``t``. This is the "how many declared small objects are real" number that
+    AP hides when a class has few GT.
+    """
+    gt_by_scene = {scene.scene_id: scene for scene in ground_truth}
+    rows: list[dict[str, Any]] = []
+    for scene in ground_truth:
+        if scene.coords is None:
+            raise ValueError(f"{scene.scene_id}: point_metrics needs GT vertex coords")
+    per_scene_preds: dict[str, list[PredictedInstance]] = {}
+    for prediction in predictions:
+        per_scene_preds.setdefault(prediction.scene_id, []).append(prediction)
+
+    precisions, recalls = [], []
+    pred_records: list[tuple[int, float]] = []  # (class_id, best IoU) for in-range preds
+    per_class: dict[str, dict[str, Any]] = {
+        name: {"gt": 0, "pred": 0} for name in class_names
+    }
+    for scene_id, scene in gt_by_scene.items():
+        scene_preds = [
+            p for p in per_scene_preds.get(scene_id, [])
+            if int(np.count_nonzero(p.mask)) >= min_region_size
+        ]
+        for class_id, class_name in enumerate(class_names):
+            gts = [
+                mask for mask in _all_ground_truth_instances(scene, class_id)
+                if int(mask.sum()) >= min_region_size
+            ]
+            preds = [p for p in scene_preds if p.class_id == class_id]
+            for mask in gts:
+                if _outside(obb_diagonal(scene.coords[mask]), size_range):
+                    continue
+                per_class[class_name]["gt"] += 1
+                best = (0.0, 0.0, 0.0)  # iou, precision, recall
+                gt_count = int(mask.sum())
+                for p in preds:
+                    inter = int(np.count_nonzero(p.mask & mask))
+                    if inter == 0:
+                        continue
+                    pred_count = int(np.count_nonzero(p.mask))
+                    iou = inter / (gt_count + pred_count - inter)
+                    if iou > best[0]:
+                        best = (iou, inter / pred_count, inter / gt_count)
+                recalls.append(best[2])
+                if best[0] > 0:
+                    precisions.append(best[1])
+                rows.append({"scene": scene_id, "class": class_name,
+                             "best_iou": round(best[0], 4),
+                             "point_precision": round(best[1], 4),
+                             "point_recall": round(best[2], 4)})
+            for p in preds:
+                if _outside(obb_diagonal(scene.coords[p.mask]), size_range):
+                    continue
+                per_class[class_name]["pred"] += 1
+                best_iou = 0.0
+                pred_count = int(np.count_nonzero(p.mask))
+                for mask in _all_ground_truth_instances(scene, class_id):
+                    inter = int(np.count_nonzero(p.mask & mask))
+                    if inter:
+                        best_iou = max(best_iou,
+                                       inter / (int(mask.sum()) + pred_count - inter))
+                pred_records.append((class_id, best_iou))
+
+    mean_p = float(np.mean(precisions)) if precisions else None
+    mean_r = float(np.mean(recalls)) if recalls else None
+    f1 = (2 * mean_p * mean_r / (mean_p + mean_r)
+          if mean_p is not None and mean_r is not None and (mean_p + mean_r) > 0 else None)
+    instance_precision = {
+        f"{t:.2f}": (float(np.mean([iou > t for _, iou in pred_records]))
+                     if pred_records else None)
+        for t in overlaps
+    }
+    return {
+        "size_range_m": list(size_range),
+        "gt_instances": len(recalls),
+        "gt_with_overlap": len(precisions),
+        "point_precision": mean_p,
+        "point_recall": mean_r,
+        "point_f1": f1,
+        "predictions_in_range": len(pred_records),
+        "instance_precision": instance_precision,
+        "per_class_counts": {k: v for k, v in per_class.items() if v["gt"] or v["pred"]},
+        "rows": rows,
+    }
+
+
 def evaluate_instances(
     ground_truth: Sequence[GroundTruthScene],
     predictions: Sequence[PredictedInstance],
     class_names: Sequence[str],
     overlaps: Sequence[float] = OVERLAPS,
     min_region_size: int = 100,
+    size_range: tuple[float, float] | None = None,
 ) -> dict[str, Any]:
+    """ScanNet instance AP; ``size_range=(low, high)`` in metres restricts it to objects
+    whose PCA box diagonal lies in the range, with COCO's ignore rules (AP_small)."""
     overlaps = tuple(float(value) for value in overlaps)
+    if size_range is not None:
+        size_range = (float(size_range[0]), float(size_range[1]))
+        if not size_range[0] <= size_range[1]:
+            raise ValueError("size_range must be (low, high) with low <= high")
     evaluation_profile, aggregate_mean_key, class_mean_key = _evaluation_profile(
         overlaps
     )
@@ -543,6 +684,7 @@ def evaluate_instances(
             class_id,
             min_region_size,
             valid_semantic_ids,
+            size_range,
         )
         for threshold in thresholds:
             ap = _evaluate_class_at_overlap(
@@ -583,6 +725,7 @@ def evaluate_instances(
         "primary_metric": aggregate_mean_key,
         "overlaps": list(overlaps),
         "min_region_size": min_region_size,
+        "size_range_m": list(size_range) if size_range is not None else None,
         "aggregate": aggregate,
         "per_class": per_class,
     }

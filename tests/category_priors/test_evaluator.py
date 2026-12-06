@@ -299,3 +299,82 @@ def test_legacy_metadata_is_only_an_exact_consistency_check(
             transform=np.eye(4),
             require_scores=True,
         )
+
+
+# --- size-range (COCO AP_small) rules -------------------------------------------------
+
+def _size_scene() -> GroundTruthScene:
+    """small book (0-9), large book (10-29, 10-12 clustered), large chair (30-39)."""
+    rng = np.random.default_rng(0)
+    coords = np.zeros((40, 3))
+    coords[0:10] = rng.uniform(0.0, 0.05, size=(10, 3))
+    coords[10:13] = np.array([1.0, 0.0, 0.0]) + rng.uniform(0.0, 0.02, size=(3, 3))
+    coords[13:30] = np.array([1.0, 0.0, 0.0]) + rng.uniform(0.0, 1.5, size=(17, 3))
+    coords[30:40] = np.array([4.0, 0.0, 0.0]) + rng.uniform(0.0, 1.5, size=(10, 3))
+    semantic = np.array([0] * 30 + [1] * 10)
+    instance = np.array([1] * 10 + [2] * 20 + [3] * 10)
+    return GroundTruthScene("scene", semantic, instance, coords=coords)
+
+
+def _book(instance_id: int, score: float, indices) -> PredictedInstance:
+    mask = np.zeros(40, dtype=bool)
+    mask[list(indices)] = True
+    return PredictedInstance("scene", instance_id, 0, score, mask)
+
+
+SMALL = (0.0, 0.886095877588466)
+
+
+def _ap50(predictions, size_range=SMALL) -> float:
+    result = evaluate_instances([_size_scene()], predictions, ["book", "chair"],
+                                min_region_size=1, size_range=size_range)
+    return result["per_class"]["book"]["ap_0.50"]
+
+
+def test_size_range_counts_small_junk_on_large_object_as_false_positive() -> None:
+    exact = _book(1, 0.9, range(0, 10))
+    junk = _book(2, 0.95, range(10, 13))  # small cluster inside the large book, IoU 0.15
+    assert _ap50([exact]) == 1.0
+    assert _ap50([exact, junk]) < 1.0
+
+
+def test_size_range_ignores_prediction_matching_out_of_range_gt() -> None:
+    exact = _book(1, 0.9, range(0, 10))
+    large_match = _book(2, 0.99, range(10, 30))
+    assert _ap50([exact, large_match]) == 1.0
+
+
+def test_size_range_ignores_unmatched_out_of_range_prediction() -> None:
+    exact = _book(1, 0.9, range(0, 10))
+    large_wrong = _book(2, 0.99, range(30, 40))  # big "book" on the chair
+    assert _ap50([exact, large_wrong]) == 1.0
+    assert _ap50([exact, large_wrong], size_range=None) < 1.0
+
+
+def test_size_range_counts_only_in_range_gt() -> None:
+    result = evaluate_instances([_size_scene()], [_book(1, 0.9, range(0, 10))],
+                                ["book", "chair"], min_region_size=1, size_range=SMALL)
+    assert result["per_class"]["book"]["gt_instances"] == 1
+    assert result["per_class"]["chair"]["gt_instances"] == 0
+    assert result["size_range_m"] == list(SMALL)
+
+
+def test_size_range_requires_coordinates() -> None:
+    scene = GroundTruthScene("scene", np.zeros(4, dtype=np.int64), np.ones(4, dtype=np.int64))
+    with pytest.raises(ValueError, match="coords"):
+        evaluate_instances([scene], [], ["book"], min_region_size=1, size_range=SMALL)
+
+
+def test_point_metrics_report_leakage_and_instance_precision() -> None:
+    from category_priors.evaluator import point_metrics
+
+    # covers the small book plus 2 points of the large book, so it spans > 0.886 m
+    leaky = _book(1, 0.9, list(range(0, 10)) + [13, 14])
+    junk = _book(2, 0.95, range(10, 13))  # small cluster, IoU 0.15 with the large book
+    result = point_metrics([_size_scene()], [leaky, junk], ["book", "chair"], SMALL,
+                           min_region_size=1)
+    assert result["gt_instances"] == 1
+    assert result["point_recall"] == 1.0
+    assert abs(result["point_precision"] - 10 / 12) < 1e-9
+    assert result["predictions_in_range"] == 1
+    assert result["instance_precision"]["0.25"] == 0.0
