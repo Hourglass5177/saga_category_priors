@@ -14,6 +14,11 @@ Everything is written under ``--out-root`` (the scene data stays read-only):
     <out-root>/b0/<scene>/output.json
     <out-root>/saga_root/<scene> -> scene root   (so evaluators take one --saga-root)
 
+Dependencies and VRAM for ``tools/gpu_queue.py --workers N``: b0 runs ``after`` its b1
+(it reuses b1's masks/features); after all scenes, two CPU jobs (``need_mib`` 0) write
+``<out-root>/eval_b1.json`` and ``eval_b0.json`` with ``tools/eval_protocol.py`` when
+``--gt`` is given.
+
 ``--scenes`` is either the ScanNet++ config (``{"scenes": {sid: root}}``) or a ScanNet list
 (``{"scenes": [sid, ...]}``) together with ``--saga-root``.
 
@@ -50,6 +55,13 @@ def main() -> int:
     parser.add_argument("--rotate", choices=("cw", "none"), required=True)
     parser.add_argument("--label-mode", choices=("phrase", "span"), required=True)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--need-mib", type=int, default=16000,
+                        help="free VRAM to start a full-pipeline job")
+    parser.add_argument("--postprocess-need-mib", type=int, default=8000)
+    parser.add_argument("--gt", type=Path, default=None,
+                        help="SAGA20 GT directory; adds the two evaluation jobs")
+    parser.add_argument("--min-mapped", type=float, default=0.90,
+                        help="eval_protocol GT-vertex coverage gate (ScanNet++ 0.85)")
     args = parser.parse_args()
 
     payload = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
@@ -88,6 +100,7 @@ def main() -> int:
         b0 = args.out_root / "b0" / sid
         jobs.append({
             "name": f"{args.run}-{sid}-b1", "cwd": str(ROOT), "env": env,
+            "need_mib": args.need_mib,
             "done_when": str(b1 / "output.json"),
             "cmd": common + ["--stage", "all", "--rotate", args.rotate,
                              "--label-mode", args.label_mode,
@@ -96,16 +109,33 @@ def main() -> int:
         })
         jobs.append({
             "name": f"{args.run}-{sid}-b0", "cwd": str(ROOT), "env": env,
+            "need_mib": args.postprocess_need_mib, "after": [f"{args.run}-{sid}-b1"],
             "done_when": str(b0 / "output.json"),
             "cmd": common + ["--stage", "postprocess", "--disable-other-classes",
                              "--json-path", str(b0 / "output.json"),
                              "--stage-trace-path", str(b0 / "stage_trace.npz")],
         })
+    scene_list = args.out_root / "scenes.json"
+    scene_list.write_text(json.dumps({"scenes": sorted(scenes)}), encoding="utf-8")
+    if args.gt is not None:
+        scene_jobs = [job["name"] for job in jobs]
+        for arm in ("b1", "b0"):
+            out = args.out_root / f"eval_{arm}.json"
+            jobs.append({
+                "name": f"{args.run}-eval-{arm}", "cwd": str(ROOT), "env": env,
+                "need_mib": 0, "after": scene_jobs, "done_when": str(out),
+                "cmd": [args.python, str(ROOT / "tools" / "eval_protocol.py"),
+                        "--predictions", str(args.out_root / arm), "--gt", str(args.gt),
+                        "--saga-root", str(farm), "--scenes", str(scene_list),
+                        "--skip-strata", "--min-mapped", str(args.min_mapped),
+                        "--output", str(out)],
+            })
     args.jobs.parent.mkdir(parents=True, exist_ok=True)
     args.jobs.write_text("".join(json.dumps(job) + "\n" for job in jobs), encoding="utf-8")
     manifest = {"run": args.run, "scenes": len(scenes), "jobs": len(jobs),
                 "sh_degree": args.sh_degree, "rotate": args.rotate,
                 "label_mode": args.label_mode, "seed": args.seed,
+                "gt": str(args.gt) if args.gt else None, "min_mapped": args.min_mapped,
                 "out_root": str(args.out_root)}
     (args.out_root / "run_manifest.json").write_text(json.dumps(manifest, indent=1),
                                                      encoding="utf-8")
