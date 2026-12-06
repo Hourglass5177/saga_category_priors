@@ -63,6 +63,7 @@ def load(gt_dir: Path, prediction_dir: Path, saga_root: Path, scenes: list[str],
             missing.append(scene)
             continue
         coords, gt_scene = load_ground_truth_npz(gt_path, scene)
+        gt_scene = dataclasses.replace(gt_scene, coords=coords)
         scene_predictions, diagnostics = saga_scene_predictions(
             scene_id=scene, gt_coords=coords, output_json=output, gaussian_ply=ply,
             taxonomy=taxonomy, metadata_json=None, transform=identity,
@@ -76,7 +77,7 @@ def load(gt_dir: Path, prediction_dir: Path, saga_root: Path, scenes: list[str],
 
 
 def bootstrap(ground_truth, predictions, class_names, overlaps, min_region_size: int,
-              rounds: int, seed: int = 0):
+              rounds: int, seed: int = 0, size_range=None):
     """Resample scenes with replacement and repeat the whole AP computation."""
     from category_priors.evaluator import evaluate_instances
 
@@ -96,7 +97,8 @@ def bootstrap(ground_truth, predictions, class_names, overlaps, min_region_size:
             for prediction in by_scene.get(scene.scene_id, []):
                 sampled_pred.append(dataclasses.replace(prediction, scene_id=tag))
         result = evaluate_instances(sampled_gt, sampled_pred, class_names,
-                                    overlaps=overlaps, min_region_size=min_region_size)
+                                    overlaps=overlaps, min_region_size=min_region_size,
+                                    size_range=size_range)
         key = result["primary_metric"]
         value = result["aggregate"].get(key)
         if value is not None:
@@ -109,8 +111,11 @@ def bootstrap(ground_truth, predictions, class_names, overlaps, min_region_size:
 
 
 def score(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
-          profile: str, radius: float, min_region_size: int, rounds: int):
-    from category_priors.evaluator import evaluate_instances
+          profile: str, radius: float, min_region_size: int, rounds: int,
+          size_range=None):
+    """AP over ``gt_dir``; with ``size_range`` (metres) it is COCO-style AP_small on the
+    full GT plus point-level precision/recall (see ``evaluator.point_metrics``)."""
+    from category_priors.evaluator import evaluate_instances, point_metrics
     from category_priors.taxonomy import load_taxonomy
 
     taxonomy = load_taxonomy()
@@ -119,10 +124,12 @@ def score(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
     if not ground_truth:
         raise SystemExit("no scene could be loaded")
     result = evaluate_instances(ground_truth, predicted, taxonomy.canonical_classes,
-                                overlaps=overlaps, min_region_size=min_region_size)
+                                overlaps=overlaps, min_region_size=min_region_size,
+                                size_range=size_range)
     key = result["primary_metric"]
     interval = (bootstrap(ground_truth, predicted, taxonomy.canonical_classes, overlaps,
-                          min_region_size, rounds) if rounds > 0 else None)
+                          min_region_size, rounds, size_range=size_range)
+                if rounds > 0 else None)
     counted = sum(int(value["gt_instances"]) for value in result["per_class"].values())
     return {
         "profile": profile,
@@ -135,7 +142,12 @@ def score(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
         "scenes_used": len(ground_truth),
         "scenes_missing": missing,
         "bootstrap": interval,
+        "size_range_m": result.get("size_range_m"),
         "per_class": result["per_class"],
+        "point_metrics": (point_metrics(ground_truth, predicted,
+                                        taxonomy.canonical_classes, size_range,
+                                        min_region_size=min_region_size)
+                          if size_range is not None else None),
     }
 
 
@@ -151,6 +163,10 @@ def main() -> int:
     parser.add_argument("--profile", choices=tuple(PROFILES), default="historical10")
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--min-region-size", type=int, default=100)
+    parser.add_argument("--small-diag", type=float, default=None,
+                        help="also report COCO-style AP_small on the full GT: objects whose "
+                             "PCA box diagonal is <= this many metres (frozen value: "
+                             "evaluation_strata.json small_instance.threshold_m)")
     parser.add_argument("--bootstrap", type=int, default=0,
                         help="scene-resampling rounds for the confidence interval")
     parser.add_argument("--output", type=Path, required=True)
@@ -162,6 +178,10 @@ def main() -> int:
     report["overall"] = score(args.gt, args.predictions, args.saga_root, scenes,
                               args.profile, args.radius, args.min_region_size,
                               args.bootstrap)
+    if args.small_diag is not None:
+        report["small"] = score(args.gt, args.predictions, args.saga_root, scenes,
+                                args.profile, args.radius, args.min_region_size,
+                                args.bootstrap, size_range=(0.0, args.small_diag))
     if args.gt_tail is not None:
         report["tail"] = score(args.gt_tail, args.predictions, args.saga_root, scenes,
                                args.profile, args.radius, args.min_region_size,

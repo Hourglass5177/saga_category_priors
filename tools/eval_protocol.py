@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""One protocol entry point for overall / tail / head / large ScanNet AP.
+"""One protocol entry point for overall / small / tail / head / large ScanNet AP.
+
+Primary small-object number (agreed 2026-12-06): ``small`` = COCO-style AP_small on the
+full GT, objects whose PCA box diagonal is <= the frozen threshold in
+``evaluation_strata.json`` (0.886 m), with point-level precision/recall. ``not_small`` is
+the complementary guardrail. ``teacher_classes`` lists the overall per-class AP and
+prediction counts of the teacher's ``other_classes`` that exist in SAGA20 (class axis).
 
 This intentionally does not invent a new AP.  It delegates the prediction/GT
 projection and ScanNet matching to ``category_priors.evaluator`` through
@@ -23,6 +29,9 @@ from category_priors.evaluation_strata import load_evaluation_strata  # noqa: E4
 from category_priors.taxonomy import load_taxonomy  # noqa: E402
 from tools.make_tail_gt import build as build_stratum_gt  # noqa: E402
 from tools.tail_ap import score as ap_score  # noqa: E402
+
+# teacher other_classes (postprocess.DEFAULT_OTHER_CLASSES) that exist in SAGA20
+TEACHER_SMALL_CLASSES = ("book", "cup", "phone", "socket", "switch")
 
 
 def _tail_ids(strata_path: Path) -> set[int]:
@@ -107,6 +116,19 @@ def main() -> int:
         json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"],
         args.profile, args.radius, args.min_region_size, args.bootstrap,
     )
+    small_diag = load_evaluation_strata(args.strata).small_diagonal_threshold_m
+    scene_list = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
+    report["small"] = ap_score(args.gt, args.predictions, args.saga_root, scene_list,
+                               args.profile, args.radius, args.min_region_size,
+                               args.bootstrap, size_range=(0.0, small_diag))
+    report["not_small"] = ap_score(args.gt, args.predictions, args.saga_root, scene_list,
+                                   args.profile, args.radius, args.min_region_size,
+                                   args.bootstrap, size_range=(small_diag, float("inf")))
+    report["teacher_classes"] = {
+        name: {key: report["overall"]["per_class"][name].get(key)
+               for key in ("ap_0.25", "ap_0.50", "gt_instances", "pred_instances")}
+        for name in TEACHER_SMALL_CLASSES if name in report["overall"]["per_class"]
+    }
     if not args.skip_strata:
         strata_root = args.strata_root or (args.output.parent / "strata_gt")
         roots = build_strata(args.gt, args.saga_root, args.scenes,
@@ -120,7 +142,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     summary = {}
-    for key in ("overall", "tail", "head", "large"):
+    for key in ("overall", "small", "not_small", "tail", "head", "large"):
         block = report.get(key)
         if isinstance(block, dict):
             summary[key] = {
