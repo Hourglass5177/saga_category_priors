@@ -1,0 +1,34 @@
+{
+ "description": "Tail3DGS-Bench v1 scenes for the teacher 4-step pipeline (ScanNet++ iPhone, 120 frames, 1920x1440 PINHOLE, 3DGS sh_degree 3). Split frozen in tail3dgs_v1.json.",
+ "sh_degree": 3,
+ "gt_raw": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_raw",
+ "gt_saga20": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+ "split": {
+  "dev": [
+   "618310ed87",
+   "6855e1ac32",
+   "69922a42d8",
+   "80ffca8a48",
+   "8e6ff28354"
+  ],
+  "holdout": [
+   "4e0b8cbd33",
+   "66ba53719a",
+   "8e22c48c20",
+   "909a9ea5fc",
+   "928c9da20c"
+  ]
+ },
+ "scenes": {
+  "4e0b8cbd33": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/4e0b8cbd33",
+  "618310ed87": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/618310ed87",
+  "66ba53719a": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/66ba53719a",
+  "6855e1ac32": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/6855e1ac32",
+  "69922a42d8": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/69922a42d8",
+  "80ffca8a48": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/80ffca8a48",
+  "8e22c48c20": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/8e22c48c20",
+  "8e6ff28354": "/mnt/data/3dgs-research/project/work/scale/outputs/scannetpp/prepared_small/scenes/8e6ff28354",
+  "909a9ea5fc": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/909a9ea5fc",
+  "928c9da20c": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/prepared/scenes/scenes/928c9da20c"
+ }
+}
