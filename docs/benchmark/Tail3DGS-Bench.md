@@ -8,6 +8,17 @@
 >
 > 状态：**Real 子集完成**（10 场景/48 目标，全部 A0 评测）；Table 子集数据已审计（6 桌/56 物体）；Legacy 70 只作宽域对照。
 
+## 0. 老师管线准备（2026-12-07）
+
+| 项 | 状态 |
+|---|---|
+| 场景清单 | `configs/benchmark/scannetpp_teacher.json`：10 场景（9 个在 `benchmark/prepared`，8e6 用 `scannetpp/prepared_small`），120 帧 1920×1440、PINHOLE、3DGS sh_degree 3（老师步骤须传 `--sh_degree 3`）；dev/holdout 沿用下文 |
+| SAGA20 GT | `tools/scannetpp_saga20_gt.py` → 云机 `outputs/benchmark/gt_saga20/`；原始名同义词表保守（不并 ceiling lamp、monitor 等） |
+| 小物体（对角线 ≤0.886 m，≥100 顶点） | **160 个**：book 58、cup 25、socket 22、switch 15、plant 9、painting 7、trash can 12、speaker 4、lamp 3、phone 3 |
+| 对齐 | GT→高斯中位距离 0.7–2.5 cm；小物体顶点 98–100% 有 5 cm 内高斯。4e0b8cbd33 全网格覆盖 0.883（激光网格大于照片范围），评测用 `--min-mapped 0.85` |
+| GPU 任务 | `tools/make_teacher_jobs.py` → 云机 `outputs/teacher/queue.jsonl`（136 个：spp-t1 不旋转+按类打分、spp-t0 老师默认、sn-t1 ScanNet 48 场景修复版），由 `tools/gpu_queue.py` 在显存足够时逐个执行 |
+| 缺 | 原始 ScanNet++ 数据在外接盘 `/mnt/3dgs-archive`（当前未连接），扩充场景需插盘 |
+
 ## 1. 子集
 
 | 子集 | 来源 | 场景 | 目标 | 用途 |
