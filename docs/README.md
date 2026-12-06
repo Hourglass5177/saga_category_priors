@@ -8,6 +8,7 @@
 2. [结论账本.md](结论账本.md)：基线、数据事实、成立/撤回/走死的结论，每条带证据位置
 3. [易错清单.md](易错清单.md)：真实发生过的 bug 与早发现方法
 4. [benchmark/Tail3DGS-Bench.md](benchmark/Tail3DGS-Bench.md)：ScanNet++ 小物体数据集定义
+5. [给老师-阶段A-2026-12-06.md](给老师-阶段A-2026-12-06.md)：小物件专项评测与第一轮结果（一页）
 
 ## 基线
 
@@ -16,7 +17,11 @@
 | B0（关小物件分支） | 4.8348 | 12.3609 | 16.9391 |
 | B1（老师默认 `other_classes`） | 4.8225 | 12.2891 | 18.0528 |
 
-48 场景 ScanNet，SAGA20，`min_region_size=100`（GT 454），historical10。复现：
+48 场景 ScanNet，SAGA20，`min_region_size=100`（GT 454），historical10。
+
+**主指标（小物件，2026-12-06 起）**：AP_small = COCO 规则尺寸档 AP（PCA 包围盒对角线 ≤0.886 m，126 GT）：B0 1.66 / 4.42 / 6.59，B1 1.65 / 4.39 / 8.09；另报点级精度/召回与非小物体护栏。入口 `tools/eval_protocol.py`。
+
+复现：
 
 ```bash
 # 云机：W=/mnt/data/3dgs-research/project/work/scale
