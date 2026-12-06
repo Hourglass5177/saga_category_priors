@@ -47,7 +47,7 @@ def _overlaps(profile: str):
 
 
 def load(gt_dir: Path, prediction_dir: Path, saga_root: Path, scenes: list[str],
-         radius: float) -> tuple[list, list, list[str]]:
+         radius: float, min_mapped: float = 0.90) -> tuple[list, list, list[str]]:
     """Load GT and predictions once so the bootstrap only re-runs the AP loop."""
     from category_priors.evaluator import (load_ground_truth_npz, saga_scene_predictions)
     from category_priors.taxonomy import load_taxonomy
@@ -68,7 +68,7 @@ def load(gt_dir: Path, prediction_dir: Path, saga_root: Path, scenes: list[str],
             scene_id=scene, gt_coords=coords, output_json=output, gaussian_ply=ply,
             taxonomy=taxonomy, metadata_json=None, transform=identity,
             radius_m=radius, require_scores=True)
-        if diagnostics["mapped_fraction"] < 0.90:
+        if diagnostics["mapped_fraction"] < min_mapped:
             raise SystemExit(f"{scene}: coordinate alignment gate failed "
                              f"({diagnostics['mapped_fraction']:.3f})")
         ground_truth.append(gt_scene)
@@ -112,7 +112,7 @@ def bootstrap(ground_truth, predictions, class_names, overlaps, min_region_size:
 
 def score(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
           profile: str, radius: float, min_region_size: int, rounds: int,
-          size_range=None):
+          size_range=None, min_mapped: float = 0.90):
     """AP over ``gt_dir``; with ``size_range`` (metres) it is COCO-style AP_small on the
     full GT plus point-level precision/recall (see ``evaluator.point_metrics``)."""
     from category_priors.evaluator import evaluate_instances, point_metrics
@@ -120,7 +120,8 @@ def score(gt_dir: Path, predictions: Path, saga_root: Path, scenes: list[str],
 
     taxonomy = load_taxonomy()
     overlaps = _overlaps(profile)
-    ground_truth, predicted, missing = load(gt_dir, predictions, saga_root, scenes, radius)
+    ground_truth, predicted, missing = load(gt_dir, predictions, saga_root, scenes, radius,
+                                            min_mapped)
     if not ground_truth:
         raise SystemExit("no scene could be loaded")
     result = evaluate_instances(ground_truth, predicted, taxonomy.canonical_classes,

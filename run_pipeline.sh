@@ -38,6 +38,8 @@ sh_degree=0
 feature_dim=32
 downsample=1
 num_sampled_rays=1000
+rotate="cw"          # grounded_SAM_masks.py --rotate (teacher default: cw)
+label_mode="phrase"  # grounded_SAM_masks.py --label_mode (teacher default: phrase)
 
 usage() {
     cat <<EOF
@@ -193,6 +195,8 @@ Resolved configuration:
   feature_dim: $feature_dim
   downsample: $downsample
   num_sampled_rays: $num_sampled_rays
+  rotate: $rotate
+  label_mode: $label_mode
 EOF
 }
 
@@ -313,7 +317,9 @@ run_masks() {
         --sam_checkpoint_path "$sam_checkpoint_path" \
         --groundingdino_checkpoint_path "$groundingdino_checkpoint_path" \
         --groundingdino_config_path "$groundingdino_config_path" \
-        --downsample "$downsample"
+        --downsample "$downsample" \
+        --rotate "$rotate" \
+        --label_mode "$label_mode"
 }
 
 run_scale() {
@@ -519,6 +525,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --num-sampled-rays)
             num_sampled_rays="$2"
+            shift 2
+            ;;
+        --rotate)
+            rotate="$2"
+            shift 2
+            ;;
+        --label-mode)
+            label_mode="$2"
             shift 2
             ;;
         -h|--help)
