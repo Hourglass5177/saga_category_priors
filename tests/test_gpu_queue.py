@@ -67,6 +67,10 @@ def test_settle_limits_concurrent_gpu_starts(tmp_path):
     queue = make(tmp_path, jobs, workers=2, settle=3600)
     queue.step()
     assert list(queue.running) == ["a"]
+    for _ in range(3):
+        queue.step()
+    assert list(queue.running) == ["a"]  # b held back by the settle window
+    queue.settle = 0
     run(queue)
     assert order(tmp_path) == ["a", "b"]
 
