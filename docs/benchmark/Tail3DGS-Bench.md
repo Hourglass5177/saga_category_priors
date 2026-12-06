@@ -16,7 +16,7 @@
 | SAGA20 GT | `tools/scannetpp_saga20_gt.py` → 云机 `outputs/benchmark/gt_saga20/`；原始名同义词表保守（不并 ceiling lamp、monitor 等） |
 | 小物体（对角线 ≤0.886 m，≥100 顶点） | **160 个**：book 58、cup 25、socket 22、switch 15、plant 9、painting 7、trash can 12、speaker 4、lamp 3、phone 3 |
 | 对齐 | GT→高斯中位距离 0.7–2.5 cm；小物体顶点 98–100% 有 5 cm 内高斯。4e0b8cbd33 全网格覆盖 0.883（激光网格大于照片范围），评测用 `--min-mapped 0.85` |
-| GPU 任务 | `tools/make_teacher_jobs.py` → 云机 `outputs/teacher/queue.jsonl`（136 个：spp-t1 不旋转+按类打分、spp-t0 老师默认、sn-t1 ScanNet 48 场景修复版），由 `tools/gpu_queue.py` 在显存足够时逐个执行 |
+| GPU 任务 | `tools/make_teacher_jobs.py` → 云机 `outputs/teacher/queue.jsonl`（142 个：spp-t1 不旋转+按类打分、spp-t0 老师默认、sn-t1 ScanNet 48 场景修复版，各 run 末尾 2 个 CPU 评测任务写 `eval_b{1,0}.json`）。`tools/gpu_queue.py --workers 2 --need 16000 --settle 300 --retries 1`：空闲显存 ≥16 GB 即启动，最多 2 个并行，b0 依赖本场景 b1，失败重试 1 次。12-06 已挂起等待；看进度 `outputs/teacher/queue-status.json`、`queue.log`、`logs/` |
 | 缺 | 原始 ScanNet++ 数据在外接盘 `/mnt/3dgs-archive`（当前未连接），扩充场景需插盘 |
 
 ## 1. 子集
