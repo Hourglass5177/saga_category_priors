@@ -99,6 +99,10 @@ def main() -> int:
     parser.add_argument("--min-region-size", type=int, default=100)
     parser.add_argument("--bootstrap", type=int, default=0)
     parser.add_argument("--skip-strata", action="store_true")
+    parser.add_argument("--min-mapped", type=float, default=0.90,
+                        help="share of GT vertices with a Gaussian within --radius required "
+                             "per scene (ScanNet++: 0.85; the laser mesh can extend beyond "
+                             "the 120 captured frames)")
     args = parser.parse_args()
 
     report: dict = {
@@ -115,15 +119,17 @@ def main() -> int:
         args.gt, args.predictions, args.saga_root,
         json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"],
         args.profile, args.radius, args.min_region_size, args.bootstrap,
+        min_mapped=args.min_mapped,
     )
     small_diag = load_evaluation_strata(args.strata).small_diagonal_threshold_m
     scene_list = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     report["small"] = ap_score(args.gt, args.predictions, args.saga_root, scene_list,
                                args.profile, args.radius, args.min_region_size,
-                               args.bootstrap, size_range=(0.0, small_diag))
+                               args.bootstrap, size_range=(0.0, small_diag), min_mapped=args.min_mapped)
     report["not_small"] = ap_score(args.gt, args.predictions, args.saga_root, scene_list,
                                    args.profile, args.radius, args.min_region_size,
-                                   args.bootstrap, size_range=(small_diag, float("inf")))
+                                   args.bootstrap, size_range=(small_diag, float("inf")),
+                                   min_mapped=args.min_mapped)
     report["teacher_classes"] = {
         name: {key: report["overall"]["per_class"][name].get(key)
                for key in ("ap_0.25", "ap_0.50", "gt_instances", "pred_instances")}
@@ -138,6 +144,7 @@ def main() -> int:
                 root, args.predictions, args.saga_root,
                 json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"],
                 args.profile, args.radius, args.min_region_size, args.bootstrap,
+                min_mapped=args.min_mapped,
             )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -107,6 +107,52 @@ def words_to_tensors(word_list, dim=32, device='cpu'):
     
     return feats
 
+def class_token_spans(caption, classes):
+    """Character span of each class name inside ``". ".join(classes) + "."``."""
+    spans, cursor = [], 0
+    for name in classes:
+        start = caption.index(name, cursor)
+        spans.append([[start, start + len(name)]])
+        cursor = start + len(name)
+    return spans
+
+
+def span_predict_with_classes(model, image, classes, box_threshold):
+    """``--label_mode span``: class = argmax of the mean token probability over each
+    class's own token span (GroundingDINO's COCO-eval method).
+
+    Boxes are kept exactly as ``predict_with_classes`` keeps them (max token probability
+    above ``box_threshold``) and carry the same confidence, so only the box -> class
+    mapping changes. The phrase path drops "trash can" whenever only "trash" clears
+    ``text_threshold`` (2026-12-06 audit: 0 of 16520 stored labels).
+    """
+    from groundingdino.util.vl_utils import create_positive_map_from_span
+
+    caption = ". ".join(classes) + "."
+    tensor = Model.preprocess_image(image).to(model.device)
+    with torch.no_grad():
+        outputs = model.model(tensor[None], captions=[caption])
+    prob = outputs["pred_logits"].sigmoid()[0]
+    keep = prob.max(dim=1)[0] > box_threshold
+    positive = create_positive_map_from_span(
+        model.model.tokenizer(caption), class_token_spans(caption, classes)).to(prob.device)
+    class_ids = (prob[keep] @ positive.T).argmax(dim=1).cpu().numpy()
+    height, width = image.shape[:2]
+    detections = Model.post_process_result(
+        source_h=height, source_w=width,
+        boxes=outputs["pred_boxes"][0][keep].cpu(),
+        logits=prob[keep].max(dim=1)[0].cpu())
+    detections.class_id = np.array([int(value) for value in class_ids], dtype=object)
+    return detections
+
+
+def mask_to_storage(masks, rotated):
+    """Masks are stored in the original image orientation. With ``--rotate cw`` the
+    detection ran on a clockwise-rotated image, so rotate the masks back (counter-
+    clockwise = transpose + vertical flip); with ``--rotate none`` store them as-is."""
+    return masks.permute(0, 2, 1).flip(1) if rotated else masks
+
+
 @resource_error_handler("语义识别Mask提取阶段")
 def main():
 
@@ -134,6 +180,11 @@ def main():
         parser.add_argument('--box_threshold', type=float, default=0.35)
         parser.add_argument('--text_threshold', type=float, default=0.35)
         parser.add_argument('--nms_threshold', type=float, default=0.8)
+        # 2026-12-06: defaults keep the teacher's behaviour. ScanNet / ScanNet++ frames are
+        # upright, where --rotate none keeps ~63% more boxes; --label_mode span recovers
+        # multi-word classes such as "trash can" (see tools/dino_label_audit.py).
+        parser.add_argument('--rotate', choices=['cw', 'none'], default='cw')
+        parser.add_argument('--label_mode', choices=['phrase', 'span'], default='phrase')
 
         args = parser.parse_args()
     
@@ -199,15 +250,20 @@ def main():
             with open(args.progress_path, 'w') as f:
                 f.write(str((i+1)*100//length))
             image = cv2.imread(os.path.join(images_path, image_name))
-            rotated_image = cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+            rotated = args.rotate == 'cw'
+            rotated_image = cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE) if rotated else image
             if downsample_manually:
                 rotated_image = cv2.resize(rotated_image,dsize=(rotated_image.shape[1] // args.downsample, rotated_image.shape[0] // args.downsample),fx=1,fy=1,interpolation=cv2.INTER_LINEAR)
-            detections = grounding_dino_model.predict_with_classes(
-                image=rotated_image,
-                classes=args.classes,
-                box_threshold=args.box_threshold,
-                text_threshold=args.text_threshold
-            )
+            if args.label_mode == 'span':
+                detections = span_predict_with_classes(
+                    grounding_dino_model, rotated_image, args.classes, args.box_threshold)
+            else:
+                detections = grounding_dino_model.predict_with_classes(
+                    image=rotated_image,
+                    classes=args.classes,
+                    box_threshold=args.box_threshold,
+                    text_threshold=args.text_threshold
+                )
             # detections.metadata.update({
             #     'label_to_class': dict(enumerate(args.classes)),
             #     'downsample': args.downsample,
@@ -259,7 +315,7 @@ def main():
             # mask_list.append(background)
             if len(mask_list)!=0:
                 masks = torch.stack(mask_list, dim=0)
-                torch.save(masks.permute(0, 2, 1).flip(1), os.path.join(masks_path, f'{os.path.splitext(os.path.basename(image_name))[0]}.pt')) # bool[masks, h, w]
+                torch.save(mask_to_storage(masks, rotated), os.path.join(masks_path, f'{os.path.splitext(os.path.basename(image_name))[0]}.pt')) # bool[masks, h, w]
                 torch.save(torch.from_numpy(detections.class_id), os.path.join(labels_path, f'{os.path.splitext(os.path.basename(image_name))[0]}.pt')) # int[masks]
 
             if args.annotated_images_path:
@@ -273,7 +329,7 @@ def main():
                 annotated_image = mask_annotator.annotate(scene=rotated_image.copy(), detections=detections)
                 annotated_image = box_annotator.annotate(scene=annotated_image, detections=detections)
                 annotated_image = label_annotator.annotate(scene=annotated_image, detections=detections, labels=labels)
-                cv2.imwrite(os.path.join(args.annotated_images_path, f'{os.path.splitext(os.path.basename(image_name))[0]}.jpg'), cv2.rotate(annotated_image, cv2.ROTATE_90_COUNTERCLOCKWISE))
+                cv2.imwrite(os.path.join(args.annotated_images_path, f'{os.path.splitext(os.path.basename(image_name))[0]}.jpg'), cv2.rotate(annotated_image, cv2.ROTATE_90_COUNTERCLOCKWISE) if rotated else annotated_image)
 
 if __name__ == '__main__':
     main()
