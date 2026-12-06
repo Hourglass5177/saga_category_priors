@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **2026-11-19 清理后状态：** 旧审计包、历史实验文档、`artifacts/`、`outputs/`、`tmp/`、旧工具与旧测试已归档到 `F:\3DGS_Research_archive_20261119\saga-repo-archive`。当前唯一结果索引是 [docs/README.md](docs/README.md)；历史 B1 5.616 不可验证，当前 B0/B1 与 47 场景变体表见该索引。老师原始四步管线代码未改。
+> **2026-12-06 重启状态：** 唯一索引是 [docs/README.md](docs/README.md)（基线 B0 4.8348 / B1 4.8225，48 场景官方 AP）。11-18 至 11-30 的实验代码与文档在 git 分支 `archive/pre-restart-2026-12-06`，11-19 之前的在 `F:\3DGS_Research_archive_20261119\saga-repo-archive`。四步管线为 B0/B1 复现所用版本，未加实验 flag。
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

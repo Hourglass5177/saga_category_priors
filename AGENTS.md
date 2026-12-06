@@ -1,6 +1,6 @@
 # 研究约定
 
-- 核心目标：验证类别先验对最终三维实例分割的额外收益。当前结果与归档边界见 [docs/README.md](docs/README.md)；历史报告集中在 `F:\3DGS_Research_archive_20261119\saga-repo-archive`，不进入当前工作树。
+- 核心目标：验证类别先验对最终三维实例分割的额外收益。当前结果与归档边界见 [docs/README.md](docs/README.md)；11-18 至 11-30 的实验在 git 分支 `archive/pre-restart-2026-12-06`，更早的在 `F:\3DGS_Research_archive_20261119\saga-repo-archive`，不进入当前工作树。
 - 不把工程量、校验或测试通过当作科研进展；必要实现直接服务可检验的类别先验机制。
 - 研究判断先给明确结论和下一步动作，表达直接、自然；主动追查有效现象，不用反复免责或流程完备代替研究。
 - 探索实验结合效应大小、失败原因、数据噪声与实际价值作判断；允许合理偏差和阴性结果，不凭单个显著性阈值机械淘汰方向。
@@ -10,5 +10,5 @@
 - 保留老师原始 `README.md`、`CLAUDE.md`、`command.txt`（`source/a800` 的 `8c5e167`），以及原始聊天、数据、检查点和结果。
 - 类别统计与评价数据分开，评价真值不参与自动分割；保留失败与退化，不混用局部二维和整场三维口径。
 - 发现明确的实现或参数错误时，直接修复并继续推进，不要停下来征询；只有方向性选择（换研究问题、改主线）才需要先问。修完在 docs/易错清单.md 补一条早发现的方法。
-- 新接手先读 [docs/README.md](docs/README.md)；历史接手/全史文档在 `F:\3DGS_Research_archive_20261119\saga-repo-archive\docs`，需要追溯时再读。
+- 新接手先读 [docs/README.md](docs/README.md) 与 [docs/结论账本.md](docs/结论账本.md)；需要追溯时再去归档分支或 `F:\3DGS_Research_archive_20261119\saga-repo-archive\docs`。
 - 下载模型、权重和依赖时**永远优先镜像站**：HuggingFace 用 `https://hf-mirror.com`，PyPI 用国内镜像；GitHub release 先找镜像/代理。直连 GitHub/HuggingFace 只作 fallback，不得在直连慢速/不可达时干等；记录来源、版本和校验和。

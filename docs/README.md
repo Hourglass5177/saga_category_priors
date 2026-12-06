@@ -1,48 +1,41 @@
-# 当前仓库索引（2026-11-19 清理后）
+# 当前索引（2026-12-06 重启）
 
-本仓库只保留老师四步 SAGA 管线、当前评测/协议代码和最近的必要结果记录。旧审计包、历史实验文档、`artifacts/`、`outputs/`、`tmp/`、旧工具和旧测试已移到仓库外：
+课题（王老师 7-24 / 9-03 / 10-28）：3DGS 实例分割中用**类别先验**（一般大小、平滑程度等）对类别做特殊化处理；重点是**长尾小物体**——少量高斯、容易被当噪声杀掉或聚出杂点；**准确率优先**；**小物件单独设计评价指标**，大物体只要不受负面影响。老师原话在 `../../.agents/`。
 
-`F:\3DGS_Research_archive_20261119\saga-repo-archive`
+## 先读
 
-清理前完整 git bundle：`F:\3DGS_Research_archive_20261119\saga-repo-archive/repo-before-cleanup.bundle`；归档清单：`F:\3DGS_Research_archive_20261119\saga-repo-archive/MANIFEST.md`。所有移出的内容可原路径恢复。
+1. [接手审计-2026-12-06.md](接手审计-2026-12-06.md)：为什么重启、瓶颈在哪、重启方案
+2. [结论账本.md](结论账本.md)：基线、数据事实、成立/撤回/走死的结论，每条带证据位置
+3. [易错清单.md](易错清单.md)：真实发生过的 bug 与早发现方法
+4. [benchmark/Tail3DGS-Bench.md](benchmark/Tail3DGS-Bench.md)：ScanNet++ 小物体数据集定义
 
-## 当前结果，先读
+## 基线
 
-1. [根因审查：指标与数据](根因审查-指标与数据-2026-11-18.md)
-2. [B0/B1 复现记录](B0-B1复现-2026-11-18.md)
-3. [现有变体 AP](变体AP-2026-11-18.md)
-4. [Tail3DGS-Bench 数据卡](benchmark/Tail3DGS-Bench.md)
-5. [易错清单](易错清单.md)
-6. [原始 SAGA 与四楼数据](原始SAGA与四楼数据-2026-11-19.md)（lab 基线已复现）
-7. [Host 类别条件 2D](Host-类别条件2D-2026-11-20.md)
-8. [Reference 候选身份与合并](Reference-候选身份与合并-2026-11-19.md)
-8. [Host 判别切分 8e6](Host-判别切分-8e6-2026-11-19.md)
-8. [Host 多视角 Lift 6 案例](Host-多视角Lift-6案例-2026-11-19.md)
-8. [Lab 类别证据 CLIP](Lab-类别证据-CLIP-2026-11-19.md)
-8. [Lab 候选先验](Lab-候选先验-2026-11-19.md)
-8. [Lab 基线复现与保护实验](Lab-基线复现与保护实验-2026-11-19.md)
-8. [清理记录](清理记录-2026-11-19.md)
+| arm | mAP50:95 | AP50 | AP25 |
+|---|---:|---:|---:|
+| B0（关小物件分支） | 4.8348 | 12.3609 | 16.9391 |
+| B1（老师默认 `other_classes`） | 4.8225 | 12.2891 | 18.0528 |
 
-## 当前唯一可复现基线
+48 场景 ScanNet，SAGA20，`min_region_size=100`（GT 454），historical10。复现：
 
-- B0：`4.8348 / 12.3609 / 16.9391`（48 场景，454 GT，historical10）
-- B1：`4.8225 / 12.2891 / 18.0528`（同上）
-- 文档里的 B0 `4.8225 / 12.29 / 18.05` 实际等于当前 B1。
-- 历史 B1 5.616、旧 B0 5.452 不可验证：旧 `6239d976` 输出没有 AP score。
-- 任何新方法必须同时看 **mAP、AP50、large/head AP**，不能用 AP25 单独报收益。
+```bash
+# 云机：W=/mnt/data/3dgs-research/project/work/scale
+SEEDS=42 bash tools/run_reference_suite.sh      # 输出 $W/outputs/repro-20261118/{b0,b1}-seed42
+```
 
-## 下一步（未执行）
+## 仓库里有什么
 
-老师电话里“效果不错”指原始默认 `other_classes` 在“四楼办公室”场景上的结果，不是 9/11 学生截图，也不是当前 B0/B1。先恢复原始办公室基线，再做“小物体通过噪声/过滤阶段保护”的独立 arm；具体见对话记录，不在本索引重复。
+| 位置 | 内容 |
+|---|---|
+| `grounded_SAM_masks.py` → `get_scale.py` → `train_contrastive_feature.py` → `postprocess.py` | 老师四步管线 |
+| `category_priors/` | 管线依赖与评测协议模块（见其 README） |
+| `tools/` | 22 个：B0/B1 复现与官方 AP（`run_reference_suite.sh`、`run_b0.py`、`eval_b0.py`、`eval_protocol.py`、`make_gt_npz.py`）；尾部指标（`tail_ap.py`、`make_tail_gt.py`、`tail_metric.py`、`long_tail_stats.py`、`target_eval.py`）；命名（`clip_name.py`、`render_instances.py`、`fuse_naming.py`）；lab 原场景（`lab_reproduce.py`、`lab_candidate_clip.py`）；ScanNet++（`scannetpp_gt.py`、`scannetpp_scene_prep.py`、`scannetpp_priors.py`、`benchmark_build.py`、`benchmark_audit.py`）；`check_predictions.py`、`gpu_queue.py` |
+| `configs/baseline/` | 48 场景表、5 折、变体、`metric-priors-train-v2.json`（ScanNet train 尺寸先验） |
+| `evidence/` | B0/B1 与变体 AP、lab 原场景、老师 G2 |
 
-## 目录
+## 历史去哪了
 
-- `grounded_SAM_masks.py`、`get_scale.py`、`train_contrastive_feature.py`、`postprocess.py`、`train_scene.py`：老师主流程，**未改**。
-- `category_priors/`：当前评测与先验代码。
-- `tools/`：当前协议/评测/benchmark/重建工具。
-- `configs/baseline/`：当前 reference、48 场景、47 共同场景、5-fold、variants。
-- `configs/benchmark/`：Tail3DGS-Bench 数据卡配置。
-- `evidence/teacher-g2/`：老师 9/11 G2 关键结果的小型证据。
-- `evidence/2026-11-18/`：当前 B0/B1/变体证据。
-
-历史审计与旧实验只从归档读取，不再进入工作树。
+- 11-18 至 11-30 的全部代码、文档、审计包：git 分支 `archive/pre-restart-2026-12-06`（`git show archive/pre-restart-2026-12-06:<路径>` 取回单个文件）
+- 大文件：`F:\3DGS_Research_archive_20261206\saga-untracked`
+- 11-19 之前：`F:\3DGS_Research_archive_20261119\saga-repo-archive`（含 `repo-before-cleanup.bundle`）
+- 云机工作区：`ssh l40`，`/mnt/data/3dgs-research/project/work/scale/saga`；数据 `.../cloud-root/autodl-tmp/saga/data/scannet-saga`（只读）

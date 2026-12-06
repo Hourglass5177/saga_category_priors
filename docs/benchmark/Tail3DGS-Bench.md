@@ -1,5 +1,9 @@
 # Tail3DGS-Bench v1：目标级、干净、可复现的 3DGS 小物体基准
 
+> **2026-12-06 说明**：本卡的**数据定义**（场景、split、目标、GT 构建 `scannetpp_gt.py`、场景准备 `scannetpp_scene_prep.py`、`benchmark_build/audit.py`）继续有效。
+> 下文的 A0 管线（AMG 掩码、`scale_adaptive_cluster.py`）与 `scannetpp_eval.py`（类无关 hit 指标）、`run_benchmark_scene.sh`、`benchmark_report.py`、`desktopobjects_audit.py` 已移到分支 `archive/pre-restart-2026-12-06`；
+> 后续在这些场景上跑**老师四步管线**并用类别正确的小物件 AP 评测，A0 的 6/48 hit 不作为基线。
+
 > 目的：把“数据 vs 观测 vs 特征 vs 实例形成”分开，而不是继续在 ScanNet 70 上调后处理。
 >
 > 状态：**Real 子集完成**（10 场景/48 目标，全部 A0 评测）；Table 子集数据已审计（6 桌/56 物体）；Legacy 70 只作宽域对照。
