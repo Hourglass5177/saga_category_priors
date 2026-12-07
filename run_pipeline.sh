@@ -38,6 +38,7 @@ sh_degree=0
 feature_dim=32
 downsample=1
 num_sampled_rays=1000
+feature_iterations=""
 rotate="cw"          # grounded_SAM_masks.py --rotate (teacher default: cw)
 label_mode="phrase"  # grounded_SAM_masks.py --label_mode (teacher default: phrase)
 
@@ -92,6 +93,9 @@ Tunables:
   --feature-dim INT             Default: 32
   --downsample INT              Default: 1
   --num-sampled-rays INT        Default: 1000
+  --feature-iterations INT      Feature-training iterations. Default: unset (script default
+                                30000); 0 = min(10 * cameras, 10000), the budget the
+                                ScanNet B0/B1 baseline features were trained with
   -h, --help                    Show this help message
 
 Examples:
@@ -195,6 +199,7 @@ Resolved configuration:
   feature_dim: $feature_dim
   downsample: $downsample
   num_sampled_rays: $num_sampled_rays
+  feature_iterations: ${feature_iterations:-default}
   rotate: $rotate
   label_mode: $label_mode
 EOF
@@ -349,7 +354,7 @@ run_train() {
         --label_features_path "$label_features_path" \
         --contrastive_feature_point_cloud_path "$contrastive_feature_point_cloud_path" \
         --scale_gate_path "$scale_gate_path" \
-        --num_sampled_rays "$num_sampled_rays"
+        --num_sampled_rays "$num_sampled_rays"         ${feature_iterations:+--iterations "$feature_iterations"}
 }
 
 run_postprocess() {
@@ -525,6 +530,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --num-sampled-rays)
             num_sampled_rays="$2"
+            shift 2
+            ;;
+        --feature-iterations)
+            feature_iterations="$2"
             shift 2
             ;;
         --rotate)
