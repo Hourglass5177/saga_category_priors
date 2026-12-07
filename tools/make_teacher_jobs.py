@@ -55,6 +55,8 @@ def main() -> int:
     parser.add_argument("--rotate", choices=("cw", "none"), required=True)
     parser.add_argument("--label-mode", choices=("phrase", "span"), required=True)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--feature-iterations", type=int, default=None,
+                        help="0 = adaptive min(10*cameras, 10000) budget of the B0/B1 baseline")
     parser.add_argument("--need-mib", type=int, default=16000,
                         help="free VRAM to start a full-pipeline job")
     parser.add_argument("--postprocess-need-mib", type=int, default=8000)
@@ -96,6 +98,8 @@ def main() -> int:
             "--groundingdino-checkpoint-path", str(args.weights / "groundingdino_swint_ogc.pth"),
             "--groundingdino-config-path", str(args.weights / "GroundingDINO_SwinT_OGC.py"),
         ]
+        if args.feature_iterations is not None:
+            common += ["--feature-iterations", str(args.feature_iterations)]
         b1 = args.out_root / "b1" / sid
         b0 = args.out_root / "b0" / sid
         jobs.append({
@@ -135,6 +139,7 @@ def main() -> int:
     manifest = {"run": args.run, "scenes": len(scenes), "jobs": len(jobs),
                 "sh_degree": args.sh_degree, "rotate": args.rotate,
                 "label_mode": args.label_mode, "seed": args.seed,
+                "feature_iterations": args.feature_iterations,
                 "gt": str(args.gt) if args.gt else None, "min_mapped": args.min_mapped,
                 "out_root": str(args.out_root)}
     (args.out_root / "run_manifest.json").write_text(json.dumps(manifest, indent=1),
