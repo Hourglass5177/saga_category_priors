@@ -75,7 +75,11 @@ def main() -> int:
         scenes = {sid: args.saga_root / sid for sid in payload}
 
     pipeline = str(ROOT / "run_pipeline.sh")
-    env = {"PYTHONPATH": args.pythonpath} if args.pythonpath else {}
+    # the cloud box cannot reach huggingface.co: without offline mode GroundingDINO's BERT
+    # load retries for ~250 s per scene before falling back to the local cache
+    env = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+    if args.pythonpath:
+        env["PYTHONPATH"] = args.pythonpath
     farm = args.out_root / "saga_root"
     farm.mkdir(parents=True, exist_ok=True)
     jobs = []
