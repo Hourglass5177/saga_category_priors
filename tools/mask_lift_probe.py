@@ -203,6 +203,14 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
             lifted_touching += int(touched)
         del render
 
+    if args.save_votes is not None:
+        args.save_votes.mkdir(parents=True, exist_ok=True)
+        seen_np = seen.numpy()
+        observed_ids = np.flatnonzero(seen_np > 0)
+        np.savez_compressed(args.save_votes / f"{scene}.npz", ids=observed_ids.astype(np.int64),
+                            seen=seen_np[observed_ids],
+                            hits=hits.numpy().reshape(count, n_cls)[observed_ids],
+                            count=np.int64(count), classes=np.asarray(saga20))
     component_iou, own_frac, components = vote_components(
         xyz, seen.numpy(), hits.numpy().reshape(count, n_cls), objects, saga20, args,
         all_objects=small_objects(scene, args.gt, xyz, args.radius, args.min_vertices,
@@ -328,6 +336,8 @@ def main() -> int:
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--min-vertices", type=int, default=100)
     parser.add_argument("--min-visible", type=int, default=20)
+    parser.add_argument("--save-votes", type=Path, default=None,
+                        help="directory for per-scene per-Gaussian vote arrays (npz)")
     parser.add_argument("--min-seen", type=int, default=3,
                         help="strongest-contributor pixels a Gaussian needs to be voted")
     parser.add_argument("--vote-min", type=float, default=0.5)
