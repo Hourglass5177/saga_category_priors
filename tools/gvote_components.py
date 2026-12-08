@@ -133,7 +133,7 @@ def analyse_scene(scene, args, saga20, small_diag, priors):
         same_class = [(j, o) for j, o in enumerate(objects) if o["class"] == name]
         for members in components_for_class(xyz, selected, args.cc_radius, args.min_component):
             extents = robust_extents(xyz[members].astype(np.float64))
-            best, best_is_small = 0.0, False
+            best, best_is_small, best_gt = 0.0, False, None
             # only GT objects that share Gaussians with the component can overlap it
             touched = np.zeros(count, dtype=bool)
             touched[members] = True
@@ -145,10 +145,11 @@ def analyse_scene(scene, args, saga20, small_diag, priors):
                 if o["small"]:
                     best_small[j] = max(best_small.get(j, 0.0), iou)
                 if iou > best:
-                    best, best_is_small = iou, o["small"]
+                    best, best_is_small, best_gt = iou, o["small"], o["gt_instance"]
             record = {"class": name, "support": int(len(members)),
                       "extents_m": [round(float(v), 4) for v in extents],
-                      "best_iou": round(best, 4), "best_small": best_is_small}
+                      "best_iou": round(best, 4), "best_small": best_is_small,
+                      "best_gt": best_gt}
             if priors is not None and name in priors.table:
                 weight, excess = priors.weight(name, extents)
                 record["prior_keep"] = bool(weight >= 0.5)
