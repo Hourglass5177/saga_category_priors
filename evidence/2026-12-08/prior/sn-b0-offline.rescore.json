@@ -1,0 +1,837 @@
+{
+ "mode": "prior",
+ "seed": 0,
+ "classes": [
+  "book",
+  "cup",
+  "phone",
+  "socket",
+  "switch"
+ ],
+ "label_threshold": 0.3,
+ "chi2_95": 7.814727903251178,
+ "predictions": "/home/hust/3dgs-research/runtime/teacher/sn-t1/b0",
+ "priors": "/mnt/data/3dgs-research/project/work/scale/saga-restart/configs/baseline/metric-priors-train-v2.json",
+ "scenes_missing": [],
+ "classes_without_prior": [],
+ "pairing": null,
+ "pooled_samples": null,
+ "rescored": 50,
+ "dropped": 18,
+ "dropped_by_class": {
+  "book": 8,
+  "cup": 2,
+  "phone": 0,
+  "socket": 8,
+  "switch": 0
+ },
+ "rescored_by_class": {
+  "book": 32,
+  "cup": 7,
+  "phone": 2,
+  "socket": 9,
+  "switch": 0
+ },
+ "records": [
+  {
+   "scene": "scene0050_00",
+   "id": 1,
+   "class": "book",
+   "support": 3955,
+   "extents_m": [
+    0.2162,
+    0.118,
+    0.0638
+   ],
+   "d2": 12.804,
+   "weight": 0.0825,
+   "score": 0.3488646654970096,
+   "new_score": 0.028788,
+   "dropped": true
+  },
+  {
+   "scene": "scene0050_00",
+   "id": 2,
+   "class": "book",
+   "support": 6121,
+   "extents_m": [
+    0.3135,
+    0.1886,
+    0.1428
+   ],
+   "d2": 5.392,
+   "weight": 1.0,
+   "score": 0.8231468376048381,
+   "new_score": 0.823147,
+   "dropped": false
+  },
+  {
+   "scene": "scene0050_00",
+   "id": 7,
+   "class": "book",
+   "support": 19205,
+   "extents_m": [
+    0.2878,
+    0.2874,
+    0.1023
+   ],
+   "d2": 4.102,
+   "weight": 1.0,
+   "score": 0.8100818258332227,
+   "new_score": 0.810082,
+   "dropped": false
+  },
+  {
+   "scene": "scene0050_00",
+   "id": 8,
+   "class": "socket",
+   "support": 9660,
+   "extents_m": [
+    0.7103,
+    0.2386,
+    0.1431
+   ],
+   "d2": 50.985,
+   "weight": 0.0,
+   "score": 0.45410656753407685,
+   "new_score": 0.0,
+   "dropped": true
+  },
+  {
+   "scene": "scene0050_00",
+   "id": 13,
+   "class": "cup",
+   "support": 5717,
+   "extents_m": [
+    0.2454,
+    0.1548,
+    0.1284
+   ],
+   "d2": 1.374,
+   "weight": 1.0,
+   "score": 0.5882327279707192,
+   "new_score": 0.588233,
+   "dropped": false
+  },
+  {
+   "scene": "scene0144_00",
+   "id": 3,
+   "class": "book",
+   "support": 8569,
+   "extents_m": [
+    0.328,
+    0.2487,
+    0.0757
+   ],
+   "d2": 3.188,
+   "weight": 1.0,
+   "score": 0.3202816703790098,
+   "new_score": 0.320282,
+   "dropped": false
+  },
+  {
+   "scene": "scene0144_00",
+   "id": 8,
+   "class": "book",
+   "support": 7938,
+   "extents_m": [
+    0.2807,
+    0.2013,
+    0.0803
+   ],
+   "d2": 4.31,
+   "weight": 1.0,
+   "score": 0.5217198402774976,
+   "new_score": 0.52172,
+   "dropped": false
+  },
+  {
+   "scene": "scene0144_00",
+   "id": 10,
+   "class": "book",
+   "support": 9712,
+   "extents_m": [
+    0.4375,
+    0.3139,
+    0.1191
+   ],
+   "d2": 1.24,
+   "weight": 1.0,
+   "score": 0.33483325833708316,
+   "new_score": 0.334833,
+   "dropped": false
+  },
+  {
+   "scene": "scene0221_00",
+   "id": 2,
+   "class": "book",
+   "support": 2141,
+   "extents_m": [
+    0.2625,
+    0.1408,
+    0.1305
+   ],
+   "d2": 11.004,
+   "weight": 0.203,
+   "score": 0.8751516525880152,
+   "new_score": 0.177626,
+   "dropped": true
+  },
+  {
+   "scene": "scene0222_01",
+   "id": 5,
+   "class": "book",
+   "support": 25266,
+   "extents_m": [
+    0.4737,
+    0.3059,
+    0.2873
+   ],
+   "d2": 3.194,
+   "weight": 1.0,
+   "score": 0.31035631617417914,
+   "new_score": 0.310356,
+   "dropped": false
+  },
+  {
+   "scene": "scene0251_00",
+   "id": 5,
+   "class": "socket",
+   "support": 1564,
+   "extents_m": [
+    0.323,
+    0.1133,
+    0.0996
+   ],
+   "d2": 17.986,
+   "weight": 0.0062,
+   "score": 0.413257065948856,
+   "new_score": 0.002556,
+   "dropped": true
+  },
+  {
+   "scene": "scene0256_02",
+   "id": 4,
+   "class": "book",
+   "support": 997,
+   "extents_m": [
+    0.2299,
+    0.1466,
+    0.0824
+   ],
+   "d2": 8.922,
+   "weight": 0.5749,
+   "score": 0.3194840404717983,
+   "new_score": 0.183657,
+   "dropped": true
+  },
+  {
+   "scene": "scene0351_01",
+   "id": 1,
+   "class": "book",
+   "support": 8929,
+   "extents_m": [
+    0.3124,
+    0.1015,
+    0.0637
+   ],
+   "d2": 16.212,
+   "weight": 0.015,
+   "score": 0.6799527277502248,
+   "new_score": 0.010209,
+   "dropped": true
+  },
+  {
+   "scene": "scene0351_01",
+   "id": 2,
+   "class": "book",
+   "support": 5090,
+   "extents_m": [
+    0.6312,
+    0.2185,
+    0.1356
+   ],
+   "d2": 2.384,
+   "weight": 1.0,
+   "score": 0.34951067838148747,
+   "new_score": 0.349511,
+   "dropped": false
+  },
+  {
+   "scene": "scene0351_01",
+   "id": 10,
+   "class": "book",
+   "support": 5699,
+   "extents_m": [
+    0.3108,
+    0.2678,
+    0.0886
+   ],
+   "d2": 3.312,
+   "weight": 1.0,
+   "score": 0.36861516342524947,
+   "new_score": 0.368615,
+   "dropped": false
+  },
+  {
+   "scene": "scene0351_01",
+   "id": 14,
+   "class": "book",
+   "support": 10243,
+   "extents_m": [
+    0.6437,
+    0.2926,
+    0.1165
+   ],
+   "d2": 0.428,
+   "weight": 1.0,
+   "score": 0.4153927441330302,
+   "new_score": 0.415393,
+   "dropped": false
+  },
+  {
+   "scene": "scene0353_02",
+   "id": 0,
+   "class": "cup",
+   "support": 9367,
+   "extents_m": [
+    0.2399,
+    0.1035,
+    0.0891
+   ],
+   "d2": 5.726,
+   "weight": 1.0,
+   "score": 0.6268489330746848,
+   "new_score": 0.626849,
+   "dropped": false
+  },
+  {
+   "scene": "scene0353_02",
+   "id": 9,
+   "class": "socket",
+   "support": 10360,
+   "extents_m": [
+    0.3985,
+    0.3414,
+    0.3049
+   ],
+   "d2": 20.088,
+   "weight": 0.0022,
+   "score": 0.6482964983050206,
+   "new_score": 0.001402,
+   "dropped": true
+  },
+  {
+   "scene": "scene0353_02",
+   "id": 14,
+   "class": "book",
+   "support": 42957,
+   "extents_m": [
+    0.3121,
+    0.2552,
+    0.0919
+   ],
+   "d2": 3.046,
+   "weight": 1.0,
+   "score": 0.7379882898815691,
+   "new_score": 0.737988,
+   "dropped": false
+  },
+  {
+   "scene": "scene0426_00",
+   "id": 0,
+   "class": "book",
+   "support": 3170,
+   "extents_m": [
+    0.4513,
+    0.2816,
+    0.1026
+   ],
+   "d2": 1.052,
+   "weight": 1.0,
+   "score": 0.41992601869170915,
+   "new_score": 0.419926,
+   "dropped": false
+  },
+  {
+   "scene": "scene0518_00",
+   "id": 5,
+   "class": "book",
+   "support": 4661,
+   "extents_m": [
+    0.3267,
+    0.2537,
+    0.0988
+   ],
+   "d2": 2.606,
+   "weight": 1.0,
+   "score": 0.5455271050812508,
+   "new_score": 0.545527,
+   "dropped": false
+  },
+  {
+   "scene": "scene0535_00",
+   "id": 0,
+   "class": "book",
+   "support": 1000,
+   "extents_m": [
+    0.3062,
+    0.2489,
+    0.1154
+   ],
+   "d2": 3.062,
+   "weight": 1.0,
+   "score": 0.3970060865273894,
+   "new_score": 0.397006,
+   "dropped": false
+  },
+  {
+   "scene": "scene0568_00",
+   "id": 13,
+   "class": "socket",
+   "support": 8997,
+   "extents_m": [
+    2.0833,
+    0.5065,
+    0.1116
+   ],
+   "d2": 178.536,
+   "weight": 0.0,
+   "score": 0.5381477824052209,
+   "new_score": 0.0,
+   "dropped": true
+  },
+  {
+   "scene": "scene0574_00",
+   "id": 3,
+   "class": "cup",
+   "support": 7559,
+   "extents_m": [
+    0.1246,
+    0.1127,
+    0.0784
+   ],
+   "d2": 1.309,
+   "weight": 1.0,
+   "score": 0.7671553651196065,
+   "new_score": 0.767155,
+   "dropped": false
+  },
+  {
+   "scene": "scene0580_01",
+   "id": 0,
+   "class": "socket",
+   "support": 4012,
+   "extents_m": [
+    0.2578,
+    0.088,
+    0.0715
+   ],
+   "d2": 16.622,
+   "weight": 0.0122,
+   "score": 0.321355460354846,
+   "new_score": 0.003931,
+   "dropped": true
+  },
+  {
+   "scene": "scene0580_01",
+   "id": 2,
+   "class": "phone",
+   "support": 20678,
+   "extents_m": [
+    0.2308,
+    0.1782,
+    0.0628
+   ],
+   "d2": 2.796,
+   "weight": 1.0,
+   "score": 0.6350367190548835,
+   "new_score": 0.635037,
+   "dropped": false
+  },
+  {
+   "scene": "scene0599_00",
+   "id": 11,
+   "class": "socket",
+   "support": 3984,
+   "extents_m": [
+    0.365,
+    0.1805,
+    0.1747
+   ],
+   "d2": 15.631,
+   "weight": 0.0201,
+   "score": 0.43909310745144103,
+   "new_score": 0.008818,
+   "dropped": true
+  },
+  {
+   "scene": "scene0599_00",
+   "id": 21,
+   "class": "socket",
+   "support": 15674,
+   "extents_m": [
+    0.4656,
+    0.2365,
+    0.1937
+   ],
+   "d2": 24.289,
+   "weight": 0.0003,
+   "score": 0.5094362086552477,
+   "new_score": 0.000135,
+   "dropped": true
+  },
+  {
+   "scene": "scene0607_00",
+   "id": 1,
+   "class": "cup",
+   "support": 1964,
+   "extents_m": [
+    0.2267,
+    0.1509,
+    0.1439
+   ],
+   "d2": 1.795,
+   "weight": 1.0,
+   "score": 0.5291402557577098,
+   "new_score": 0.52914,
+   "dropped": false
+  },
+  {
+   "scene": "scene0643_00",
+   "id": 12,
+   "class": "cup",
+   "support": 3756,
+   "extents_m": [
+    0.3142,
+    0.1935,
+    0.1291
+   ],
+   "d2": 4.296,
+   "weight": 1.0,
+   "score": 0.5789764421932896,
+   "new_score": 0.578976,
+   "dropped": false
+  },
+  {
+   "scene": "scene0643_00",
+   "id": 25,
+   "class": "book",
+   "support": 14052,
+   "extents_m": [
+    0.1737,
+    0.1243,
+    0.0824
+   ],
+   "d2": 14.045,
+   "weight": 0.0444,
+   "score": 0.7233069524439876,
+   "new_score": 0.032092,
+   "dropped": true
+  },
+  {
+   "scene": "scene0648_01",
+   "id": 4,
+   "class": "book",
+   "support": 11765,
+   "extents_m": [
+    0.2321,
+    0.1525,
+    0.0476
+   ],
+   "d2": 8.697,
+   "weight": 0.6434,
+   "score": 0.3996873395757017,
+   "new_score": 0.257152,
+   "dropped": true
+  },
+  {
+   "scene": "scene0648_01",
+   "id": 5,
+   "class": "book",
+   "support": 17743,
+   "extents_m": [
+    0.2636,
+    0.2124,
+    0.0789
+   ],
+   "d2": 4.584,
+   "weight": 1.0,
+   "score": 0.37964703321923904,
+   "new_score": 0.379647,
+   "dropped": false
+  },
+  {
+   "scene": "scene0648_01",
+   "id": 10,
+   "class": "book",
+   "support": 8629,
+   "extents_m": [
+    0.3101,
+    0.2873,
+    0.0903
+   ],
+   "d2": 3.675,
+   "weight": 1.0,
+   "score": 0.5901788747551229,
+   "new_score": 0.590179,
+   "dropped": false
+  },
+  {
+   "scene": "scene0652_00",
+   "id": 3,
+   "class": "book",
+   "support": 5574,
+   "extents_m": [
+    0.546,
+    0.2898,
+    0.0876
+   ],
+   "d2": 1.363,
+   "weight": 1.0,
+   "score": 0.531173265944576,
+   "new_score": 0.531173,
+   "dropped": false
+  },
+  {
+   "scene": "scene0652_00",
+   "id": 4,
+   "class": "book",
+   "support": 7076,
+   "extents_m": [
+    0.4749,
+    0.3077,
+    0.159
+   ],
+   "d2": 0.706,
+   "weight": 1.0,
+   "score": 0.3413913032810516,
+   "new_score": 0.341391,
+   "dropped": false
+  },
+  {
+   "scene": "scene0652_00",
+   "id": 11,
+   "class": "book",
+   "support": 4384,
+   "extents_m": [
+    0.2925,
+    0.1574,
+    0.0621
+   ],
+   "d2": 6.68,
+   "weight": 1.0,
+   "score": 0.4428623647321846,
+   "new_score": 0.442862,
+   "dropped": false
+  },
+  {
+   "scene": "scene0663_00",
+   "id": 0,
+   "class": "book",
+   "support": 7044,
+   "extents_m": [
+    0.4003,
+    0.3214,
+    0.1171
+   ],
+   "d2": 1.924,
+   "weight": 1.0,
+   "score": 0.520620567325405,
+   "new_score": 0.520621,
+   "dropped": false
+  },
+  {
+   "scene": "scene0670_01",
+   "id": 10,
+   "class": "cup",
+   "support": 4988,
+   "extents_m": [
+    0.9661,
+    0.2707,
+    0.1769
+   ],
+   "d2": 30.023,
+   "weight": 0.0,
+   "score": 0.3034922540462437,
+   "new_score": 5e-06,
+   "dropped": true
+  },
+  {
+   "scene": "scene0670_01",
+   "id": 19,
+   "class": "book",
+   "support": 11129,
+   "extents_m": [
+    0.2665,
+    0.2063,
+    0.1363
+   ],
+   "d2": 5.44,
+   "weight": 1.0,
+   "score": 0.3264329369330487,
+   "new_score": 0.326433,
+   "dropped": false
+  },
+  {
+   "scene": "scene0684_00",
+   "id": 0,
+   "class": "socket",
+   "support": 1421,
+   "extents_m": [
+    0.4088,
+    0.1288,
+    0.0946
+   ],
+   "d2": 24.109,
+   "weight": 0.0003,
+   "score": 0.44351085507282834,
+   "new_score": 0.000128,
+   "dropped": true
+  },
+  {
+   "scene": "scene0684_00",
+   "id": 1,
+   "class": "socket",
+   "support": 2604,
+   "extents_m": [
+    0.1733,
+    0.1634,
+    0.1212
+   ],
+   "d2": 3.056,
+   "weight": 1.0,
+   "score": 0.560208715214131,
+   "new_score": 0.560209,
+   "dropped": false
+  },
+  {
+   "scene": "scene0684_00",
+   "id": 2,
+   "class": "cup",
+   "support": 2553,
+   "extents_m": [
+    0.3733,
+    0.266,
+    0.1475
+   ],
+   "d2": 11.564,
+   "weight": 0.1534,
+   "score": 0.5043361622954772,
+   "new_score": 0.077381,
+   "dropped": true
+  },
+  {
+   "scene": "scene0695_00",
+   "id": 0,
+   "class": "book",
+   "support": 9455,
+   "extents_m": [
+    0.2257,
+    0.2153,
+    0.1684
+   ],
+   "d2": 8.06,
+   "weight": 0.8846,
+   "score": 0.5560941397892419,
+   "new_score": 0.491903,
+   "dropped": false
+  },
+  {
+   "scene": "scene0695_00",
+   "id": 2,
+   "class": "book",
+   "support": 11518,
+   "extents_m": [
+    0.2774,
+    0.2345,
+    0.1857
+   ],
+   "d2": 5.848,
+   "weight": 1.0,
+   "score": 0.5327187831304465,
+   "new_score": 0.532719,
+   "dropped": false
+  },
+  {
+   "scene": "scene0695_00",
+   "id": 6,
+   "class": "book",
+   "support": 11012,
+   "extents_m": [
+    0.341,
+    0.2506,
+    0.1806
+   ],
+   "d2": 3.476,
+   "weight": 1.0,
+   "score": 0.5597505279182832,
+   "new_score": 0.559751,
+   "dropped": false
+  },
+  {
+   "scene": "scene0695_00",
+   "id": 7,
+   "class": "phone",
+   "support": 6743,
+   "extents_m": [
+    0.1665,
+    0.1583,
+    0.0587
+   ],
+   "d2": 7.36,
+   "weight": 1.0,
+   "score": 0.4387840727607395,
+   "new_score": 0.438784,
+   "dropped": false
+  },
+  {
+   "scene": "scene0697_00",
+   "id": 7,
+   "class": "book",
+   "support": 6179,
+   "extents_m": [
+    0.1977,
+    0.1962,
+    0.1901
+   ],
+   "d2": 11.462,
+   "weight": 0.1614,
+   "score": 0.31226600195216986,
+   "new_score": 0.050404,
+   "dropped": true
+  },
+  {
+   "scene": "scene0697_00",
+   "id": 9,
+   "class": "book",
+   "support": 13188,
+   "extents_m": [
+    0.2791,
+    0.1412,
+    0.1099
+   ],
+   "d2": 9.608,
+   "weight": 0.408,
+   "score": 0.39113272260380477,
+   "new_score": 0.159564,
+   "dropped": true
+  },
+  {
+   "scene": "scene0697_00",
+   "id": 12,
+   "class": "book",
+   "support": 15313,
+   "extents_m": [
+    0.389,
+    0.3636,
+    0.0897
+   ],
+   "d2": 4.377,
+   "weight": 1.0,
+   "score": 0.49967408199762664,
+   "new_score": 0.499674,
+   "dropped": false
+  }
+ ]
+}
