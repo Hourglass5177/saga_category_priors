@@ -38,57 +38,15 @@ if str(ROOT) not in sys.path:
 PLY = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
 
 
-def spread_votes(xyz, ids, seen, hits, count, min_seen, propagate, k, radius):
-    """Per-Gaussian vote ratio (count x classes); unobserved rows NaN unless propagated."""
-    from scipy.spatial import cKDTree
-
-    ratio = np.full((count, hits.shape[1]), np.nan, dtype=np.float32)
-    observed = seen >= min_seen
-    obs_ids = ids[observed]
-    ratio[obs_ids] = hits[observed] / seen[observed][:, None]
-    if propagate == "knn" and len(obs_ids):
-        missing = np.setdiff1d(np.arange(count), obs_ids, assume_unique=False)
-        tree = cKDTree(xyz[obs_ids])
-        distance, nearest = tree.query(xyz[missing], k=k, distance_upper_bound=radius, workers=-1)
-        if k == 1:
-            distance, nearest = distance[:, None], nearest[:, None]
-        observed_ratio = ratio[obs_ids]
-        for start in range(0, len(missing), 200000):
-            part = slice(start, start + 200000)
-            valid = np.isfinite(distance[part])
-            has = valid.any(axis=1)
-            safe = np.where(valid, nearest[part], 0)
-            gathered = observed_ratio[safe]  # rows x k x classes
-            gathered[~valid] = 0.0
-            mean = gathered.sum(axis=1) / np.maximum(valid.sum(axis=1), 1)[:, None]
-            ratio[missing[part][has]] = mean[has]
-    return ratio
-
-
-def components_for_class(xyz, selected, cc_radius, min_component):
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-    from scipy.spatial import cKDTree
-
-    if len(selected) < min_component:
-        return []
-    pairs = cKDTree(xyz[selected]).query_pairs(cc_radius, output_type="ndarray")
-    n = len(selected)
-    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n)) \
-        if len(pairs) else coo_matrix((n, n))
-    _, comp = connected_components(graph, directed=False)
-    order = np.argsort(comp, kind="stable")
-    bounds = np.flatnonzero(np.diff(comp[order])) + 1
-    groups = np.split(selected[order], bounds)
-    return [g for g in groups if len(g) >= min_component]
+from category_priors.gvote import (GvoteParams, build_candidates,  # noqa: E402
+                                   full_seen, save_candidates, small_channel_classes,
+                                   spread_votes)
 
 
 def analyse_scene(scene, args, saga20, small_diag, priors):
     from scipy.spatial import cKDTree
 
     from category_priors.evaluator import load_ground_truth_npz, load_ply_xyz, obb_diagonal
-    from category_priors.size_prior import robust_extents
-
     votes = np.load(args.votes / f"{scene}.npz")
     xyz = load_ply_xyz(args.saga_root / scene / PLY)
     count = int(votes["count"])
@@ -120,41 +78,45 @@ def analyse_scene(scene, args, saga20, small_diag, priors):
         union = np.count_nonzero(predicted | gt_mask)
         return inter / union if union else 0.0
 
+    params = GvoteParams(min_seen=args.min_seen, propagate=args.propagate, k=args.k,
+                         radius=args.radius, vote_min=args.vote_min, cc_radius=args.cc_radius,
+                         min_component=args.min_component, max_selected=args.max_selected)
+    seen_all = full_seen(votes["ids"], votes["seen"], count)
+    channel = sorted(set(args.classes) | ({o["class"] for o in objects if o["small"]}
+                                          if args.all_small_classes else set()))
+    built = build_candidates(xyz, ratio, seen_all, channel, saga20, params, priors)
+    if args.write_candidates is not None:
+        args.write_candidates.mkdir(parents=True, exist_ok=True)
+        save_candidates(args.write_candidates / f"{scene}.npz", built)
     best_small = {}
     candidates = []
-    classes = sorted(set(args.classes) | ({o["class"] for o in objects if o["small"]}
-                                          if args.all_small_classes else set()))
-    for name in classes:
-        ci = saga20.index(name)
-        column = ratio[:, ci]
-        selected = np.flatnonzero(np.nan_to_num(column, nan=0.0) >= args.vote_min)
-        if len(selected) > args.max_selected:
-            continue
+    for built_record in built:
+        name, members = built_record["class"], built_record["members"]
         same_class = [(j, o) for j, o in enumerate(objects) if o["class"] == name]
-        for members in components_for_class(xyz, selected, args.cc_radius, args.min_component):
-            extents = robust_extents(xyz[members].astype(np.float64))
-            best, best_is_small, best_gt = 0.0, False, None
-            # only GT objects that share Gaussians with the component can overlap it
-            touched = np.zeros(count, dtype=bool)
-            touched[members] = True
-            for j, o in same_class:
-                g = vertex_gaussian[o["mask"] & mapped]
-                if not touched[g].any():
-                    continue
-                iou = vertex_iou(members, o["mask"])
-                if o["small"]:
-                    best_small[j] = max(best_small.get(j, 0.0), iou)
-                if iou > best:
-                    best, best_is_small, best_gt = iou, o["small"], o["gt_instance"]
-            record = {"class": name, "support": int(len(members)),
-                      "extents_m": [round(float(v), 4) for v in extents],
-                      "best_iou": round(best, 4), "best_small": best_is_small,
-                      "best_gt": best_gt}
-            if priors is not None and name in priors.table:
-                weight, excess = priors.weight(name, extents)
-                record["prior_keep"] = bool(weight >= 0.5)
-                record["prior_excess"] = None if excess is None else round(float(excess), 3)
-            candidates.append(record)
+        best, best_is_small, best_gt = 0.0, False, None
+        # only GT objects that share Gaussians with the component can overlap it
+        touched = np.zeros(count, dtype=bool)
+        touched[members] = True
+        for j, o in same_class:
+            g = vertex_gaussian[o["mask"] & mapped]
+            if not touched[g].any():
+                continue
+            iou = vertex_iou(members, o["mask"])
+            if o["small"]:
+                best_small[j] = max(best_small.get(j, 0.0), iou)
+            if iou > best:
+                best, best_is_small, best_gt = iou, o["small"], o["gt_instance"]
+        record = {"class": name, "support": int(len(members)),
+                  "extents_m": [round(float(v), 4) for v in built_record["extents_m"]],
+                  "mean_vote": round(built_record["mean_vote"], 4),
+                  "observed_frac": round(built_record["observed_frac"], 4),
+                  "best_iou": round(best, 4), "best_small": best_is_small,
+                  "best_gt": best_gt}
+        if priors is not None:
+            record["prior_keep"] = built_record["prior_keep"]
+            excess = built_record["prior_excess"]
+            record["prior_excess"] = None if excess is None else round(excess, 3)
+        candidates.append(record)
     small_records = [{"class": o["class"], "gt_instance": o["gt_instance"],
                       "iou": round(best_small.get(j, 0.0), 4)}
                      for j, o in enumerate(objects) if o["small"]]
@@ -169,9 +131,17 @@ def main() -> int:
     parser.add_argument("--saga-root", type=Path, required=True)
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--classes", nargs="+", default=["book", "cup", "phone", "socket", "switch"])
+    parser.add_argument("--classes", nargs="+", default=None,
+                        help="candidate classes; default: the prior-defined small-object "
+                             "channel (prior mean OBB diagonal <= the small threshold)")
+    parser.add_argument("--channel-prior", type=Path,
+                        default=Path("configs/baseline/metric-priors-train-v2.json"),
+                        help="true prior that defines the channel (kept fixed in controls)")
     parser.add_argument("--all-small-classes", action="store_true",
-                        help="also form candidates for every class that has a small GT object")
+                        help="DIAGNOSTIC ONLY (reads GT): also form candidates for every "
+                             "class that has a small GT object in the scene")
+    parser.add_argument("--write-candidates", type=Path, default=None,
+                        help="directory for per-scene candidate npz (members, scores, prior)")
     parser.add_argument("--propagate", choices=("none", "knn"), default="knn")
     parser.add_argument("--k", type=int, default=8)
     parser.add_argument("--radius", type=float, default=0.05)
@@ -197,6 +167,11 @@ def main() -> int:
     if args.prior_path is not None:
         priors = PriorTable(args.prior_path, tuple(saga20), args.prior_mode, args.prior_seed,
                             gate="range", tau=args.tau)
+    if args.classes is None:
+        channel_priors = PriorTable(args.channel_prior, tuple(saga20), "prior", 0,
+                                    gate="range", tau=args.tau)
+        args.classes = small_channel_classes(channel_priors, saga20, small_diag)
+    print(f"candidate channel: {args.classes}", flush=True)
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     smalls, candidates = [], []
     for scene in scenes:
