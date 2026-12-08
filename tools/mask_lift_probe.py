@@ -127,6 +127,8 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
     best_own = np.zeros(n)
     best_view_iou = np.zeros(n)
     union_sets: list[set] = [set() for _ in range(n)]
+    cover_labels: list[dict] = [{} for _ in range(n)]
+    cover_ratio = np.full(n, np.inf)
     sizes = np.asarray([len(o["gaussians"]) for o in objects], dtype=np.int64)
     lifted_masks = lifted_touching = 0
     lifted_by_class: dict[str, int] = {}
@@ -152,6 +154,13 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
             if n:
                 coverage = np.where(visible >= args.min_visible, hit / np.maximum(visible, 1), 0.0)
                 best_any = np.maximum(best_any, coverage)
+                mask_area = int(mask.sum())
+                for k in np.nonzero(coverage >= 0.5)[0]:
+                    key = f"{classes_32[int(label)]}"
+                    cover_labels[k][key] = cover_labels[k].get(key, 0) + 1
+                    # how much bigger than the object is the covering mask?
+                    ratio = mask_area / max(int(visible[k]), 1)
+                    cover_ratio[k] = min(cover_ratio[k], ratio)
             lifted = None
             if name in lift_classes:
                 lifted = torch.unique(safe[mask & valid]).numpy()
@@ -193,6 +202,8 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
             "best_cover_own": round(float(best_own[k]), 3), "l1": verdict,
             "lift_best_view_iou": round(float(best_view_iou[k]), 4),
             "lift_union_iou": round(float(union_iou), 4),
+            "covering_labels": dict(sorted(cover_labels[k].items(), key=lambda kv: -kv[1])[:5]),
+            "tightest_cover_area_ratio": None if not np.isfinite(cover_ratio[k]) else round(float(cover_ratio[k]), 2),
         })
     torch.cuda.empty_cache()
     return {"records": records, "lifted_masks": lifted_masks,
