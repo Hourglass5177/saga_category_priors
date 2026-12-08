@@ -133,6 +133,21 @@ def _vote_row(
     return ratio
 
 
+PROMPT_SYNONYMS = {"flower": "plant", "foliage": "plant", "lighting": "lamp"}
+
+
+def merge_synonym_votes(ratios, class_names: Sequence[str]) -> np.ndarray:
+    """Add the votes of prompt synonyms to their SAGA20 class (flower, foliage -> plant;
+    lighting -> lamp); without it an instance voted "flower" is dropped at export."""
+    classes = tuple(str(value) for value in class_names)
+    merged = np.asarray(ratios, dtype=np.float64).copy()
+    for alias, target in PROMPT_SYNONYMS.items():
+        if alias in classes and target in classes:
+            merged[classes.index(target)] += merged[classes.index(alias)]
+            merged[classes.index(alias)] = 0.0
+    return merged
+
+
 def finalize_prediction(
     *,
     point_labels: Any,

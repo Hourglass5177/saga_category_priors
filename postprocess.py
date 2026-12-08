@@ -283,6 +283,48 @@ def cluster_other_classes(
     return output, instance_to_class
 
 
+def _add_gvote_candidates(output: dict, xyz: np.ndarray, gaussian_votes, args):
+    """Form, gate and merge the per-Gaussian 2D-vote candidates (``category_priors.gvote``)."""
+    from collections import Counter
+
+    from category_priors.evaluation_strata import load_evaluation_strata
+    from category_priors.gvote import (GvoteParams, build_candidates, merge_scene,
+                                       small_channel_classes, spread_votes)
+    from category_priors.size_prior import PriorTable
+
+    saga20 = [name.lower() for name in SAGA20_CLASSES]
+    prior_path = Path(args.gvote_prior_path or DEFAULT_PRIOR_PATH)
+    true_prior = PriorTable(prior_path, tuple(saga20), "prior", 0, gate="range",
+                            tau=args.gvote_tau)
+    channel = small_channel_classes(true_prior, saga20,
+                                    load_evaluation_strata().small_diagonal_threshold_m)
+    mode = args.gvote_candidates
+    priors = None
+    if mode in ("prior", "shuffle", "agnostic"):
+        priors = true_prior if mode == "prior" else PriorTable(
+            prior_path, tuple(saga20), mode, args.gvote_seed, gate="range", tau=args.gvote_tau)
+    params = GvoteParams()
+    ids, seen, hits = gaussian_votes.arrays()
+    count = len(xyz)
+    ratio = spread_votes(xyz, ids, seen, hits, count, params.min_seen, params.propagate,
+                         params.k, params.radius)
+    seen_all = np.zeros(count, dtype=np.int64)
+    seen_all[ids] = seen
+    candidates = build_candidates(xyz, ratio, seen_all, channel, saga20, params, priors)
+    merged, records = merge_scene(
+        output, xyz.astype(np.float32), candidates,
+        gate="none" if priors is None else "prior", take=args.gvote_take,
+        score_rule=args.gvote_score, rank=args.gvote_rank, dedup_iou=0.5, min_points=10,
+        channel=set(channel))
+    trace = {"mode": mode, "seed": args.gvote_seed, "tau": args.gvote_tau,
+             "prior_path": str(prior_path), "channel": channel,
+             "pairing": getattr(priors, "pairing", None), "candidates": len(candidates),
+             "prior_kept": sum(c["prior_keep"] for c in candidates),
+             "take": args.gvote_take, "score": args.gvote_score, "rank": args.gvote_rank,
+             "outcome": dict(Counter(r["result"] for r in records)), "records": records}
+    return merged, trace
+
+
 def _load_cameras(args):
     binary_extrinsics = os.path.join(args.sparse_path, "images.bin")
     binary_intrinsics = os.path.join(args.sparse_path, "cameras.bin")
@@ -327,6 +369,7 @@ def _write_stage_trace(
     vote_histogram_33: Mapping[int, np.ndarray],
     vote_ratios_32: Mapping[int, np.ndarray],
     size_prior: Mapping | None = None,
+    gvote: Mapping | None = None,
 ) -> None:
     destination = Path(path).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -367,6 +410,8 @@ def _write_stage_trace(
     }
     if size_prior is not None:
         metadata["size_prior"] = size_prior
+    if gvote is not None:
+        metadata["gvote"] = gvote
     metadata_destination = destination.with_suffix(".json")
     metadata_temporary = metadata_destination.with_name(
         metadata_destination.name + ".part"
@@ -443,6 +488,24 @@ def main() -> None:
     parser.add_argument(
         "--size_prior_tau", "--size-prior-tau", dest="size_prior_tau", type=float, default=2.0,
     )
+    # export fix and 2D-vote small-object candidates (ledger 1.4/1.5); all off by default
+    parser.add_argument("--merge-synonyms", dest="merge_synonyms", action="store_true",
+                        help="add flower/foliage votes to plant and lighting to lamp before export")
+    parser.add_argument("--export-low-threshold", dest="export_low_threshold", type=float,
+                        default=None, help="export threshold (default: --label_threshold)")
+    parser.add_argument("--gvote-candidates", dest="gvote_candidates",
+                        choices=("off", "prior", "none", "shuffle", "agnostic"), default="off",
+                        help="add per-Gaussian 2D-vote candidates of the prior-defined small "
+                             "channel; prior/shuffle/agnostic gate them by size, none keeps all")
+    parser.add_argument("--gvote-prior-path", dest="gvote_prior_path", default=None)
+    parser.add_argument("--gvote-tau", dest="gvote_tau", type=float, default=3.0)
+    parser.add_argument("--gvote-seed", dest="gvote_seed", type=int, default=0)
+    parser.add_argument("--gvote-take", dest="gvote_take", choices=("background", "host"),
+                        default="background")
+    parser.add_argument("--gvote-score", dest="gvote_score", choices=("s1", "s2", "s3"),
+                        default="s1")
+    parser.add_argument("--gvote-rank", dest="gvote_rank", choices=("append", "mixed"),
+                        default="append")
     args = parser.parse_args(sys.argv[1:])
 
     if args.min_cluster_size <= 0:
@@ -649,9 +712,18 @@ def main() -> None:
     label_sets: dict[str, torch.Tensor | np.ndarray] = {"prediction": point_labels}
     if candidate_bank is not None:
         label_sets["candidate_bank"] = candidate_bank.branch_full_labels
+    gaussian_votes = None
+    if args.gvote_candidates != "off":
+        from category_priors.gvote import GaussianVoteAccumulator, label_to_saga20
+
+        saga20_names = [name.lower() for name in SAGA20_CLASSES]
+        gaussian_votes = GaussianVoteAccumulator(
+            int(point_xyz.shape[0]), label_to_saga20(args.classes, saga20_names),
+            len(saga20_names))
     ratios, raw_votes = compute_instance_vote_evidence(
         label_sets=label_sets, camera_list=camera_list, gs_model=gs_model,
         args=args, bg_color=bg_color, update_progress=True,
+        gaussian_votes=gaussian_votes,
     )
     instance_ratio = ratios["prediction"]
     if candidate_bank is not None:
@@ -671,14 +743,21 @@ def main() -> None:
             save_candidate_bank(candidate_bank, args.candidate_bank_path)
             print(f"CandidateBank saved to {args.candidate_bank_path}")
 
+    export_ratio = instance_ratio
+    if args.merge_synonyms:
+        from category_priors.prediction_finalization import merge_synonym_votes
+
+        export_ratio = {key: merge_synonym_votes(row, args.classes)
+                        for key, row in instance_ratio.items()}
     finalized = finalize_prediction(
         point_labels=point_labels,
         xyz_scene=point_xyz,
         is_big_gaussian=is_big_gaussian,
-        vote_ratios_by_raw=instance_ratio,
+        vote_ratios_by_raw=export_ratio,
         class_names=args.classes,
         selected_classes=DEFAULT_SELECTED_CLASSES,
-        label_threshold=args.label_threshold,
+        label_threshold=(args.label_threshold if args.export_low_threshold is None
+                         else args.export_low_threshold),
     )
     contracted = finalized.contracted
     raw_instances = dict(finalized.raw_instances)
@@ -717,6 +796,11 @@ def main() -> None:
             "records": size_prior_records,
         }
 
+    gvote_trace = None
+    if gaussian_votes is not None:
+        output, gvote_trace = _add_gvote_candidates(output, point_xyz.numpy(), gaussian_votes, args)
+        print(f"gvote candidates: {gvote_trace['outcome']}")
+
     if args.stage_trace_path:
         _write_stage_trace(
             args.stage_trace_path,
@@ -735,6 +819,7 @@ def main() -> None:
             vote_histogram_33=raw_votes["prediction"],
             vote_ratios_32=instance_ratio,
             size_prior=size_prior_trace,
+            gvote=gvote_trace,
         )
 
     write_prediction_output_atomic(args.json_path, output)

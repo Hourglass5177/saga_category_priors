@@ -100,6 +100,7 @@ def compute_instance_vote_evidence(
     args,
     bg_color: torch.Tensor,
     update_progress: bool,
+    gaussian_votes=None,
 ) -> tuple[
     dict[str, dict[int, np.ndarray]],
     dict[str, dict[int, np.ndarray]],
@@ -145,6 +146,8 @@ def compute_instance_vote_evidence(
         if gaussian_count <= 0:
             raise ValueError("RGB Gaussian model is empty")
         safe_contributor = contributor.clamp(min=0, max=gaussian_count - 1)
+        if gaussian_votes is not None:
+            gaussian_votes.add(safe_contributor, valid, masks, labels_2d)
         background = torch.ones(expected_shape, dtype=torch.bool)
         for mask in masks:
             background &= ~mask

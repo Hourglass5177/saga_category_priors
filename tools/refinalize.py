@@ -36,16 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PLY = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
-SYNONYMS = {"flower": "plant", "foliage": "plant", "lighting": "lamp"}
-
-
-def merge_synonym_votes(ratios: np.ndarray, classes: tuple[str, ...]) -> np.ndarray:
-    merged = np.asarray(ratios, dtype=np.float64).copy()
-    for alias, target in SYNONYMS.items():
-        if alias in classes and target in classes:
-            merged[classes.index(target)] += merged[classes.index(alias)]
-            merged[classes.index(alias)] = 0.0
-    return merged
+from category_priors.prediction_finalization import merge_synonym_votes  # noqa: E402,F401
 
 
 def refinalize_scene(scene: str, args, priors, classes: tuple[str, ...], saga20: tuple[str, ...]):

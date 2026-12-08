@@ -73,3 +73,23 @@ def test_candidate_file_round_trip(tmp_path):
     assert [c["class"] for c in back] == ["cup", "book"]
     assert back[0]["members"].tolist() == [3, 1, 2] and back[1]["prior_excess"] is None
     assert back[1]["prior_keep"] is False
+
+
+def test_accumulator_unions_masks_per_class_and_counts_pixels():
+    import torch
+
+    from category_priors.gvote import GaussianVoteAccumulator, label_to_saga20
+
+    saga = ["plant", "cup"]
+    mapping = label_to_saga20(("flower", "cup", "wall"), saga)
+    assert mapping == [0, 1, -1]
+    acc = GaussianVoteAccumulator(4, mapping, 2)
+    contributor = torch.tensor([[0, 0, 1], [2, 3, 3]])
+    valid = torch.tensor([[True, True, True], [True, True, False]])
+    cup_a = torch.tensor([[True, True, False], [False, False, False]])
+    cup_b = torch.tensor([[True, False, False], [False, True, False]])  # overlaps cup_a
+    wall = torch.ones(2, 3, dtype=torch.bool)
+    acc.add(contributor, valid, torch.stack([cup_a, cup_b, wall]), torch.tensor([1, 1, 2]))
+    ids, seen, hits = acc.arrays()
+    assert ids.tolist() == [0, 1, 2, 3] and seen.tolist() == [2, 1, 1, 1]
+    assert hits[:, 1].tolist() == [2, 0, 0, 1] and hits[:, 0].sum() == 0
