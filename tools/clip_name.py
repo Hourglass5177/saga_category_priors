@@ -113,6 +113,10 @@ def main() -> int:
     parser.add_argument("--predictions", type=Path, default=None,
                         help="prediction directory used by --mode pred/candidate")
     parser.add_argument("--min-support", type=int, default=100)
+    parser.add_argument("--max-score", type=float, default=None,
+                        help="--mode candidate: only name instances whose score is below this")
+    parser.add_argument("--other-class", action="store_true",
+                        help="add a generic 'other object' text class next to the taxonomy")
     parser.add_argument("--save-scores", action="store_true",
                         help="store the full class cosine vector, needed for prior fusion")
     parser.add_argument("--scores-out", type=Path, default=None,
@@ -155,6 +159,10 @@ def main() -> int:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, _ = clip.load("ViT-B/32", device=device, download_root=str(ROOT.parent / "models/clip"))
     canonical = [str(name) for name in load_taxonomy().canonical_classes]
+    taxonomy_classes = list(canonical)
+    if args.other_class:
+        canonical.append("object")
+        PROMPTS.setdefault("object", "a photo of an object")
     # ensembling a few templates per class is the cheapest accuracy win in CLIP naming: a single
     # prompt is sensitive to wording, and averaging keeps the text side stable across classes
     templates = ("a photo of a {}", "a photo of the {} in a room", "a small {}",
@@ -171,6 +179,7 @@ def main() -> int:
         text = torch.stack(stacked)
 
     scenes = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
+    resolution_scales: set = set()
     rows = []
     for scene in scenes:
         root = args.saga_root / scene
@@ -250,6 +259,8 @@ def main() -> int:
                 if len(members) < args.min_support:
                     continue
                 entry = payload.get("instances", {}).get(str(pid), {})
+                if args.max_score is not None and float(entry.get("score", 1.0)) >= args.max_score:
+                    continue
                 work.append((int(pid), str(entry.get("class", "")),
                              entry.get("rescue_blob"), members))
 
@@ -257,6 +268,7 @@ def main() -> int:
             row = {"scene": scene, "instance": int(instance)}
             if args.mode == "candidate":
                 row["pred_class"] = name
+                row["score"] = float(payload["instances"][str(instance)].get("score", 1.0))
                 row["rescue_blob"] = blob
             else:
                 row["gt_class"] = name
@@ -292,6 +304,19 @@ def main() -> int:
                 if photo is None:
                     continue
                 top, left, bottom, right = crop_box(mask, args.margin, args.minimum)
+                if photo.shape[:2] != mask.shape:
+                    # the photograph can be larger than the training resolution: map the
+                    # render-space box (and mask) into photo pixels instead of cutting the
+                    # same pixel indices out of a differently sized image
+                    sy, sx = photo.shape[0] / mask.shape[0], photo.shape[1] / mask.shape[1]
+                    resolution_scales.add((round(sy, 3), round(sx, 3)))
+                    rows_index = np.minimum((np.arange(photo.shape[0]) / sy).astype(int),
+                                            mask.shape[0] - 1)
+                    cols_index = np.minimum((np.arange(photo.shape[1]) / sx).astype(int),
+                                            mask.shape[1] - 1)
+                    mask = mask[rows_index][:, cols_index]
+                    top, bottom = int(top * sy), int(bottom * sy)
+                    left, right = int(left * sx), int(right * sx)
                 if bottom - top < 16 or right - left < 16:
                     continue
                 crop = Image.fromarray(photo[top:bottom, left:right]).resize(
@@ -341,6 +366,9 @@ def main() -> int:
             pooled = pooled / pooled.norm()
             similarity = (text @ pooled).float().detach().cpu().numpy()
             order = np.argsort(-similarity)
+            logits = 100.0 * similarity
+            probs = np.exp(logits - logits.max())
+            probs = probs / probs.sum()
             # per-view votes: how often the individual view agrees with the pooled top-1, which
             # is what the stability confidence measures downstream
             per_view = []
@@ -353,6 +381,7 @@ def main() -> int:
                 "clip_top1": canonical[int(order[0])],
                 "top3": [[canonical[int(i)], round(float(similarity[i]), 4)]
                          for i in order[:3]],
+                "probs": [round(float(value), 5) for value in probs],
                 "views": len(used), "view_names": [name_ for name_, _ in used],
                 "view_votes": per_view,
                 "scores": [round(float(value), 5) for value in similarity]
@@ -383,6 +412,10 @@ def main() -> int:
             "bg_weight": args.bg_weight,
             "iso": args.iso,
             "save_scores": save_scores,
+            "max_score": args.max_score,
+            "other_class": args.other_class,
+            "taxonomy_classes": taxonomy_classes,
+            "photo_to_render_scales": sorted(resolution_scales),
         },
     }
     if args.mode != "candidate":
