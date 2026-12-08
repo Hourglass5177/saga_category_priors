@@ -1,0 +1,117 @@
+{
+ "mode": "prior",
+ "seed": 0,
+ "classes": [
+  "book",
+  "cup",
+  "phone",
+  "socket",
+  "switch"
+ ],
+ "label_threshold": 0.3,
+ "chi2_95": 7.814727903251178,
+ "predictions": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/b0",
+ "priors": "/mnt/data/3dgs-research/project/work/scale/saga-restart/configs/baseline/metric-priors-train-v2.json",
+ "scenes_missing": [],
+ "classes_without_prior": [],
+ "pairing": null,
+ "pooled_samples": null,
+ "rescored": 5,
+ "dropped": 2,
+ "dropped_by_class": {
+  "book": 0,
+  "cup": 0,
+  "phone": 0,
+  "socket": 2,
+  "switch": 0
+ },
+ "rescored_by_class": {
+  "book": 1,
+  "cup": 2,
+  "phone": 0,
+  "socket": 2,
+  "switch": 0
+ },
+ "records": [
+  {
+   "scene": "66ba53719a",
+   "id": 8,
+   "class": "book",
+   "support": 6325,
+   "extents_m": [
+    0.3352,
+    0.2546,
+    0.0596
+   ],
+   "d2": 4.351,
+   "weight": 1.0,
+   "score": 0.47153894564882637,
+   "new_score": 0.471539,
+   "dropped": false
+  },
+  {
+   "scene": "909a9ea5fc",
+   "id": 3,
+   "class": "socket",
+   "support": 6752,
+   "extents_m": [
+    0.3239,
+    0.15,
+    0.1271
+   ],
+   "d2": 12.583,
+   "weight": 0.0922,
+   "score": 0.42848610874976567,
+   "new_score": 0.039497,
+   "dropped": true
+  },
+  {
+   "scene": "909a9ea5fc",
+   "id": 4,
+   "class": "socket",
+   "support": 6350,
+   "extents_m": [
+    0.344,
+    0.2312,
+    0.1285
+   ],
+   "d2": 11.557,
+   "weight": 0.154,
+   "score": 0.34102563369244715,
+   "new_score": 0.052511,
+   "dropped": true
+  },
+  {
+   "scene": "928c9da20c",
+   "id": 2,
+   "class": "cup",
+   "support": 2671,
+   "extents_m": [
+    0.1294,
+    0.1194,
+    0.0977
+   ],
+   "d2": 1.119,
+   "weight": 1.0,
+   "score": 0.9159078964189832,
+   "new_score": 0.915908,
+   "dropped": false
+  },
+  {
+   "scene": "928c9da20c",
+   "id": 5,
+   "class": "cup",
+   "support": 4155,
+   "extents_m": [
+    0.1984,
+    0.0956,
+    0.0907
+   ],
+   "d2": 4.964,
+   "weight": 1.0,
+   "score": 0.5500907141679037,
+   "new_score": 0.550091,
+   "dropped": false
+  }
+ ]
+}
