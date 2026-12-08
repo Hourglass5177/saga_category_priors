@@ -37,81 +37,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 PLY = "output_models/point_cloud/iteration_30000/scene_point_cloud.ply"
-APPEND_LOW, APPEND_HIGH = 0.05, 0.2
 
-
-def merge_scene(output: dict, xyz: np.ndarray, candidates: list[dict], *, gate: str,
-                take: str, score_rule: str, rank: str, dedup_iou: float, min_points: int,
-                channel: set[str]) -> tuple[dict, list[dict]]:
-    from category_priors.gvote import candidate_score
-    from category_priors.prediction_contract import normalize_prediction
-    from category_priors.prediction_finalization import oriented_bbox_by_raw
-
-    labels = np.asarray(output["point_labels"], dtype=np.int64).copy()
-    instances = {int(k): dict(v) for k, v in output["instances"].items()}
-    is_big = np.asarray(output["is_big_gaussian"], dtype=bool)
-    owners_all, counts_all = np.unique(labels[labels >= 0], return_counts=True)
-    sizes = {int(k): int(v) for k, v in zip(owners_all, counts_all)}
-    protected = {key for key, meta in instances.items()
-                 if str(meta.get("class", "")).lower() in channel}
-
-    pool = [c for c in candidates if gate == "none" or c["prior_keep"]]
-    for c in pool:
-        c["score_raw"] = candidate_score(c, score_rule)
-    pool.sort(key=lambda c: -c["score_raw"])
-    next_id = max(instances, default=-1) + 1
-    records, added = [], {}
-    for c in pool:
-        members = c["members"]
-        current = labels[members]
-        record = {"class": c["class"], "support": int(len(members)),
-                  "score_raw": round(c["score_raw"], 4)}
-        owners, counts = np.unique(current[current >= 0], return_counts=True)
-        duplicate = False
-        for owner, inter in zip(owners, counts):
-            union = len(members) + sizes.get(int(owner), 0) - int(inter)
-            if inter / union >= dedup_iou:
-                duplicate = True
-                break
-        if duplicate:
-            record["result"] = "duplicate"
-            records.append(record)
-            continue
-        if take == "background":
-            free = current == -1
-        else:
-            blocked = np.asarray(sorted(protected | set(added)), dtype=np.int64)
-            free = (current == -1) | ((current >= 0) & ~np.isin(current, blocked))
-        chosen = members[free]
-        if len(chosen) < min_points:
-            record["result"] = "too_few"
-            records.append(record)
-            continue
-        previous = labels[chosen]
-        for owner, lost in zip(*np.unique(previous[previous >= 0], return_counts=True)):
-            sizes[int(owner)] -= int(lost)
-        labels[chosen] = next_id
-        sizes[next_id] = int(len(chosen))
-        score = c["score_raw"] if rank == "mixed" else \
-            APPEND_LOW + (APPEND_HIGH - APPEND_LOW) * min(max(c["score_raw"], 0.0), 0.999999)
-        added[next_id] = {"class": c["class"], "score": float(score)}
-        record.update({"result": "added", "points": int(len(chosen)), "id": next_id})
-        records.append(record)
-        next_id += 1
-
-    if added:
-        bbox = oriented_bbox_by_raw(labels, xyz, is_big)
-        for key, meta in added.items():
-            meta["bbox"] = list(bbox[key])
-            instances[key] = meta
-    # an instance that lost all its points to candidates disappears in normalisation
-    contracted = normalize_prediction(labels, {str(k): v for k, v in instances.items()})
-    merged = {"point_labels": contracted.point_labels.tolist(),
-              "is_big_gaussian": output["is_big_gaussian"],
-              "is_transparent_gaissian": output["is_transparent_gaissian"],
-              "instances": contracted.instances,
-              "prediction_contract": contracted.audit}
-    return merged, records
+from category_priors.gvote import APPEND_HIGH, APPEND_LOW, merge_scene  # noqa: E402,F401
 
 
 def main() -> int:

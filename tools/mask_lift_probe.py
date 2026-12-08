@@ -27,6 +27,7 @@ and per scene the load of lifted small-class masks that touch no small GT object
 from __future__ import annotations
 
 import json
+import os
 import sys
 from argparse import ArgumentParser
 from pathlib import Path
@@ -73,6 +74,33 @@ def small_objects(scene: str, gt_dir: Path, xyz: np.ndarray, radius: float,
                 objects.append({"class": class_name, "gt_instance": int(instance_id),
                                 "gaussians": gaussians, "small": bool(small)})
     return objects
+
+
+def metric_size_ok(mask, valid, safe, xyz, camera, priors, name) -> bool:
+    """Is the mask's metric size (box diagonal in pixels x median depth of its strongest
+    Gaussians / focal length) within the class prior's diagonal range [d / tau, d * tau]?"""
+    import math
+
+    import torch
+
+    if name is None or name not in priors.table:
+        return True
+    ids = safe[mask & valid]
+    if ids.numel() < 3:
+        return False
+    points = torch.from_numpy(xyz[ids.numpy()]).float()
+    view = camera.world_view_transform.detach().cpu().float()
+    depth = (torch.cat([points, torch.ones(len(points), 1)], 1) @ view)[:, 2]
+    depth = float(depth.median())
+    if depth <= 0:
+        return False
+    rows = torch.nonzero(mask.any(dim=1)).flatten()
+    cols = torch.nonzero(mask.any(dim=0)).flatten()
+    diag_px = math.hypot(float(rows.max() - rows.min() + 1), float(cols.max() - cols.min() + 1))
+    focal = camera.image_width / (2.0 * math.tan(camera.FoVx / 2.0))
+    size = diag_px * depth / focal
+    prior_diag = float(np.linalg.norm(np.exp(priors.table[name][0])))
+    return abs(math.log(size / prior_diag)) <= math.log(priors.tau)
 
 
 def probe_scene(scene: str, args, saga20: list[str], small_diag: float) -> dict:
@@ -142,16 +170,49 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
     seen = torch.zeros(count, dtype=torch.int32)
     hits = torch.zeros(count * n_cls, dtype=torch.int32)
 
+    extra_args = None
+    extra_stats = {"loaded": 0, "kept": 0}
+    size_prior = None
+    if args.extra_masks is not None:
+        import copy
+
+        extra_args = copy.copy(run_args)
+        extra_args.masks_path = str(args.extra_masks / scene / "masks")
+        extra_args.labels_path = str(args.extra_masks / scene / "labels")
+        if args.extra_size_check != "off":
+            from category_priors.size_prior import PriorTable
+
+            size_prior = PriorTable(args.extra_prior_path, tuple(saga20), args.extra_size_check,
+                                    args.extra_prior_seed, gate="range", tau=args.extra_tau)
+
     for camera in cameras:
         loaded = load_mask_and_labels(run_args, camera)
-        if loaded is None:
+        extra = None
+        if extra_args is not None and os.path.isfile(os.path.join(extra_args.labels_path,
+                                                                   f"{camera.image_name}.pt")):
+            extra = load_mask_and_labels(extra_args, camera)
+        if loaded is None and extra is None:
             continue
-        masks, labels = loaded
         with torch.no_grad():
             render = render_with_max_contributor(camera, gs_model, run_args, bg)
         contributor = render["max_contributor"].detach().cpu().long()
         valid = (contributor >= 0) & (contributor < count) & (render["max_contribute"].detach().cpu() > 0)
         safe = contributor.clamp(0, count - 1)
+        if loaded is None:
+            loaded = (torch.zeros((0, *contributor.shape), dtype=torch.bool),
+                      torch.zeros(0, dtype=torch.long))
+        masks, labels = loaded
+        if extra is not None:
+            extra_masks, extra_labels = extra
+            extra_stats["loaded"] += len(extra_labels)
+            keep = [i for i in range(len(extra_labels))
+                    if size_prior is None or metric_size_ok(
+                        extra_masks[i], valid, safe, xyz, camera, size_prior,
+                        class_of_label(int(extra_labels[i]), classes_32, saga20))]
+            extra_stats["kept"] += len(keep)
+            if keep:
+                masks = torch.cat([masks, extra_masks[keep]])
+                labels = torch.cat([labels.long(), extra_labels[keep].long()])
         pixel_owner = torch.where(valid, owner_t[safe], torch.full_like(safe, -1))
         visible_ids = safe[valid]
         seen.index_add_(0, visible_ids, torch.ones_like(visible_ids, dtype=torch.int32))
@@ -242,7 +303,7 @@ def _probe(scene, args, saga20, small_diag, base, masks_dir) -> dict:
             "gvote_component_iou": round(float(component_iou[k]), 4),
         })
     torch.cuda.empty_cache()
-    return {"records": records, "lifted_masks": lifted_masks,
+    return {"records": records, "extra_masks": extra_stats, "lifted_masks": lifted_masks,
             "lifted_masks_touching_small_gt": lifted_touching,
             "lifted_by_class": lifted_by_class, "components": components}
 
@@ -336,6 +397,14 @@ def main() -> int:
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--min-vertices", type=int, default=100)
     parser.add_argument("--min-visible", type=int, default=20)
+    parser.add_argument("--extra-masks", type=Path, default=None,
+                        help="root of additional per-scene masks/labels (tools/zoom_detect.py)")
+    parser.add_argument("--extra-size-check", choices=("off", "prior", "shuffle", "agnostic"),
+                        default="off", help="metric-size check of the extra masks by class prior")
+    parser.add_argument("--extra-prior-path", type=Path,
+                        default=Path("configs/baseline/metric-priors-train-v2.json"))
+    parser.add_argument("--extra-prior-seed", type=int, default=0)
+    parser.add_argument("--extra-tau", type=float, default=3.0)
     parser.add_argument("--save-votes", type=Path, default=None,
                         help="directory for per-scene per-Gaussian vote arrays (npz)")
     parser.add_argument("--min-seen", type=int, default=3,
