@@ -21,6 +21,11 @@ where it stops being formed is its loss point; an object never formed is attribu
     absorbed      a single label covers >= 50 % of its vertices (host)
     scattered     otherwise (split across labels / background)
 
+``--semantic`` asks why the semantic other_classes branch (B1) did not form it: share of
+the object's Gaussians whose semantic feature passes the branch's class selection
+(cosine >= 0.7 to the class text feature), the size of that class selection in the scene,
+and the object's expected share of the branch's 5000-point HDBSCAN sample.
+
 ``--features`` additionally measures, at gate scales q in [0, 1] (quantile space; the
 pipeline queries q = 1.0), how separable the object's Gaussians are from Gaussians within
 ``--ring`` metres of it: AUC of cosine similarity to the object's mean feature. This tests
@@ -106,11 +111,11 @@ def scale_separability(features: np.ndarray, gate_weight: np.ndarray, gate_bias:
     return result
 
 
-def load_features(path: Path) -> np.ndarray:
+def load_features(path: Path, prefix: str = "f_") -> np.ndarray:
     from plyfile import PlyData
 
     vertex = PlyData.read(str(path))["vertex"]
-    names = sorted((p.name for p in vertex.properties if p.name.startswith("f_")),
+    names = sorted((p.name for p in vertex.properties if p.name.startswith(prefix)),
                    key=lambda name: int(name.split("_")[-1]))
     return np.column_stack([np.asarray(vertex[name], dtype=np.float32) for name in names])
 
@@ -155,6 +160,21 @@ def analyse_scene(scene: str, args, taxonomy, small_diag: float) -> list[dict]:
         gate_w = state["0.weight"].numpy().astype(np.float64)
         gate_b = state["0.bias"].numpy().astype(np.float64)
 
+    semantic = None
+    if args.semantic:
+        from postprocess import DEFAULT_CLASSES, DEFAULT_OTHER_CLASSES
+        import torch
+
+        sem = load_features(args.work / scene / "contrastive_feature_point_cloud.ply", prefix="sf_")
+        sem /= np.maximum(np.linalg.norm(sem, axis=1, keepdims=True), 1e-12)
+        label_features = torch.load(args.work / scene / "labels" / "label_features.pt",
+                                    map_location="cpu").float().numpy()
+        semantic = {}
+        for name in DEFAULT_OTHER_CLASSES:
+            if name in DEFAULT_CLASSES:
+                similarity = sem @ label_features[list(DEFAULT_CLASSES).index(name)]
+                semantic[name] = similarity >= args.branch_similarity
+
     names = [name.lower() for name in taxonomy.canonical_classes]
     records = []
     for class_id, class_name in enumerate(names):
@@ -196,6 +216,14 @@ def analyse_scene(scene: str, args, taxonomy, small_diag: float) -> list[dict]:
             }
             record["verdict"] = classify(stages, host_fraction, expected,
                                          args.min_cluster_size)
+            if semantic is not None and class_name in semantic and support:
+                chosen = semantic[class_name]
+                selected = int(chosen.sum())
+                on_object = int(chosen[gaussians].sum())
+                record["branch_selected_frac"] = round(on_object / support, 3)
+                record["branch_class_selected"] = selected
+                record["branch_expected_samples"] = round(
+                    on_object * min(1.0, args.branch_sample_num / max(selected, 1)), 2)
             if features is not None and support >= 5:
                 centre = xyz[gaussians].mean(axis=0)
                 extent = np.linalg.norm(xyz[gaussians] - centre, axis=1).max()
@@ -228,6 +256,15 @@ def summarise(records: list[dict]) -> dict:
         summary["auc_at_1_below_0p7"] = sum(r["separability_auc"]["1.00"] < 0.7 for r in with_auc)
         summary["auc_best_below_0p7"] = sum(max(r["separability_auc"].values()) < 0.7
                                             for r in with_auc)
+    with_branch = [r for r in records if "branch_selected_frac" in r]
+    if with_branch:
+        summary["branch"] = {
+            "objects": len(with_branch),
+            "selected_frac_ge_0p5": sum(r["branch_selected_frac"] >= 0.5 for r in with_branch),
+            "selected_frac_lt_0p1": sum(r["branch_selected_frac"] < 0.1 for r in with_branch),
+            "expected_samples_ge_5": sum(r["branch_expected_samples"] >= 5 for r in with_branch),
+            "median_class_selected": int(np.median([r["branch_class_selected"] for r in with_branch])),
+        }
     for bucket, (low, high) in {"<300": (0, 300), "300-1500": (300, 1500),
                                 ">=1500": (1500, 10 ** 9)}.items():
         members = [r for r in records if low <= r["gaussians"] < high]
@@ -248,14 +285,17 @@ def main() -> int:
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--features", action="store_true")
+    parser.add_argument("--semantic", action="store_true")
+    parser.add_argument("--branch-similarity", type=float, default=0.7)
+    parser.add_argument("--branch-sample-num", type=int, default=5000)
     parser.add_argument("--ring", type=float, default=0.3)
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--min-region-size", type=int, default=100)
     parser.add_argument("--sample-num", type=int, default=10000)
     parser.add_argument("--min-cluster-size", type=int, default=10)
     args = parser.parse_args()
-    if args.features and args.work is None:
-        parser.error("--features needs --work")
+    if (args.features or args.semantic) and args.work is None:
+        parser.error("--features/--semantic need --work")
 
     from category_priors.evaluation_strata import load_evaluation_strata
     from category_priors.taxonomy import load_taxonomy
