@@ -24,6 +24,8 @@
 
 **第 1 步修复后（2026-12-08，结论账本 §1.2）**：`run_pipeline.sh --rotate none --label-mode span`（自适应特征预算 `--feature-iterations 0`）。ScanNet 48 场景 t1 B0：总体 11.86 / 34.88 / 48.61，AP_small 5.48 / 15.51 / 22.92，小档点级召回 42.2%；同日同机老师原第 1 步对照 t0 B0：6.19 / 14.33 / 17.98，AP_small 1.51 / 3.96 / 5.33。**今后以 t1 为新起点**，先验方法在 t1 B1 上比较。ScanNet++ 10 场景小物体仍基本未形成（点级召回 < 9%）。类别尺寸先验已接入 `postprocess.py --size-prior`（默认 off）：能删杂点、提精度，但预注册判据未通过、AP 不升（结论账本 §1.3），**当前最佳仍是 t1 B0**。任务生成 `tools/make_teacher_jobs.py` + `tools/gpu_queue.py`。
 
+**小物体丢失漏斗（2026-12-08，结论账本 §1.4）**：ScanNet 小物体 48% 形成、37% 因 1 万点均匀抽样没抽到、11% 在导出丢（含同义词分票 bug）；ScanNet++ 87% 没抽到，瓶颈在重建（物体只有几十个高斯）和 2D 检出。查询尺度对特征可分性无影响。"2D 逐高斯投票 + kNN 扩散 + 3D 连通"候选配合类别尺寸先验（v2，τ=3）在 dev 上可补回基线漏掉的小物体（ScanNet 11 个、ScanNet++ 10 个），且赢过 shuffle 与 agnostic 对照；尚未并入管线测 AP。工具：`tools/small_object_funnel.py`、`tools/mask_lift_probe.py`、`tools/gvote_components.py`、`tools/refinalize.py`、`tools/calibrate_size_priors.py`。
+
 复现：
 
 ```bash
