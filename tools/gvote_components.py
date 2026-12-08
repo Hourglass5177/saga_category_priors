@@ -109,7 +109,7 @@ def analyse_scene(scene, args, saga20, small_diag, priors):
             mask = class_mask & (gt.instance == instance_id)
             if int(mask.sum()) < args.min_vertices:
                 continue
-            objects.append({"class": name, "mask": mask,
+            objects.append({"class": name, "mask": mask, "gt_instance": int(instance_id),
                             "small": obb_diagonal(coords[mask]) <= small_diag})
 
     def vertex_iou(members: np.ndarray, gt_mask: np.ndarray) -> float:
@@ -154,7 +154,8 @@ def analyse_scene(scene, args, saga20, small_diag, priors):
                 record["prior_keep"] = bool(weight >= 0.5)
                 record["prior_excess"] = None if excess is None else round(float(excess), 3)
             candidates.append(record)
-    small_records = [{"class": o["class"], "iou": round(best_small.get(j, 0.0), 4)}
+    small_records = [{"class": o["class"], "gt_instance": o["gt_instance"],
+                      "iou": round(best_small.get(j, 0.0), 4)}
                      for j, o in enumerate(objects) if o["small"]]
     return small_records, candidates
 
