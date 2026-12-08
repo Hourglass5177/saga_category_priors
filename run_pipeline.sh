@@ -41,6 +41,7 @@ num_sampled_rays=1000
 feature_iterations=""
 size_prior="off"
 size_prior_seed=0
+postprocess_extra=()
 rotate="cw"          # grounded_SAM_masks.py --rotate (teacher default: cw)
 label_mode="phrase"  # grounded_SAM_masks.py --label_mode (teacher default: phrase)
 
@@ -83,6 +84,8 @@ Postprocess options:
   --disable-other-classes       Run the B0 global-only condition
   --size-prior MODE             Category size prior on small classes: off|prior|shuffle|agnostic (default: off)
   --size-prior-seed INT         Pairing seed for --size-prior shuffle (default: 0)
+  --postprocess-arg TOKEN       Extra token appended verbatim to postprocess.py (repeatable),
+                                e.g. --postprocess-arg --size-prior-gate --postprocess-arg range
   --stage-trace-path PATH       Optional read-only stage trace
   --candidate-bank-path PATH    Optional all-category CandidateBank capture
   --scene-scale-m-per-unit NUM  Required and positive for CandidateBank capture
@@ -375,6 +378,9 @@ run_postprocess() {
     if [[ "$size_prior" != "off" ]]; then
         postprocess_args+=(--size-prior "$size_prior" --size-prior-seed "$size_prior_seed")
     fi
+    if [[ ${#postprocess_extra[@]} -gt 0 ]]; then
+        postprocess_args+=("${postprocess_extra[@]}")
+    fi
     if [[ -n "$stage_trace_path" ]]; then
         postprocess_args+=(--stage-trace-path "$stage_trace_path")
     fi
@@ -518,6 +524,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --size-prior-seed)
             size_prior_seed="$2"
+            shift 2
+            ;;
+        --postprocess-arg)
+            postprocess_extra+=("$2")
             shift 2
             ;;
         --sam-checkpoint-path)

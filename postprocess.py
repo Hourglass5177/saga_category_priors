@@ -435,6 +435,14 @@ def main() -> None:
         "--size_prior_classes", "--size-prior-classes", dest="size_prior_classes",
         nargs="+", default=["book", "cup", "phone", "socket", "switch"],
     )
+    parser.add_argument(
+        "--size_prior_gate", "--size-prior-gate", dest="size_prior_gate",
+        choices=("chi2", "range"), default="chi2",
+        help="chi2: Mahalanobis 95%% region (2026-12-08); range: every extent within mean/tau..mean*tau",
+    )
+    parser.add_argument(
+        "--size_prior_tau", "--size-prior-tau", dest="size_prior_tau", type=float, default=2.0,
+    )
     args = parser.parse_args(sys.argv[1:])
 
     if args.min_cluster_size <= 0:
@@ -591,9 +599,11 @@ def main() -> None:
             Path(args.size_prior_path or DEFAULT_PRIOR_PATH),
             tuple(name.lower() for name in args.size_prior_classes),
             args.size_prior, args.size_prior_seed,
+            gate=args.size_prior_gate, tau=args.size_prior_tau,
         )
         print(
-            f"size prior: mode={args.size_prior} classes={args.size_prior_classes} "
+            f"size prior: mode={args.size_prior} gate={args.size_prior_gate} "
+            f"tau={args.size_prior_tau} classes={args.size_prior_classes} "
             f"missing={size_prior.missing} pairing={getattr(size_prior, 'pairing', None)}"
         )
 
@@ -698,6 +708,7 @@ def main() -> None:
         )
         size_prior_trace = {
             "mode": args.size_prior, "seed": args.size_prior_seed,
+            "gate": args.size_prior_gate, "tau": args.size_prior_tau,
             "path": str(args.size_prior_path or DEFAULT_PRIOR_PATH),
             "classes": list(args.size_prior_classes),
             "label_threshold": float(args.label_threshold),

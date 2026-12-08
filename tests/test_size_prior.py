@@ -85,3 +85,32 @@ def test_label_threshold_is_respected(tmp_path):
     lax = gate_branch_cluster(priors, "book", xyz, classes=("book",),
                               label_threshold=record["weight"] - 1e-6)
     assert strict["dropped"] and not lax["dropped"]
+
+
+def test_range_gate_reads_handwritten_table_and_canonical_names(tmp_path):
+    """dimensions_m tables (no covariance) work with the range gate; names may be canonical."""
+    path = tmp_path / "common.json"
+    path.write_text(json.dumps({"dimensions_m": {"book": [0.24, 0.17, 0.03],
+                                                 "socket": [0.08, 0.08, 0.03]}}))
+    priors = PriorTable(path, ("book", "socket"), "prior", 0, gate="range", tau=2.0)
+    assert priors.missing == []
+    inside = gate_branch_cluster(priors, "socket", _box([0, 0, 0], [0.12, 0.07, 0.04]),
+                                 classes=("socket",))
+    outside = gate_branch_cluster(priors, "socket", _box([0, 0, 0], [0.5, 0.3, 0.04]),
+                                  classes=("socket",))
+    assert inside["weight"] == 1.0 and not inside["dropped"]
+    assert outside["weight"] == 0.0 and outside["dropped"]
+    try:
+        PriorTable(path, ("book",), "prior", 0, gate="chi2")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("chi2 gate must refuse a table without covariances")
+
+
+def test_range_tau_widens_acceptance(tmp_path):
+    priors_tight = PriorTable(_prior_file(tmp_path), ("book",), "prior", 0, gate="range", tau=1.5)
+    priors_loose = PriorTable(_prior_file(tmp_path), ("book",), "prior", 0, gate="range", tau=3.0)
+    xyz = _box([0, 0, 0], np.array([0.3, 0.2, 0.05]) * 2.2)
+    assert gate_branch_cluster(priors_tight, "book", xyz, classes=("book",))["dropped"]
+    assert not gate_branch_cluster(priors_loose, "book", xyz, classes=("book",))["dropped"]
