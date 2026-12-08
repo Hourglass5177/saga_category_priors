@@ -1,0 +1,637 @@
+{
+ "options": {
+  "predictions": "/home/hust/3dgs-research/runtime/teacher/step1/spp/fix",
+  "candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-prior",
+  "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+  "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+  "output_root": "/tmp/step1w/spp/grid-host-s3-append",
+  "gate": "prior",
+  "take": "host",
+  "score": "s3",
+  "rank": "append",
+  "dedup_iou": 0.5,
+  "min_points": 10,
+  "channel": null
+ },
+ "channel": [
+  "book",
+  "cup",
+  "fan",
+  "lamp",
+  "painting",
+  "phone",
+  "plant",
+  "socket",
+  "speaker",
+  "trash can"
+ ],
+ "scenes": {
+  "618310ed87": {
+   "instances": 38,
+   "outcome": {
+    "added": 7,
+    "too_few": 3,
+    "duplicate": 6
+   },
+   "records": [
+    {
+     "class": "socket",
+     "support": 43,
+     "score_raw": 0.4207,
+     "result": "added",
+     "points": 43,
+     "id": 31
+    },
+    {
+     "class": "cup",
+     "support": 16,
+     "score_raw": 0.3862,
+     "result": "added",
+     "points": 16,
+     "id": 32
+    },
+    {
+     "class": "cup",
+     "support": 169,
+     "score_raw": 0.2305,
+     "result": "added",
+     "points": 169,
+     "id": 33
+    },
+    {
+     "class": "trash can",
+     "support": 558,
+     "score_raw": 0.2197,
+     "result": "too_few"
+    },
+    {
+     "class": "painting",
+     "support": 6149,
+     "score_raw": 0.2187,
+     "result": "duplicate"
+    },
+    {
+     "class": "socket",
+     "support": 300,
+     "score_raw": 0.2182,
+     "result": "added",
+     "points": 300,
+     "id": 34
+    },
+    {
+     "class": "painting",
+     "support": 7161,
+     "score_raw": 0.2065,
+     "result": "duplicate"
+    },
+    {
+     "class": "painting",
+     "support": 5543,
+     "score_raw": 0.1784,
+     "result": "duplicate"
+    },
+    {
+     "class": "plant",
+     "support": 3622,
+     "score_raw": 0.1704,
+     "result": "added",
+     "points": 14,
+     "id": 35
+    },
+    {
+     "class": "plant",
+     "support": 5623,
+     "score_raw": 0.1534,
+     "result": "duplicate"
+    },
+    {
+     "class": "lamp",
+     "support": 1985,
+     "score_raw": 0.136,
+     "result": "duplicate"
+    },
+    {
+     "class": "trash can",
+     "support": 6573,
+     "score_raw": 0.1338,
+     "result": "duplicate"
+    },
+    {
+     "class": "plant",
+     "support": 1650,
+     "score_raw": 0.1306,
+     "result": "too_few"
+    },
+    {
+     "class": "trash can",
+     "support": 357,
+     "score_raw": 0.124,
+     "result": "too_few"
+    },
+    {
+     "class": "cup",
+     "support": 58,
+     "score_raw": 0.1107,
+     "result": "added",
+     "points": 58,
+     "id": 36
+    },
+    {
+     "class": "cup",
+     "support": 45,
+     "score_raw": 0.0999,
+     "result": "added",
+     "points": 45,
+     "id": 37
+    }
+   ]
+  },
+  "6855e1ac32": {
+   "instances": 17,
+   "outcome": {
+    "added": 17
+   },
+   "records": [
+    {
+     "class": "cup",
+     "support": 49,
+     "score_raw": 0.369,
+     "result": "added",
+     "points": 49,
+     "id": 0
+    },
+    {
+     "class": "socket",
+     "support": 25,
+     "score_raw": 0.2056,
+     "result": "added",
+     "points": 25,
+     "id": 1
+    },
+    {
+     "class": "cup",
+     "support": 852,
+     "score_raw": 0.1893,
+     "result": "added",
+     "points": 852,
+     "id": 2
+    },
+    {
+     "class": "socket",
+     "support": 354,
+     "score_raw": 0.1736,
+     "result": "added",
+     "points": 354,
+     "id": 3
+    },
+    {
+     "class": "socket",
+     "support": 18,
+     "score_raw": 0.1625,
+     "result": "added",
+     "points": 18,
+     "id": 4
+    },
+    {
+     "class": "cup",
+     "support": 224,
+     "score_raw": 0.1515,
+     "result": "added",
+     "points": 224,
+     "id": 5
+    },
+    {
+     "class": "lamp",
+     "support": 832,
+     "score_raw": 0.143,
+     "result": "added",
+     "points": 832,
+     "id": 6
+    },
+    {
+     "class": "socket",
+     "support": 171,
+     "score_raw": 0.1421,
+     "result": "added",
+     "points": 171,
+     "id": 7
+    },
+    {
+     "class": "phone",
+     "support": 704,
+     "score_raw": 0.1377,
+     "result": "added",
+     "points": 704,
+     "id": 8
+    },
+    {
+     "class": "socket",
+     "support": 505,
+     "score_raw": 0.1134,
+     "result": "added",
+     "points": 505,
+     "id": 9
+    },
+    {
+     "class": "cup",
+     "support": 1708,
+     "score_raw": 0.1014,
+     "result": "added",
+     "points": 1708,
+     "id": 10
+    },
+    {
+     "class": "socket",
+     "support": 87,
+     "score_raw": 0.0984,
+     "result": "added",
+     "points": 87,
+     "id": 11
+    },
+    {
+     "class": "socket",
+     "support": 957,
+     "score_raw": 0.0941,
+     "result": "added",
+     "points": 957,
+     "id": 12
+    },
+    {
+     "class": "socket",
+     "support": 114,
+     "score_raw": 0.0896,
+     "result": "added",
+     "points": 114,
+     "id": 13
+    },
+    {
+     "class": "socket",
+     "support": 32,
+     "score_raw": 0.055,
+     "result": "added",
+     "points": 32,
+     "id": 14
+    },
+    {
+     "class": "socket",
+     "support": 29,
+     "score_raw": 0.046,
+     "result": "added",
+     "points": 29,
+     "id": 15
+    },
+    {
+     "class": "socket",
+     "support": 20,
+     "score_raw": 0.0436,
+     "result": "added",
+     "points": 20,
+     "id": 16
+    }
+   ]
+  },
+  "69922a42d8": {
+   "instances": 23,
+   "outcome": {
+    "added": 9,
+    "too_few": 1,
+    "duplicate": 1
+   },
+   "records": [
+    {
+     "class": "cup",
+     "support": 17,
+     "score_raw": 0.5916,
+     "result": "added",
+     "points": 17,
+     "id": 14
+    },
+    {
+     "class": "socket",
+     "support": 316,
+     "score_raw": 0.2442,
+     "result": "added",
+     "points": 316,
+     "id": 15
+    },
+    {
+     "class": "cup",
+     "support": 241,
+     "score_raw": 0.2405,
+     "result": "added",
+     "points": 241,
+     "id": 16
+    },
+    {
+     "class": "socket",
+     "support": 55,
+     "score_raw": 0.1876,
+     "result": "added",
+     "points": 55,
+     "id": 17
+    },
+    {
+     "class": "socket",
+     "support": 830,
+     "score_raw": 0.1554,
+     "result": "added",
+     "points": 830,
+     "id": 18
+    },
+    {
+     "class": "fan",
+     "support": 420,
+     "score_raw": 0.147,
+     "result": "added",
+     "points": 420,
+     "id": 19
+    },
+    {
+     "class": "lamp",
+     "support": 239,
+     "score_raw": 0.1452,
+     "result": "too_few"
+    },
+    {
+     "class": "lamp",
+     "support": 928,
+     "score_raw": 0.1141,
+     "result": "added",
+     "points": 25,
+     "id": 20
+    },
+    {
+     "class": "fan",
+     "support": 1840,
+     "score_raw": 0.0822,
+     "result": "added",
+     "points": 1840,
+     "id": 21
+    },
+    {
+     "class": "trash can",
+     "support": 10478,
+     "score_raw": 0.0796,
+     "result": "duplicate"
+    },
+    {
+     "class": "socket",
+     "support": 23,
+     "score_raw": 0.0548,
+     "result": "added",
+     "points": 23,
+     "id": 22
+    }
+   ]
+  },
+  "80ffca8a48": {
+   "instances": 15,
+   "outcome": {
+    "added": 3,
+    "too_few": 1
+   },
+   "records": [
+    {
+     "class": "trash can",
+     "support": 228,
+     "score_raw": 0.331,
+     "result": "added",
+     "points": 228,
+     "id": 12
+    },
+    {
+     "class": "lamp",
+     "support": 3075,
+     "score_raw": 0.1792,
+     "result": "added",
+     "points": 3075,
+     "id": 13
+    },
+    {
+     "class": "lamp",
+     "support": 754,
+     "score_raw": 0.1735,
+     "result": "too_few"
+    },
+    {
+     "class": "lamp",
+     "support": 495,
+     "score_raw": 0.1382,
+     "result": "added",
+     "points": 495,
+     "id": 14
+    }
+   ]
+  },
+  "8e6ff28354": {
+   "instances": 43,
+   "outcome": {
+    "too_few": 7,
+    "duplicate": 5,
+    "added": 16
+   },
+   "records": [
+    {
+     "class": "painting",
+     "support": 221,
+     "score_raw": 0.5364,
+     "result": "too_few"
+    },
+    {
+     "class": "cup",
+     "support": 20,
+     "score_raw": 0.4963,
+     "result": "too_few"
+    },
+    {
+     "class": "plant",
+     "support": 968,
+     "score_raw": 0.2578,
+     "result": "duplicate"
+    },
+    {
+     "class": "plant",
+     "support": 1269,
+     "score_raw": 0.2504,
+     "result": "too_few"
+    },
+    {
+     "class": "plant",
+     "support": 2069,
+     "score_raw": 0.2383,
+     "result": "added",
+     "points": 25,
+     "id": 27
+    },
+    {
+     "class": "socket",
+     "support": 114,
+     "score_raw": 0.2293,
+     "result": "added",
+     "points": 114,
+     "id": 28
+    },
+    {
+     "class": "lamp",
+     "support": 1939,
+     "score_raw": 0.2267,
+     "result": "added",
+     "points": 1939,
+     "id": 29
+    },
+    {
+     "class": "trash can",
+     "support": 2210,
+     "score_raw": 0.2202,
+     "result": "duplicate"
+    },
+    {
+     "class": "plant",
+     "support": 1097,
+     "score_raw": 0.219,
+     "result": "too_few"
+    },
+    {
+     "class": "trash can",
+     "support": 7151,
+     "score_raw": 0.2137,
+     "result": "duplicate"
+    },
+    {
+     "class": "speaker",
+     "support": 2883,
+     "score_raw": 0.1951,
+     "result": "duplicate"
+    },
+    {
+     "class": "cup",
+     "support": 16,
+     "score_raw": 0.1946,
+     "result": "added",
+     "points": 16,
+     "id": 30
+    },
+    {
+     "class": "lamp",
+     "support": 114,
+     "score_raw": 0.1916,
+     "result": "added",
+     "points": 114,
+     "id": 31
+    },
+    {
+     "class": "lamp",
+     "support": 699,
+     "score_raw": 0.1842,
+     "result": "added",
+     "points": 699,
+     "id": 32
+    },
+    {
+     "class": "lamp",
+     "support": 1158,
+     "score_raw": 0.1774,
+     "result": "added",
+     "points": 1158,
+     "id": 33
+    },
+    {
+     "class": "lamp",
+     "support": 669,
+     "score_raw": 0.1659,
+     "result": "added",
+     "points": 669,
+     "id": 34
+    },
+    {
+     "class": "painting",
+     "support": 370,
+     "score_raw": 0.1613,
+     "result": "too_few"
+    },
+    {
+     "class": "lamp",
+     "support": 1219,
+     "score_raw": 0.1593,
+     "result": "added",
+     "points": 1219,
+     "id": 35
+    },
+    {
+     "class": "lamp",
+     "support": 459,
+     "score_raw": 0.1579,
+     "result": "added",
+     "points": 459,
+     "id": 36
+    },
+    {
+     "class": "lamp",
+     "support": 1181,
+     "score_raw": 0.1524,
+     "result": "duplicate"
+    },
+    {
+     "class": "cup",
+     "support": 39,
+     "score_raw": 0.1512,
+     "result": "added",
+     "points": 38,
+     "id": 37
+    },
+    {
+     "class": "lamp",
+     "support": 402,
+     "score_raw": 0.1455,
+     "result": "added",
+     "points": 402,
+     "id": 38
+    },
+    {
+     "class": "painting",
+     "support": 336,
+     "score_raw": 0.1325,
+     "result": "added",
+     "points": 336,
+     "id": 39
+    },
+    {
+     "class": "lamp",
+     "support": 499,
+     "score_raw": 0.1215,
+     "result": "added",
+     "points": 499,
+     "id": 40
+    },
+    {
+     "class": "lamp",
+     "support": 271,
+     "score_raw": 0.12,
+     "result": "added",
+     "points": 271,
+     "id": 41
+    },
+    {
+     "class": "lamp",
+     "support": 577,
+     "score_raw": 0.0895,
+     "result": "too_few"
+    },
+    {
+     "class": "lamp",
+     "support": 596,
+     "score_raw": 0.0862,
+     "result": "too_few"
+    },
+    {
+     "class": "lamp",
+     "support": 114,
+     "score_raw": 0.0758,
+     "result": "added",
+     "points": 114,
+     "id": 42
+    }
+   ]
+  }
+ }
+}
