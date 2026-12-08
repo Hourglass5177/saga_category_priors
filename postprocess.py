@@ -36,6 +36,7 @@ from category_priors.prediction_finalization import (
     write_prediction_output_atomic,
 )
 from category_priors.semantic_voting import compute_instance_vote_evidence
+from category_priors.size_prior import DEFAULT_PRIOR_PATH
 from scene import FeatureGaussianModel, GaussianModel
 from scene.dataset_readers import (
     readColmapCameras,
@@ -160,8 +161,16 @@ def cluster_other_classes(
     class_to_idx: Mapping[str, int],
     other_classes: list[str] | tuple[str, ...],
     args,
+    size_prior=None,
+    size_prior_records: list[dict] | None = None,
 ) -> tuple[torch.Tensor, dict[int, str]]:
-    """Run the teacher handoff's semantic-guided small-object branch."""
+    """Run the teacher handoff's semantic-guided small-object branch.
+
+    With ``size_prior`` (a ``category_priors.size_prior.PriorTable``), a cluster of a
+    prior class whose size weight is below ``args.label_threshold`` is not created: even a
+    perfect vote could not lift it over the export threshold, and its points stay with
+    the main partition instead of being overwritten by a junk small-class instance.
+    """
 
     point_count = int(point_features.shape[0])
     output = torch.full((point_count,), -1, dtype=torch.long)
@@ -244,6 +253,24 @@ def cluster_other_classes(
             if int(local_mask.sum()) < int(args.other_classes_min_cluster_size):
                 continue
             original_indices = selected_indices[local_mask]
+            if size_prior is not None:
+                from category_priors.size_prior import gate_branch_cluster
+
+                record = gate_branch_cluster(
+                    size_prior, class_name, point_xyz[original_indices].numpy(),
+                    classes=tuple(name.lower() for name in args.size_prior_classes),
+                    label_threshold=float(args.label_threshold),
+                )
+                if record is not None:
+                    record["stage"] = "branch_gate"
+                    if size_prior_records is not None:
+                        size_prior_records.append(record)
+                    if record["dropped"]:
+                        print(
+                            f"size prior: dropped {class_name} cluster of "
+                            f"{record['support']} points (w={record['weight']})"
+                        )
+                        continue
             output[original_indices] = next_instance_id
             instance_to_class[next_instance_id] = class_name
             print(
@@ -299,6 +326,7 @@ def _write_stage_trace(
     export_id_by_raw: Mapping[int, int],
     vote_histogram_33: Mapping[int, np.ndarray],
     vote_ratios_32: Mapping[int, np.ndarray],
+    size_prior: Mapping | None = None,
 ) -> None:
     destination = Path(path).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -337,6 +365,8 @@ def _write_stage_trace(
             for key, value in vote_ratios_32.items()
         },
     }
+    if size_prior is not None:
+        metadata["size_prior"] = size_prior
     metadata_destination = destination.with_suffix(".json")
     metadata_temporary = metadata_destination.with_name(
         metadata_destination.name + ".part"
@@ -389,6 +419,22 @@ def main() -> None:
         dest="scene_scale_m_per_unit", type=float, default=0.0,
     )
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--size_prior", "--size-prior", dest="size_prior",
+        choices=("off", "prior", "shuffle", "agnostic"), default="off",
+        help="category size prior on small classes (off = teacher pipeline unchanged)",
+    )
+    parser.add_argument(
+        "--size_prior_path", "--size-prior-path", dest="size_prior_path", default=None,
+    )
+    parser.add_argument(
+        "--size_prior_seed", "--size-prior-seed", dest="size_prior_seed",
+        type=int, default=0,
+    )
+    parser.add_argument(
+        "--size_prior_classes", "--size-prior-classes", dest="size_prior_classes",
+        nargs="+", default=["book", "cup", "phone", "socket", "switch"],
+    )
     args = parser.parse_args(sys.argv[1:])
 
     if args.min_cluster_size <= 0:
@@ -536,6 +582,21 @@ def main() -> None:
                 args.scene_scale_m_per_unit, seed=args.seed,
             )
 
+    size_prior = None
+    size_prior_records: list[dict] = []
+    if args.size_prior != "off":
+        from category_priors.size_prior import PriorTable
+
+        size_prior = PriorTable(
+            Path(args.size_prior_path or DEFAULT_PRIOR_PATH),
+            tuple(name.lower() for name in args.size_prior_classes),
+            args.size_prior, args.size_prior_seed,
+        )
+        print(
+            f"size prior: mode={args.size_prior} classes={args.size_prior_classes} "
+            f"missing={size_prior.missing} pairing={getattr(size_prior, 'pairing', None)}"
+        )
+
     other_class_candidates = torch.full_like(point_labels, -1)
     branch_membership = torch.full_like(point_labels, -1)
     branch_instance_classes: dict[int, str] = {}
@@ -547,6 +608,7 @@ def main() -> None:
             normalized_features.clone(), normalized_semantic.clone(),
             point_xyz.clone(), label_features, class_to_idx,
             args.other_classes, args,
+            size_prior=size_prior, size_prior_records=size_prior_records,
         )
         other_class_candidates = other_labels.clone()
         maximum_main = int(point_labels.max()) if bool((point_labels >= 0).any()) else -1
@@ -611,6 +673,39 @@ def main() -> None:
     contracted = finalized.contracted
     raw_instances = dict(finalized.raw_instances)
 
+    output = prediction_output_payload(
+        finalized,
+        is_big_gaussian=is_big_gaussian,
+        is_transparent_gaussian=is_transparent_gaussian,
+    )
+    size_prior_trace = None
+    if size_prior is not None:
+        from category_priors.size_prior import rescore_scene
+
+        output, export_records = rescore_scene(
+            output, point_xyz.numpy(), size_prior,
+            tuple(name.lower() for name in args.size_prior_classes),
+            label_threshold=float(args.label_threshold),
+        )
+        for record in export_records:
+            record["stage"] = "export_rescore"
+        size_prior_records.extend(export_records)
+        print(
+            f"size prior: branch gate dropped "
+            f"{sum(r['dropped'] for r in size_prior_records if r['stage'] == 'branch_gate')}, "
+            f"export rescore dropped {sum(r['dropped'] for r in export_records)} "
+            f"of {len(export_records)}"
+        )
+        size_prior_trace = {
+            "mode": args.size_prior, "seed": args.size_prior_seed,
+            "path": str(args.size_prior_path or DEFAULT_PRIOR_PATH),
+            "classes": list(args.size_prior_classes),
+            "label_threshold": float(args.label_threshold),
+            "pairing": getattr(size_prior, "pairing", None),
+            "missing": size_prior.missing,
+            "records": size_prior_records,
+        }
+
     if args.stage_trace_path:
         _write_stage_trace(
             args.stage_trace_path,
@@ -628,13 +723,9 @@ def main() -> None:
             export_id_by_raw=contracted.export_id_by_raw,
             vote_histogram_33=raw_votes["prediction"],
             vote_ratios_32=instance_ratio,
+            size_prior=size_prior_trace,
         )
 
-    output = prediction_output_payload(
-        finalized,
-        is_big_gaussian=is_big_gaussian,
-        is_transparent_gaussian=is_transparent_gaussian,
-    )
     write_prediction_output_atomic(args.json_path, output)
 
     if args.clean:
