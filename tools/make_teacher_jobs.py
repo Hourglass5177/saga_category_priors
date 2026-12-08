@@ -133,9 +133,12 @@ def main() -> int:
                     "name": f"{args.run}-{sid}-{name}", "cwd": str(ROOT), "env": env,
                     "need_mib": args.postprocess_need_mib,
                     "done_when": str(target / "output.json"),
-                    "cmd": common + ["--stage", "postprocess", *shlex.split(extra),
-                                     "--json-path", str(target / "output.json"),
-                                     "--stage-trace-path", str(target / "stage_trace.npz")],
+                    # finished scenes may have archived masks (masks.tar.zst); voting needs them
+                    "cmd": [args.python, str(ROOT / "tools" / "with_masks.py"),
+                            "--scratch", str(args.out_root / "scratch"), "--"]
+                           + common + ["--stage", "postprocess", *shlex.split(extra),
+                                       "--json-path", str(target / "output.json"),
+                                       "--stage-trace-path", str(target / "stage_trace.npz")],
                 })
             continue
         b1 = args.out_root / "b1" / sid
