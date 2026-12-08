@@ -1,0 +1,5957 @@
+{
+ "report": {
+  "scenes": [
+   "scene0011_00",
+   "scene0011_01",
+   "scene0025_00",
+   "scene0025_02",
+   "scene0046_00",
+   "scene0046_01",
+   "scene0046_02",
+   "scene0064_01",
+   "scene0164_01",
+   "scene0164_03",
+   "scene0231_00",
+   "scene0329_02",
+   "scene0356_00",
+   "scene0356_01",
+   "scene0356_02",
+   "scene0474_01",
+   "scene0591_02",
+   "scene0593_00",
+   "scene0608_00",
+   "scene0608_02",
+   "scene0645_01",
+   "scene0645_02"
+  ],
+  "objects": 297,
+  "counts": {
+   "book": 29,
+   "cup": 7,
+   "phone": 10,
+   "socket": 2,
+   "switch": 0
+  },
+  "sources": {
+   "v2": {
+    "gaussian": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        66.4,
+        32.3,
+        16.2
+       ],
+       "measured_median_cm": [
+        32.4,
+        24.3,
+        10.1
+       ],
+       "bias_factor": [
+        0.49,
+        0.75,
+        0.63
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.31,
+        "2.5": 0.724,
+        "3": 0.931
+       },
+       "recall_chi2": 0.931,
+       "false_accept_range": {
+        "1.5": 0.026,
+        "2": 0.164,
+        "2.5": 0.299,
+        "3": 0.519
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        17.4,
+        12.9,
+        9.9
+       ],
+       "measured_median_cm": [
+        13.4,
+        11.8,
+        8.4
+       ],
+       "bias_factor": [
+        0.77,
+        0.92,
+        0.85
+       ],
+       "recall_range": {
+        "1.5": 0.857,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.01,
+        "2": 0.072,
+        "2.5": 0.162,
+        "3": 0.255
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        30.8,
+        20.2,
+        9.1
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.0,
+        9.0
+       ],
+       "bias_factor": [
+        1.03,
+        0.99,
+        0.99
+       ],
+       "recall_range": {
+        "1.5": 0.7,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.056,
+        "2": 0.122,
+        "2.5": 0.244,
+        "3": 0.341
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        18.1,
+        13.1,
+        3.6
+       ],
+       "measured_median_cm": [
+        23.4,
+        15.7,
+        4.0
+       ],
+       "bias_factor": [
+        1.29,
+        1.19,
+        1.12
+       ],
+       "recall_range": {
+        "1.5": 0.5,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 0.5,
+       "false_accept_range": {
+        "1.5": 0.024,
+        "2": 0.054,
+        "2.5": 0.115,
+        "3": 0.176
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        16.3,
+        11.2,
+        1.8
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.017,
+        "2.5": 0.047,
+        "3": 0.054
+       }
+      }
+     },
+     "size_only_accuracy": 0.521,
+     "size_only_chance": 0.604
+    },
+    "vertex": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        66.4,
+        32.3,
+        16.2
+       ],
+       "measured_median_cm": [
+        33.5,
+        24.1,
+        9.6
+       ],
+       "bias_factor": [
+        0.5,
+        0.75,
+        0.59
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.414,
+        "2.5": 0.759,
+        "3": 0.931
+       },
+       "recall_chi2": 0.966,
+       "false_accept_range": {
+        "1.5": 0.034,
+        "2": 0.157,
+        "2.5": 0.287,
+        "3": 0.444
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        17.4,
+        12.9,
+        9.9
+       ],
+       "measured_median_cm": [
+        13.4,
+        10.0,
+        8.1
+       ],
+       "bias_factor": [
+        0.77,
+        0.77,
+        0.83
+       ],
+       "recall_range": {
+        "1.5": 0.571,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.01,
+        "2": 0.079,
+        "2.5": 0.152,
+        "3": 0.221
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        30.8,
+        20.2,
+        9.1
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.4,
+        8.9
+       ],
+       "bias_factor": [
+        1.03,
+        1.01,
+        0.98
+       ],
+       "recall_range": {
+        "1.5": 0.7,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.052,
+        "2": 0.118,
+        "2.5": 0.192,
+        "3": 0.3
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        18.1,
+        13.1,
+        3.6
+       ],
+       "measured_median_cm": [
+        22.8,
+        15.5,
+        3.7
+       ],
+       "bias_factor": [
+        1.25,
+        1.18,
+        1.02
+       ],
+       "recall_range": {
+        "1.5": 0.5,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 0.5,
+       "false_accept_range": {
+        "1.5": 0.01,
+        "2": 0.061,
+        "2.5": 0.112,
+        "3": 0.176
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        16.3,
+        11.2,
+        1.8
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.037,
+        "2.5": 0.047,
+        "3": 0.054
+       }
+      }
+     },
+     "size_only_accuracy": 0.521,
+     "size_only_chance": 0.604
+    }
+   },
+   "v3": {
+    "gaussian": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        28.6,
+        13.6,
+        4.8
+       ],
+       "measured_median_cm": [
+        32.4,
+        24.3,
+        10.1
+       ],
+       "bias_factor": [
+        1.13,
+        1.79,
+        2.13
+       ],
+       "recall_range": {
+        "1.5": 0.069,
+        "2": 0.379,
+        "2.5": 0.586,
+        "3": 0.793
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.026,
+        "2": 0.086,
+        "2.5": 0.131,
+        "3": 0.157
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        11.7,
+        9.7,
+        7.7
+       ],
+       "measured_median_cm": [
+        13.4,
+        11.8,
+        8.4
+       ],
+       "bias_factor": [
+        1.15,
+        1.22,
+        1.08
+       ],
+       "recall_range": {
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.007,
+        "2.5": 0.076,
+        "3": 0.148
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        29.9,
+        22.8,
+        10.8
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.0,
+        9.0
+       ],
+       "bias_factor": [
+        1.07,
+        0.88,
+        0.83
+       ],
+       "recall_range": {
+        "1.5": 0.6,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 0.7,
+       "false_accept_range": {
+        "1.5": 0.073,
+        "2": 0.157,
+        "2.5": 0.251,
+        "3": 0.355
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        8.1,
+        6.2,
+        2.2
+       ],
+       "measured_median_cm": [
+        23.4,
+        15.7,
+        4.0
+       ],
+       "bias_factor": [
+        2.9,
+        2.54,
+        1.84
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.5,
+        "3": 0.5
+       },
+       "recall_chi2": 0.5,
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.0,
+        "3": 0.0
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        9.8,
+        7.5,
+        1.5
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.0,
+        "3": 0.04
+       }
+      }
+     },
+     "size_only_accuracy": 0.396,
+     "size_only_chance": 0.604
+    },
+    "vertex": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        28.6,
+        13.6,
+        4.8
+       ],
+       "measured_median_cm": [
+        33.5,
+        24.1,
+        9.6
+       ],
+       "bias_factor": [
+        1.17,
+        1.77,
+        2.01
+       ],
+       "recall_range": {
+        "1.5": 0.103,
+        "2": 0.31,
+        "2.5": 0.586,
+        "3": 0.793
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.004,
+        "2": 0.075,
+        "2.5": 0.123,
+        "3": 0.157
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        11.7,
+        9.7,
+        7.7
+       ],
+       "measured_median_cm": [
+        13.4,
+        10.0,
+        8.1
+       ],
+       "bias_factor": [
+        1.15,
+        1.03,
+        1.05
+       ],
+       "recall_range": {
+        "1.5": 0.857,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 1.0,
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.007,
+        "2.5": 0.045,
+        "3": 0.138
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        29.9,
+        22.8,
+        10.8
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.4,
+        8.9
+       ],
+       "bias_factor": [
+        1.07,
+        0.89,
+        0.83
+       ],
+       "recall_range": {
+        "1.5": 0.6,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "recall_chi2": 0.7,
+       "false_accept_range": {
+        "1.5": 0.063,
+        "2": 0.136,
+        "2.5": 0.23,
+        "3": 0.314
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        8.1,
+        6.2,
+        2.2
+       ],
+       "measured_median_cm": [
+        22.8,
+        15.5,
+        3.7
+       ],
+       "bias_factor": [
+        2.82,
+        2.51,
+        1.69
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.5,
+        "2.5": 0.5,
+        "3": 0.5
+       },
+       "recall_chi2": 0.5,
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.0,
+        "3": 0.003
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        9.8,
+        7.5,
+        1.5
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.003,
+        "3": 0.04
+       }
+      }
+     },
+     "size_only_accuracy": 0.417,
+     "size_only_chance": 0.604
+    }
+   },
+   "common": {
+    "gaussian": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        24.0,
+        17.0,
+        3.0
+       ],
+       "measured_median_cm": [
+        32.4,
+        24.3,
+        10.1
+       ],
+       "bias_factor": [
+        1.35,
+        1.43,
+        3.38
+       ],
+       "recall_range": {
+        "1.5": 0.034,
+        "2": 0.069,
+        "2.5": 0.207,
+        "3": 0.414
+       },
+       "false_accept_range": {
+        "1.5": 0.049,
+        "2": 0.056,
+        "2.5": 0.09,
+        "3": 0.134
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        10.0,
+        8.0,
+        8.0
+       ],
+       "measured_median_cm": [
+        13.4,
+        11.8,
+        8.4
+       ],
+       "bias_factor": [
+        1.34,
+        1.48,
+        1.05
+       ],
+       "recall_range": {
+        "1.5": 0.571,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.003,
+        "2.5": 0.031,
+        "3": 0.086
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        20.0,
+        15.0,
+        8.0
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.0,
+        9.0
+       ],
+       "bias_factor": [
+        1.6,
+        1.33,
+        1.13
+       ],
+       "recall_range": {
+        "1.5": 0.2,
+        "2": 0.7,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "false_accept_range": {
+        "1.5": 0.035,
+        "2": 0.111,
+        "2.5": 0.185,
+        "3": 0.261
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        8.0,
+        8.0,
+        3.0
+       ],
+       "measured_median_cm": [
+        23.4,
+        15.7,
+        4.0
+       ],
+       "bias_factor": [
+        2.92,
+        1.96,
+        1.34
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.5,
+        "3": 0.5
+       },
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.007,
+        "3": 0.037
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        8.0,
+        8.0,
+        2.0
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.003,
+        "3": 0.017
+       }
+      }
+     },
+     "size_only_accuracy": 0.333,
+     "size_only_chance": 0.604
+    },
+    "vertex": {
+     "missing": [],
+     "classes": {
+      "book": {
+       "n": 29,
+       "prior_cm": [
+        24.0,
+        17.0,
+        3.0
+       ],
+       "measured_median_cm": [
+        33.5,
+        24.1,
+        9.6
+       ],
+       "bias_factor": [
+        1.39,
+        1.42,
+        3.19
+       ],
+       "recall_range": {
+        "1.5": 0.034,
+        "2": 0.103,
+        "2.5": 0.276,
+        "3": 0.379
+       },
+       "false_accept_range": {
+        "1.5": 0.045,
+        "2": 0.056,
+        "2.5": 0.082,
+        "3": 0.142
+       }
+      },
+      "cup": {
+       "n": 7,
+       "prior_cm": [
+        10.0,
+        8.0,
+        8.0
+       ],
+       "measured_median_cm": [
+        13.4,
+        10.0,
+        8.1
+       ],
+       "bias_factor": [
+        1.34,
+        1.25,
+        1.02
+       ],
+       "recall_range": {
+        "1.5": 0.571,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.014,
+        "3": 0.055
+       }
+      },
+      "phone": {
+       "n": 10,
+       "prior_cm": [
+        20.0,
+        15.0,
+        8.0
+       ],
+       "measured_median_cm": [
+        31.9,
+        20.4,
+        8.9
+       ],
+       "bias_factor": [
+        1.6,
+        1.36,
+        1.12
+       ],
+       "recall_range": {
+        "1.5": 0.1,
+        "2": 0.7,
+        "2.5": 1.0,
+        "3": 1.0
+       },
+       "false_accept_range": {
+        "1.5": 0.028,
+        "2": 0.098,
+        "2.5": 0.15,
+        "3": 0.226
+       }
+      },
+      "socket": {
+       "n": 2,
+       "prior_cm": [
+        8.0,
+        8.0,
+        3.0
+       ],
+       "measured_median_cm": [
+        22.8,
+        15.5,
+        3.7
+       ],
+       "bias_factor": [
+        2.85,
+        1.94,
+        1.23
+       ],
+       "recall_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.5,
+        "3": 0.5
+       },
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.007,
+        "3": 0.041
+       }
+      },
+      "switch": {
+       "n": 0,
+       "prior_cm": [
+        8.0,
+        8.0,
+        2.0
+       ],
+       "false_accept_range": {
+        "1.5": 0.0,
+        "2": 0.0,
+        "2.5": 0.003,
+        "3": 0.02
+       }
+      }
+     },
+     "size_only_accuracy": 0.354,
+     "size_only_chance": 0.604
+    }
+   }
+  }
+ },
+ "objects": [
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3781,
+   "gaussians": 1399,
+   "diag_m": 1.488,
+   "vertex_extents_m": [
+    0.9389,
+    0.5962,
+    0.5541
+   ],
+   "gaussian_extents_m": [
+    0.9374,
+    0.5875,
+    0.5444
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3152,
+   "gaussians": 1175,
+   "diag_m": 1.245,
+   "vertex_extents_m": [
+    0.8864,
+    0.5025,
+    0.4253
+   ],
+   "gaussian_extents_m": [
+    0.866,
+    0.4977,
+    0.4003
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3612,
+   "gaussians": 1434,
+   "diag_m": 1.463,
+   "vertex_extents_m": [
+    0.9795,
+    0.5849,
+    0.488
+   ],
+   "gaussian_extents_m": [
+    0.9459,
+    0.5738,
+    0.4785
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 2694,
+   "gaussians": 1111,
+   "diag_m": 1.511,
+   "vertex_extents_m": [
+    0.8752,
+    0.6297,
+    0.5849
+   ],
+   "gaussian_extents_m": [
+    0.8707,
+    0.5839,
+    0.5548
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3463,
+   "gaussians": 1506,
+   "diag_m": 1.437,
+   "vertex_extents_m": [
+    0.8731,
+    0.675,
+    0.5884
+   ],
+   "gaussian_extents_m": [
+    0.857,
+    0.6723,
+    0.4841
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3356,
+   "gaussians": 2004,
+   "diag_m": 1.471,
+   "vertex_extents_m": [
+    0.9263,
+    0.5798,
+    0.5146
+   ],
+   "gaussian_extents_m": [
+    0.8943,
+    0.5669,
+    0.4855
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3224,
+   "gaussians": 1099,
+   "diag_m": 1.332,
+   "vertex_extents_m": [
+    0.8645,
+    0.6194,
+    0.4703
+   ],
+   "gaussian_extents_m": [
+    0.8457,
+    0.6301,
+    0.4832
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3800,
+   "gaussians": 1253,
+   "diag_m": 1.395,
+   "vertex_extents_m": [
+    0.9709,
+    0.5457,
+    0.4765
+   ],
+   "gaussian_extents_m": [
+    1.0127,
+    0.4872,
+    0.4819
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 3422,
+   "gaussians": 1334,
+   "diag_m": 1.489,
+   "vertex_extents_m": [
+    0.9336,
+    0.5979,
+    0.5893
+   ],
+   "gaussian_extents_m": [
+    0.9424,
+    0.5963,
+    0.5592
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "chair",
+   "vertices": 2422,
+   "gaussians": 941,
+   "diag_m": 1.199,
+   "vertex_extents_m": [
+    0.8654,
+    0.4793,
+    0.3234
+   ],
+   "gaussian_extents_m": [
+    0.8391,
+    0.4745,
+    0.2758
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "table",
+   "vertices": 12971,
+   "gaussians": 5700,
+   "diag_m": 4.051,
+   "vertex_extents_m": [
+    3.5637,
+    1.2571,
+    0.8099
+   ],
+   "gaussian_extents_m": [
+    3.5425,
+    1.2141,
+    0.7994
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "table",
+   "vertices": 4278,
+   "gaussians": 1875,
+   "diag_m": 1.968,
+   "vertex_extents_m": [
+    1.6249,
+    0.7367,
+    0.3251
+   ],
+   "gaussian_extents_m": [
+    1.628,
+    0.726,
+    0.3203
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "tv",
+   "vertices": 9908,
+   "gaussians": 3392,
+   "diag_m": 1.858,
+   "vertex_extents_m": [
+    1.4803,
+    0.8994,
+    0.1618
+   ],
+   "gaussian_extents_m": [
+    1.5031,
+    0.9309,
+    0.1768
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "cabinet",
+   "vertices": 2166,
+   "gaussians": 1201,
+   "diag_m": 2.321,
+   "vertex_extents_m": [
+    1.6979,
+    0.8931,
+    0.5618
+   ],
+   "gaussian_extents_m": [
+    1.7012,
+    0.8759,
+    0.5837
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "cabinet",
+   "vertices": 3535,
+   "gaussians": 2128,
+   "diag_m": 2.921,
+   "vertex_extents_m": [
+    2.1208,
+    1.2882,
+    0.5113
+   ],
+   "gaussian_extents_m": [
+    2.1059,
+    1.2445,
+    0.5264
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "window",
+   "vertices": 5281,
+   "gaussians": 1966,
+   "diag_m": 1.918,
+   "vertex_extents_m": [
+    1.2368,
+    0.8307,
+    0.1324
+   ],
+   "gaussian_extents_m": [
+    1.3469,
+    0.8926,
+    0.1474
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "window",
+   "vertices": 5590,
+   "gaussians": 2822,
+   "diag_m": 2.113,
+   "vertex_extents_m": [
+    1.3954,
+    1.2368,
+    0.1945
+   ],
+   "gaussian_extents_m": [
+    1.3972,
+    1.2673,
+    0.1965
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "refrigerator",
+   "vertices": 4892,
+   "gaussians": 1275,
+   "diag_m": 2.199,
+   "vertex_extents_m": [
+    1.4406,
+    1.0252,
+    0.1211
+   ],
+   "gaussian_extents_m": [
+    1.5063,
+    1.0605,
+    0.14
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "refrigerator",
+   "vertices": 6152,
+   "gaussians": 3656,
+   "diag_m": 2.297,
+   "vertex_extents_m": [
+    1.9471,
+    0.8481,
+    0.1492
+   ],
+   "gaussian_extents_m": [
+    1.7595,
+    0.8666,
+    0.1127
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "trash can",
+   "vertices": 1411,
+   "gaussians": 592,
+   "diag_m": 1.042,
+   "vertex_extents_m": [
+    0.8267,
+    0.3639,
+    0.2682
+   ],
+   "gaussian_extents_m": [
+    0.7946,
+    0.3643,
+    0.2721
+   ]
+  },
+  {
+   "scene": "scene0011_00",
+   "class": "trash can",
+   "vertices": 1148,
+   "gaussians": 387,
+   "diag_m": 0.989,
+   "vertex_extents_m": [
+    0.8391,
+    0.3287,
+    0.1553
+   ],
+   "gaussian_extents_m": [
+    0.8355,
+    0.3273,
+    0.1731
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3982,
+   "gaussians": 1779,
+   "diag_m": 1.378,
+   "vertex_extents_m": [
+    0.929,
+    0.524,
+    0.5056
+   ],
+   "gaussian_extents_m": [
+    0.9334,
+    0.4898,
+    0.4631
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 4564,
+   "gaussians": 1280,
+   "diag_m": 1.452,
+   "vertex_extents_m": [
+    0.9607,
+    0.574,
+    0.552
+   ],
+   "gaussian_extents_m": [
+    0.9655,
+    0.5388,
+    0.5352
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3430,
+   "gaussians": 1721,
+   "diag_m": 1.457,
+   "vertex_extents_m": [
+    0.9487,
+    0.6003,
+    0.5089
+   ],
+   "gaussian_extents_m": [
+    0.9493,
+    0.6571,
+    0.6181
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 2789,
+   "gaussians": 1243,
+   "diag_m": 1.38,
+   "vertex_extents_m": [
+    0.9317,
+    0.5287,
+    0.5158
+   ],
+   "gaussian_extents_m": [
+    0.9205,
+    0.5137,
+    0.5011
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3324,
+   "gaussians": 1780,
+   "diag_m": 1.348,
+   "vertex_extents_m": [
+    0.9195,
+    0.511,
+    0.472
+   ],
+   "gaussian_extents_m": [
+    0.8984,
+    0.4899,
+    0.4689
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3357,
+   "gaussians": 1503,
+   "diag_m": 1.434,
+   "vertex_extents_m": [
+    0.9272,
+    0.5997,
+    0.5467
+   ],
+   "gaussian_extents_m": [
+    0.926,
+    0.6048,
+    0.4594
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3042,
+   "gaussians": 1009,
+   "diag_m": 1.488,
+   "vertex_extents_m": [
+    0.9048,
+    0.5625,
+    0.4792
+   ],
+   "gaussian_extents_m": [
+    0.9092,
+    0.5931,
+    0.4661
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 2644,
+   "gaussians": 1174,
+   "diag_m": 1.434,
+   "vertex_extents_m": [
+    0.93,
+    0.5672,
+    0.5558
+   ],
+   "gaussian_extents_m": [
+    0.9277,
+    0.5463,
+    0.5395
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 1977,
+   "gaussians": 804,
+   "diag_m": 1.361,
+   "vertex_extents_m": [
+    0.7873,
+    0.6098,
+    0.4524
+   ],
+   "gaussian_extents_m": [
+    0.8407,
+    0.6125,
+    0.4559
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "chair",
+   "vertices": 3700,
+   "gaussians": 1470,
+   "diag_m": 1.453,
+   "vertex_extents_m": [
+    0.9174,
+    0.5995,
+    0.5544
+   ],
+   "gaussian_extents_m": [
+    0.8953,
+    0.5997,
+    0.5076
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "tv",
+   "vertices": 7689,
+   "gaussians": 2926,
+   "diag_m": 1.899,
+   "vertex_extents_m": [
+    1.5123,
+    0.9075,
+    0.125
+   ],
+   "gaussian_extents_m": [
+    1.5413,
+    0.9334,
+    0.1306
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "cabinet",
+   "vertices": 2800,
+   "gaussians": 1584,
+   "diag_m": 2.048,
+   "vertex_extents_m": [
+    1.443,
+    0.628,
+    0.0621
+   ],
+   "gaussian_extents_m": [
+    1.2299,
+    0.6302,
+    0.0657
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "cabinet",
+   "vertices": 3186,
+   "gaussians": 1745,
+   "diag_m": 2.765,
+   "vertex_extents_m": [
+    2.0046,
+    1.1794,
+    0.4067
+   ],
+   "gaussian_extents_m": [
+    1.9954,
+    1.2219,
+    0.4121
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "window",
+   "vertices": 5699,
+   "gaussians": 2913,
+   "diag_m": 2.343,
+   "vertex_extents_m": [
+    1.4557,
+    1.3857,
+    0.1652
+   ],
+   "gaussian_extents_m": [
+    1.2191,
+    1.2181,
+    0.1632
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "refrigerator",
+   "vertices": 5643,
+   "gaussians": 1745,
+   "diag_m": 2.201,
+   "vertex_extents_m": [
+    1.426,
+    1.0444,
+    0.1263
+   ],
+   "gaussian_extents_m": [
+    1.4924,
+    0.9821,
+    0.1318
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "refrigerator",
+   "vertices": 6282,
+   "gaussians": 3814,
+   "diag_m": 2.2,
+   "vertex_extents_m": [
+    1.638,
+    0.8589,
+    0.1236
+   ],
+   "gaussian_extents_m": [
+    1.4304,
+    0.8924,
+    0.1229
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "trash can",
+   "vertices": 2912,
+   "gaussians": 830,
+   "diag_m": 1.061,
+   "vertex_extents_m": [
+    0.7749,
+    0.468,
+    0.2593
+   ],
+   "gaussian_extents_m": [
+    0.7728,
+    0.4646,
+    0.2676
+   ]
+  },
+  {
+   "scene": "scene0011_01",
+   "class": "trash can",
+   "vertices": 2522,
+   "gaussians": 997,
+   "diag_m": 1.116,
+   "vertex_extents_m": [
+    0.8481,
+    0.4277,
+    0.3585
+   ],
+   "gaussian_extents_m": [
+    0.8561,
+    0.4234,
+    0.35
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "sofa",
+   "vertices": 6005,
+   "gaussians": 3157,
+   "diag_m": 2.0,
+   "vertex_extents_m": [
+    1.3619,
+    0.9128,
+    0.568
+   ],
+   "gaussian_extents_m": [
+    1.3582,
+    0.9321,
+    0.564
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "sofa",
+   "vertices": 4528,
+   "gaussians": 2605,
+   "diag_m": 1.957,
+   "vertex_extents_m": [
+    1.3543,
+    0.915,
+    0.5141
+   ],
+   "gaussian_extents_m": [
+    1.3838,
+    0.9188,
+    0.486
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "cabinet",
+   "vertices": 1902,
+   "gaussians": 1200,
+   "diag_m": 1.261,
+   "vertex_extents_m": [
+    0.6876,
+    0.5892,
+    0.4534
+   ],
+   "gaussian_extents_m": [
+    0.6849,
+    0.5719,
+    0.4221
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "cabinet",
+   "vertices": 6074,
+   "gaussians": 2147,
+   "diag_m": 1.809,
+   "vertex_extents_m": [
+    1.2078,
+    0.8169,
+    0.5602
+   ],
+   "gaussian_extents_m": [
+    1.1676,
+    0.7775,
+    0.6324
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "book",
+   "vertices": 547,
+   "gaussians": 315,
+   "diag_m": 0.622,
+   "vertex_extents_m": [
+    0.4333,
+    0.3296,
+    0.07
+   ],
+   "gaussian_extents_m": [
+    0.4261,
+    0.3417,
+    0.0737
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "door",
+   "vertices": 7268,
+   "gaussians": 4277,
+   "diag_m": 2.53,
+   "vertex_extents_m": [
+    2.0607,
+    1.2661,
+    0.0281
+   ],
+   "gaussian_extents_m": [
+    2.0757,
+    1.2791,
+    0.0501
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "window",
+   "vertices": 1615,
+   "gaussians": 733,
+   "diag_m": 1.199,
+   "vertex_extents_m": [
+    0.8424,
+    0.6725,
+    0.1529
+   ],
+   "gaussian_extents_m": [
+    0.8472,
+    0.6672,
+    0.1489
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "window",
+   "vertices": 2657,
+   "gaussians": 1151,
+   "diag_m": 2.635,
+   "vertex_extents_m": [
+    2.4132,
+    0.5985,
+    0.2925
+   ],
+   "gaussian_extents_m": [
+    2.439,
+    0.6023,
+    0.305
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "fan",
+   "vertices": 1641,
+   "gaussians": 998,
+   "diag_m": 1.138,
+   "vertex_extents_m": [
+    0.9709,
+    0.3356,
+    0.2516
+   ],
+   "gaussian_extents_m": [
+    0.9787,
+    0.3253,
+    0.2568
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "cup",
+   "vertices": 138,
+   "gaussians": 87,
+   "diag_m": 0.167,
+   "vertex_extents_m": [
+    0.1189,
+    0.0808,
+    0.07
+   ],
+   "gaussian_extents_m": [
+    0.1305,
+    0.094,
+    0.0805
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "cup",
+   "vertices": 150,
+   "gaussians": 104,
+   "diag_m": 0.224,
+   "vertex_extents_m": [
+    0.1318,
+    0.126,
+    0.0814
+   ],
+   "gaussian_extents_m": [
+    0.1355,
+    0.1275,
+    0.0839
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "phone",
+   "vertices": 321,
+   "gaussians": 262,
+   "diag_m": 0.408,
+   "vertex_extents_m": [
+    0.2692,
+    0.2206,
+    0.0774
+   ],
+   "gaussian_extents_m": [
+    0.2504,
+    0.2234,
+    0.078
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "trash can",
+   "vertices": 555,
+   "gaussians": 334,
+   "diag_m": 0.523,
+   "vertex_extents_m": [
+    0.3164,
+    0.2837,
+    0.2264
+   ],
+   "gaussian_extents_m": [
+    0.3096,
+    0.2939,
+    0.2105
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "trash can",
+   "vertices": 1053,
+   "gaussians": 652,
+   "diag_m": 0.646,
+   "vertex_extents_m": [
+    0.4122,
+    0.3307,
+    0.2113
+   ],
+   "gaussian_extents_m": [
+    0.3959,
+    0.3189,
+    0.2121
+   ]
+  },
+  {
+   "scene": "scene0025_00",
+   "class": "trash can",
+   "vertices": 458,
+   "gaussians": 288,
+   "diag_m": 0.561,
+   "vertex_extents_m": [
+    0.3284,
+    0.2617,
+    0.2304
+   ],
+   "gaussian_extents_m": [
+    0.3269,
+    0.2541,
+    0.241
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "chair",
+   "vertices": 2156,
+   "gaussians": 1005,
+   "diag_m": 1.626,
+   "vertex_extents_m": [
+    1.1436,
+    0.5636,
+    0.5083
+   ],
+   "gaussian_extents_m": [
+    1.1341,
+    0.607,
+    0.5093
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "chair",
+   "vertices": 1491,
+   "gaussians": 694,
+   "diag_m": 1.3,
+   "vertex_extents_m": [
+    0.9701,
+    0.5094,
+    0.356
+   ],
+   "gaussian_extents_m": [
+    0.9862,
+    0.5148,
+    0.3415
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "sofa",
+   "vertices": 5372,
+   "gaussians": 2660,
+   "diag_m": 2.064,
+   "vertex_extents_m": [
+    1.4568,
+    0.9736,
+    0.3822
+   ],
+   "gaussian_extents_m": [
+    1.4626,
+    1.013,
+    0.3971
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "sofa",
+   "vertices": 7152,
+   "gaussians": 3772,
+   "diag_m": 1.894,
+   "vertex_extents_m": [
+    1.3219,
+    0.8951,
+    0.5039
+   ],
+   "gaussian_extents_m": [
+    1.342,
+    0.9047,
+    0.4598
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cabinet",
+   "vertices": 1161,
+   "gaussians": 691,
+   "diag_m": 1.03,
+   "vertex_extents_m": [
+    0.6281,
+    0.5475,
+    0.3986
+   ],
+   "gaussian_extents_m": [
+    0.6181,
+    0.555,
+    0.3971
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cabinet",
+   "vertices": 1862,
+   "gaussians": 1135,
+   "diag_m": 0.98,
+   "vertex_extents_m": [
+    0.5806,
+    0.5099,
+    0.4014
+   ],
+   "gaussian_extents_m": [
+    0.5543,
+    0.4793,
+    0.4052
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cabinet",
+   "vertices": 7015,
+   "gaussians": 2486,
+   "diag_m": 1.874,
+   "vertex_extents_m": [
+    1.2595,
+    0.8269,
+    0.587
+   ],
+   "gaussian_extents_m": [
+    1.2514,
+    0.7989,
+    0.6584
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "book",
+   "vertices": 929,
+   "gaussians": 409,
+   "diag_m": 0.816,
+   "vertex_extents_m": [
+    0.6142,
+    0.393,
+    0.0946
+   ],
+   "gaussian_extents_m": [
+    0.5771,
+    0.403,
+    0.0934
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "door",
+   "vertices": 5189,
+   "gaussians": 3130,
+   "diag_m": 2.436,
+   "vertex_extents_m": [
+    1.9842,
+    1.0101,
+    0.0267
+   ],
+   "gaussian_extents_m": [
+    1.9964,
+    1.0114,
+    0.0469
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "window",
+   "vertices": 2291,
+   "gaussians": 1127,
+   "diag_m": 1.836,
+   "vertex_extents_m": [
+    1.3346,
+    0.9748,
+    0.1452
+   ],
+   "gaussian_extents_m": [
+    1.3272,
+    0.9718,
+    0.1471
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "window",
+   "vertices": 3545,
+   "gaussians": 1758,
+   "diag_m": 2.792,
+   "vertex_extents_m": [
+    2.3631,
+    1.0134,
+    0.2783
+   ],
+   "gaussian_extents_m": [
+    2.3638,
+    1.0097,
+    0.2934
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "fan",
+   "vertices": 894,
+   "gaussians": 479,
+   "diag_m": 1.117,
+   "vertex_extents_m": [
+    0.9939,
+    0.2518,
+    0.213
+   ],
+   "gaussian_extents_m": [
+    0.997,
+    0.2543,
+    0.2022
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cup",
+   "vertices": 121,
+   "gaussians": 87,
+   "diag_m": 0.19,
+   "vertex_extents_m": [
+    0.1342,
+    0.0842,
+    0.0768
+   ],
+   "gaussian_extents_m": [
+    0.1344,
+    0.0915,
+    0.0867
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cup",
+   "vertices": 167,
+   "gaussians": 110,
+   "diag_m": 0.255,
+   "vertex_extents_m": [
+    0.1795,
+    0.1165,
+    0.0975
+   ],
+   "gaussian_extents_m": [
+    0.1522,
+    0.1216,
+    0.0935
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "cup",
+   "vertices": 151,
+   "gaussians": 107,
+   "diag_m": 0.231,
+   "vertex_extents_m": [
+    0.1406,
+    0.0999,
+    0.0858
+   ],
+   "gaussian_extents_m": [
+    0.1223,
+    0.1184,
+    0.0733
+   ]
+  },
+  {
+   "scene": "scene0025_02",
+   "class": "phone",
+   "vertices": 435,
+   "gaussians": 374,
+   "diag_m": 0.437,
+   "vertex_extents_m": [
+    0.2691,
+    0.2412,
+    0.089
+   ],
+   "gaussian_extents_m": [
+    0.2589,
+    0.2365,
+    0.0948
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "chair",
+   "vertices": 4062,
+   "gaussians": 2440,
+   "diag_m": 1.44,
+   "vertex_extents_m": [
+    0.8099,
+    0.6059,
+    0.5804
+   ],
+   "gaussian_extents_m": [
+    0.7769,
+    0.6101,
+    0.575
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "table",
+   "vertices": 1433,
+   "gaussians": 873,
+   "diag_m": 1.128,
+   "vertex_extents_m": [
+    0.7137,
+    0.4947,
+    0.415
+   ],
+   "gaussian_extents_m": [
+    0.7196,
+    0.4953,
+    0.4296
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "tv",
+   "vertices": 1037,
+   "gaussians": 631,
+   "diag_m": 0.649,
+   "vertex_extents_m": [
+    0.4945,
+    0.3496,
+    0.0868
+   ],
+   "gaussian_extents_m": [
+    0.4811,
+    0.3386,
+    0.0894
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "painting",
+   "vertices": 601,
+   "gaussians": 520,
+   "diag_m": 0.874,
+   "vertex_extents_m": [
+    0.5794,
+    0.4489,
+    0.0178
+   ],
+   "gaussian_extents_m": [
+    0.5687,
+    0.4482,
+    0.0314
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "bed",
+   "vertices": 11255,
+   "gaussians": 7149,
+   "diag_m": 3.339,
+   "vertex_extents_m": [
+    2.1659,
+    1.3911,
+    0.7077
+   ],
+   "gaussian_extents_m": [
+    2.2234,
+    1.3946,
+    0.7043
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "door",
+   "vertices": 8487,
+   "gaussians": 4459,
+   "diag_m": 2.184,
+   "vertex_extents_m": [
+    1.7889,
+    0.8611,
+    0.0802
+   ],
+   "gaussian_extents_m": [
+    1.7437,
+    0.8852,
+    0.0864
+   ]
+  },
+  {
+   "scene": "scene0046_00",
+   "class": "door",
+   "vertices": 2278,
+   "gaussians": 1538,
+   "diag_m": 2.187,
+   "vertex_extents_m": [
+    2.0036,
+    0.6222,
+    0.0275
+   ],
+   "gaussian_extents_m": [
+    1.9562,
+    0.6383,
+    0.052
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "chair",
+   "vertices": 3502,
+   "gaussians": 2284,
+   "diag_m": 1.5,
+   "vertex_extents_m": [
+    0.8822,
+    0.6361,
+    0.5876
+   ],
+   "gaussian_extents_m": [
+    0.8337,
+    0.6477,
+    0.5819
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "table",
+   "vertices": 5507,
+   "gaussians": 3346,
+   "diag_m": 1.857,
+   "vertex_extents_m": [
+    1.2954,
+    0.7893,
+    0.5933
+   ],
+   "gaussian_extents_m": [
+    1.3159,
+    0.7773,
+    0.5769
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "tv",
+   "vertices": 1234,
+   "gaussians": 399,
+   "diag_m": 0.641,
+   "vertex_extents_m": [
+    0.497,
+    0.3213,
+    0.1034
+   ],
+   "gaussian_extents_m": [
+    0.4962,
+    0.3533,
+    0.0978
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "bed",
+   "vertices": 12452,
+   "gaussians": 8207,
+   "diag_m": 3.27,
+   "vertex_extents_m": [
+    2.1008,
+    1.3239,
+    0.6951
+   ],
+   "gaussian_extents_m": [
+    2.1219,
+    1.3419,
+    0.6908
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "door",
+   "vertices": 4664,
+   "gaussians": 2854,
+   "diag_m": 2.195,
+   "vertex_extents_m": [
+    1.8665,
+    0.8556,
+    0.0408
+   ],
+   "gaussian_extents_m": [
+    1.8781,
+    0.8728,
+    0.0577
+   ]
+  },
+  {
+   "scene": "scene0046_01",
+   "class": "door",
+   "vertices": 2239,
+   "gaussians": 1432,
+   "diag_m": 2.149,
+   "vertex_extents_m": [
+    1.9051,
+    0.6135,
+    0.0371
+   ],
+   "gaussian_extents_m": [
+    1.8946,
+    0.6197,
+    0.0535
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "chair",
+   "vertices": 2780,
+   "gaussians": 1719,
+   "diag_m": 1.498,
+   "vertex_extents_m": [
+    0.7657,
+    0.659,
+    0.6066
+   ],
+   "gaussian_extents_m": [
+    0.7842,
+    0.6747,
+    0.6143
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "tv",
+   "vertices": 1324,
+   "gaussians": 763,
+   "diag_m": 0.72,
+   "vertex_extents_m": [
+    0.5439,
+    0.3447,
+    0.1178
+   ],
+   "gaussian_extents_m": [
+    0.5451,
+    0.3446,
+    0.1166
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "cabinet",
+   "vertices": 4893,
+   "gaussians": 3664,
+   "diag_m": 2.422,
+   "vertex_extents_m": [
+    1.8535,
+    1.0492,
+    0.511
+   ],
+   "gaussian_extents_m": [
+    1.8083,
+    1.0395,
+    0.5165
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "bed",
+   "vertices": 12432,
+   "gaussians": 8555,
+   "diag_m": 3.286,
+   "vertex_extents_m": [
+    2.1188,
+    1.3266,
+    0.7016
+   ],
+   "gaussian_extents_m": [
+    2.1413,
+    1.3461,
+    0.7051
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "door",
+   "vertices": 7420,
+   "gaussians": 3965,
+   "diag_m": 2.325,
+   "vertex_extents_m": [
+    1.899,
+    0.8825,
+    0.0635
+   ],
+   "gaussian_extents_m": [
+    1.8632,
+    0.9029,
+    0.072
+   ]
+  },
+  {
+   "scene": "scene0046_02",
+   "class": "door",
+   "vertices": 2339,
+   "gaussians": 1587,
+   "diag_m": 2.173,
+   "vertex_extents_m": [
+    1.9727,
+    0.6531,
+    0.0347
+   ],
+   "gaussian_extents_m": [
+    1.9366,
+    0.6542,
+    0.0569
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 319,
+   "gaussians": 165,
+   "diag_m": 0.471,
+   "vertex_extents_m": [
+    0.3306,
+    0.1596,
+    0.1412
+   ],
+   "gaussian_extents_m": [
+    0.3229,
+    0.165,
+    0.1445
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 616,
+   "gaussians": 407,
+   "diag_m": 0.691,
+   "vertex_extents_m": [
+    0.379,
+    0.3757,
+    0.1733
+   ],
+   "gaussian_extents_m": [
+    0.3861,
+    0.3565,
+    0.1607
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 519,
+   "gaussians": 387,
+   "diag_m": 0.551,
+   "vertex_extents_m": [
+    0.3479,
+    0.257,
+    0.1844
+   ],
+   "gaussian_extents_m": [
+    0.3273,
+    0.28,
+    0.1858
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 521,
+   "gaussians": 398,
+   "diag_m": 0.446,
+   "vertex_extents_m": [
+    0.2851,
+    0.2769,
+    0.0785
+   ],
+   "gaussian_extents_m": [
+    0.2779,
+    0.2637,
+    0.0822
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 370,
+   "gaussians": 267,
+   "diag_m": 0.526,
+   "vertex_extents_m": [
+    0.3508,
+    0.2853,
+    0.1106
+   ],
+   "gaussian_extents_m": [
+    0.3365,
+    0.295,
+    0.1153
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 594,
+   "gaussians": 448,
+   "diag_m": 0.661,
+   "vertex_extents_m": [
+    0.3782,
+    0.2909,
+    0.232
+   ],
+   "gaussian_extents_m": [
+    0.366,
+    0.292,
+    0.2093
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 327,
+   "gaussians": 254,
+   "diag_m": 0.567,
+   "vertex_extents_m": [
+    0.394,
+    0.2724,
+    0.1255
+   ],
+   "gaussian_extents_m": [
+    0.38,
+    0.2684,
+    0.1127
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 277,
+   "gaussians": 229,
+   "diag_m": 0.494,
+   "vertex_extents_m": [
+    0.3405,
+    0.2256,
+    0.1021
+   ],
+   "gaussian_extents_m": [
+    0.3418,
+    0.2329,
+    0.1013
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 465,
+   "gaussians": 344,
+   "diag_m": 0.553,
+   "vertex_extents_m": [
+    0.3414,
+    0.3178,
+    0.135
+   ],
+   "gaussian_extents_m": [
+    0.3292,
+    0.3276,
+    0.1383
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 383,
+   "gaussians": 304,
+   "diag_m": 0.581,
+   "vertex_extents_m": [
+    0.3893,
+    0.2885,
+    0.1505
+   ],
+   "gaussian_extents_m": [
+    0.3771,
+    0.2921,
+    0.1444
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 685,
+   "gaussians": 432,
+   "diag_m": 0.557,
+   "vertex_extents_m": [
+    0.2812,
+    0.2782,
+    0.145
+   ],
+   "gaussian_extents_m": [
+    0.2917,
+    0.2603,
+    0.1383
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 777,
+   "gaussians": 414,
+   "diag_m": 0.541,
+   "vertex_extents_m": [
+    0.4291,
+    0.1909,
+    0.0746
+   ],
+   "gaussian_extents_m": [
+    0.4139,
+    0.1906,
+    0.0783
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 332,
+   "gaussians": 197,
+   "diag_m": 0.485,
+   "vertex_extents_m": [
+    0.3401,
+    0.1835,
+    0.0923
+   ],
+   "gaussian_extents_m": [
+    0.3555,
+    0.1952,
+    0.0864
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 432,
+   "gaussians": 242,
+   "diag_m": 0.507,
+   "vertex_extents_m": [
+    0.3146,
+    0.2151,
+    0.1425
+   ],
+   "gaussian_extents_m": [
+    0.296,
+    0.2175,
+    0.139
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 238,
+   "gaussians": 181,
+   "diag_m": 0.44,
+   "vertex_extents_m": [
+    0.3349,
+    0.1781,
+    0.1074
+   ],
+   "gaussian_extents_m": [
+    0.3242,
+    0.1851,
+    0.1066
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 331,
+   "gaussians": 217,
+   "diag_m": 0.47,
+   "vertex_extents_m": [
+    0.3542,
+    0.1488,
+    0.1211
+   ],
+   "gaussian_extents_m": [
+    0.3409,
+    0.1583,
+    0.1216
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 151,
+   "gaussians": 102,
+   "diag_m": 0.308,
+   "vertex_extents_m": [
+    0.2317,
+    0.14,
+    0.07
+   ],
+   "gaussian_extents_m": [
+    0.2384,
+    0.1419,
+    0.0704
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 229,
+   "gaussians": 175,
+   "diag_m": 0.403,
+   "vertex_extents_m": [
+    0.2779,
+    0.1935,
+    0.0884
+   ],
+   "gaussian_extents_m": [
+    0.2754,
+    0.182,
+    0.0879
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 244,
+   "gaussians": 182,
+   "diag_m": 0.412,
+   "vertex_extents_m": [
+    0.2524,
+    0.2408,
+    0.0914
+   ],
+   "gaussian_extents_m": [
+    0.2443,
+    0.2435,
+    0.0908
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 282,
+   "gaussians": 192,
+   "diag_m": 0.397,
+   "vertex_extents_m": [
+    0.255,
+    0.2214,
+    0.0889
+   ],
+   "gaussian_extents_m": [
+    0.2636,
+    0.22,
+    0.077
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "book",
+   "vertices": 263,
+   "gaussians": 135,
+   "diag_m": 0.387,
+   "vertex_extents_m": [
+    0.2458,
+    0.1729,
+    0.0957
+   ],
+   "gaussian_extents_m": [
+    0.26,
+    0.1745,
+    0.1107
+   ]
+  },
+  {
+   "scene": "scene0064_01",
+   "class": "door",
+   "vertices": 5513,
+   "gaussians": 3195,
+   "diag_m": 2.258,
+   "vertex_extents_m": [
+    2.0526,
+    0.3924,
+    0.2399
+   ],
+   "gaussian_extents_m": [
+    2.0694,
+    0.3836,
+    0.2374
+   ]
+  },
+  {
+   "scene": "scene0164_01",
+   "class": "painting",
+   "vertices": 459,
+   "gaussians": 356,
+   "diag_m": 0.632,
+   "vertex_extents_m": [
+    0.4359,
+    0.345,
+    0.0188
+   ],
+   "gaussian_extents_m": [
+    0.3908,
+    0.3616,
+    0.0336
+   ]
+  },
+  {
+   "scene": "scene0164_01",
+   "class": "door",
+   "vertices": 6653,
+   "gaussians": 4378,
+   "diag_m": 1.775,
+   "vertex_extents_m": [
+    1.2202,
+    0.8831,
+    0.1313
+   ],
+   "gaussian_extents_m": [
+    1.2269,
+    0.8755,
+    0.1362
+   ]
+  },
+  {
+   "scene": "scene0164_01",
+   "class": "refrigerator",
+   "vertices": 3308,
+   "gaussians": 2404,
+   "diag_m": 2.015,
+   "vertex_extents_m": [
+    1.4697,
+    0.9248,
+    0.5559
+   ],
+   "gaussian_extents_m": [
+    1.4906,
+    0.9263,
+    0.5716
+   ]
+  },
+  {
+   "scene": "scene0164_01",
+   "class": "cup",
+   "vertices": 135,
+   "gaussians": 126,
+   "diag_m": 0.181,
+   "vertex_extents_m": [
+    0.1055,
+    0.0848,
+    0.0661
+   ],
+   "gaussian_extents_m": [
+    0.1164,
+    0.0835,
+    0.0677
+   ]
+  },
+  {
+   "scene": "scene0164_03",
+   "class": "painting",
+   "vertices": 340,
+   "gaussians": 291,
+   "diag_m": 0.663,
+   "vertex_extents_m": [
+    0.4564,
+    0.323,
+    0.0203
+   ],
+   "gaussian_extents_m": [
+    0.4512,
+    0.3234,
+    0.03
+   ]
+  },
+  {
+   "scene": "scene0164_03",
+   "class": "door",
+   "vertices": 9563,
+   "gaussians": 5994,
+   "diag_m": 1.723,
+   "vertex_extents_m": [
+    1.3011,
+    0.7176,
+    0.1319
+   ],
+   "gaussian_extents_m": [
+    1.2939,
+    0.7368,
+    0.1372
+   ]
+  },
+  {
+   "scene": "scene0164_03",
+   "class": "refrigerator",
+   "vertices": 3219,
+   "gaussians": 2589,
+   "diag_m": 1.977,
+   "vertex_extents_m": [
+    1.4845,
+    0.8637,
+    0.515
+   ],
+   "gaussian_extents_m": [
+    1.4928,
+    0.8571,
+    0.5303
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "chair",
+   "vertices": 3570,
+   "gaussians": 1416,
+   "diag_m": 1.301,
+   "vertex_extents_m": [
+    0.8875,
+    0.4522,
+    0.4246
+   ],
+   "gaussian_extents_m": [
+    0.8397,
+    0.4433,
+    0.3567
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "chair",
+   "vertices": 1998,
+   "gaussians": 625,
+   "diag_m": 1.197,
+   "vertex_extents_m": [
+    0.8419,
+    0.4831,
+    0.393
+   ],
+   "gaussian_extents_m": [
+    0.8024,
+    0.4172,
+    0.3483
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "chair",
+   "vertices": 3795,
+   "gaussians": 1601,
+   "diag_m": 1.413,
+   "vertex_extents_m": [
+    0.8756,
+    0.5112,
+    0.468
+   ],
+   "gaussian_extents_m": [
+    0.8837,
+    0.485,
+    0.4776
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "table",
+   "vertices": 1291,
+   "gaussians": 267,
+   "diag_m": 1.025,
+   "vertex_extents_m": [
+    0.6275,
+    0.5472,
+    0.2779
+   ],
+   "gaussian_extents_m": [
+    0.6721,
+    0.5117,
+    0.2659
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "plant",
+   "vertices": 1720,
+   "gaussians": 988,
+   "diag_m": 0.789,
+   "vertex_extents_m": [
+    0.4246,
+    0.4041,
+    0.2427
+   ],
+   "gaussian_extents_m": [
+    0.4289,
+    0.4025,
+    0.2381
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "painting",
+   "vertices": 760,
+   "gaussians": 297,
+   "diag_m": 0.78,
+   "vertex_extents_m": [
+    0.5114,
+    0.4264,
+    0.043
+   ],
+   "gaussian_extents_m": [
+    0.5359,
+    0.433,
+    0.0743
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "painting",
+   "vertices": 1226,
+   "gaussians": 890,
+   "diag_m": 1.038,
+   "vertex_extents_m": [
+    0.6749,
+    0.5849,
+    0.0224
+   ],
+   "gaussian_extents_m": [
+    0.6615,
+    0.559,
+    0.0365
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "painting",
+   "vertices": 810,
+   "gaussians": 322,
+   "diag_m": 1.033,
+   "vertex_extents_m": [
+    0.7841,
+    0.4693,
+    0.0299
+   ],
+   "gaussian_extents_m": [
+    0.7396,
+    0.4609,
+    0.0624
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "sofa",
+   "vertices": 9245,
+   "gaussians": 2827,
+   "diag_m": 2.493,
+   "vertex_extents_m": [
+    1.7437,
+    1.1277,
+    0.6667
+   ],
+   "gaussian_extents_m": [
+    1.7367,
+    1.0754,
+    0.6577
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "cabinet",
+   "vertices": 3520,
+   "gaussians": 947,
+   "diag_m": 2.726,
+   "vertex_extents_m": [
+    1.876,
+    1.1857,
+    0.6367
+   ],
+   "gaussian_extents_m": [
+    1.9733,
+    1.1714,
+    0.6797
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "book",
+   "vertices": 288,
+   "gaussians": 129,
+   "diag_m": 0.539,
+   "vertex_extents_m": [
+    0.324,
+    0.3227,
+    0.0662
+   ],
+   "gaussian_extents_m": [
+    0.3191,
+    0.2768,
+    0.0725
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "book",
+   "vertices": 209,
+   "gaussians": 156,
+   "diag_m": 0.523,
+   "vertex_extents_m": [
+    0.3129,
+    0.306,
+    0.0555
+   ],
+   "gaussian_extents_m": [
+    0.283,
+    0.2637,
+    0.0634
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "book",
+   "vertices": 371,
+   "gaussians": 238,
+   "diag_m": 0.577,
+   "vertex_extents_m": [
+    0.3347,
+    0.3014,
+    0.1768
+   ],
+   "gaussian_extents_m": [
+    0.3343,
+    0.2828,
+    0.1968
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "book",
+   "vertices": 108,
+   "gaussians": 91,
+   "diag_m": 0.37,
+   "vertex_extents_m": [
+    0.3029,
+    0.1394,
+    0.0455
+   ],
+   "gaussian_extents_m": [
+    0.2918,
+    0.1409,
+    0.0457
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "book",
+   "vertices": 129,
+   "gaussians": 82,
+   "diag_m": 0.393,
+   "vertex_extents_m": [
+    0.3199,
+    0.1403,
+    0.0669
+   ],
+   "gaussian_extents_m": [
+    0.2964,
+    0.1213,
+    0.0835
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "door",
+   "vertices": 3248,
+   "gaussians": 878,
+   "diag_m": 1.861,
+   "vertex_extents_m": [
+    1.5815,
+    0.725,
+    0.0535
+   ],
+   "gaussian_extents_m": [
+    1.5784,
+    0.7448,
+    0.0835
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "window",
+   "vertices": 5487,
+   "gaussians": 2723,
+   "diag_m": 2.039,
+   "vertex_extents_m": [
+    1.4041,
+    0.9751,
+    0.0626
+   ],
+   "gaussian_extents_m": [
+    1.3853,
+    0.9854,
+    0.068
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "window",
+   "vertices": 4143,
+   "gaussians": 1381,
+   "diag_m": 1.67,
+   "vertex_extents_m": [
+    1.0521,
+    0.8381,
+    0.0823
+   ],
+   "gaussian_extents_m": [
+    1.1933,
+    0.9563,
+    0.1035
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "window",
+   "vertices": 1075,
+   "gaussians": 572,
+   "diag_m": 1.684,
+   "vertex_extents_m": [
+    1.1997,
+    0.8515,
+    0.0934
+   ],
+   "gaussian_extents_m": [
+    1.1845,
+    0.8385,
+    0.1031
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "lamp",
+   "vertices": 1825,
+   "gaussians": 1053,
+   "diag_m": 1.813,
+   "vertex_extents_m": [
+    1.6494,
+    0.191,
+    0.1904
+   ],
+   "gaussian_extents_m": [
+    1.6226,
+    0.1973,
+    0.1868
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "refrigerator",
+   "vertices": 5310,
+   "gaussians": 2056,
+   "diag_m": 2.038,
+   "vertex_extents_m": [
+    1.5094,
+    0.8491,
+    0.1829
+   ],
+   "gaussian_extents_m": [
+    1.4826,
+    0.795,
+    0.1803
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "trash can",
+   "vertices": 688,
+   "gaussians": 314,
+   "diag_m": 0.653,
+   "vertex_extents_m": [
+    0.3973,
+    0.2931,
+    0.2456
+   ],
+   "gaussian_extents_m": [
+    0.3859,
+    0.3018,
+    0.2247
+   ]
+  },
+  {
+   "scene": "scene0231_00",
+   "class": "trash can",
+   "vertices": 327,
+   "gaussians": 169,
+   "diag_m": 0.496,
+   "vertex_extents_m": [
+    0.3114,
+    0.2298,
+    0.1951
+   ],
+   "gaussian_extents_m": [
+    0.2471,
+    0.2189,
+    0.2156
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "chair",
+   "vertices": 2741,
+   "gaussians": 1238,
+   "diag_m": 1.481,
+   "vertex_extents_m": [
+    0.9688,
+    0.5963,
+    0.5833
+   ],
+   "gaussian_extents_m": [
+    0.9876,
+    0.6071,
+    0.5798
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "chair",
+   "vertices": 1715,
+   "gaussians": 848,
+   "diag_m": 0.871,
+   "vertex_extents_m": [
+    0.5633,
+    0.4296,
+    0.2756
+   ],
+   "gaussian_extents_m": [
+    0.5606,
+    0.4279,
+    0.2808
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "chair",
+   "vertices": 1719,
+   "gaussians": 800,
+   "diag_m": 0.992,
+   "vertex_extents_m": [
+    0.5847,
+    0.5437,
+    0.3217
+   ],
+   "gaussian_extents_m": [
+    0.5548,
+    0.536,
+    0.3359
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "chair",
+   "vertices": 1044,
+   "gaussians": 265,
+   "diag_m": 0.681,
+   "vertex_extents_m": [
+    0.4975,
+    0.3348,
+    0.1222
+   ],
+   "gaussian_extents_m": [
+    0.4923,
+    0.3577,
+    0.1337
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "table",
+   "vertices": 2210,
+   "gaussians": 1214,
+   "diag_m": 1.812,
+   "vertex_extents_m": [
+    1.4371,
+    0.7343,
+    0.6028
+   ],
+   "gaussian_extents_m": [
+    1.4303,
+    0.6996,
+    0.5987
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "table",
+   "vertices": 3053,
+   "gaussians": 2140,
+   "diag_m": 2.156,
+   "vertex_extents_m": [
+    1.5847,
+    1.1821,
+    0.186
+   ],
+   "gaussian_extents_m": [
+    1.6083,
+    1.1295,
+    0.1322
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "table",
+   "vertices": 117,
+   "gaussians": 66,
+   "diag_m": 0.582,
+   "vertex_extents_m": [
+    0.5301,
+    0.0676,
+    0.0168
+   ],
+   "gaussian_extents_m": [
+    0.5404,
+    0.0779,
+    0.0233
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 420,
+   "gaussians": 345,
+   "diag_m": 0.795,
+   "vertex_extents_m": [
+    0.488,
+    0.4239,
+    0.023
+   ],
+   "gaussian_extents_m": [
+    0.4836,
+    0.4262,
+    0.0389
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 693,
+   "gaussians": 466,
+   "diag_m": 0.674,
+   "vertex_extents_m": [
+    0.441,
+    0.3824,
+    0.039
+   ],
+   "gaussian_extents_m": [
+    0.431,
+    0.386,
+    0.0491
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 150,
+   "gaussians": 129,
+   "diag_m": 0.715,
+   "vertex_extents_m": [
+    0.5145,
+    0.3916,
+    0.0246
+   ],
+   "gaussian_extents_m": [
+    0.5063,
+    0.3965,
+    0.0424
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 564,
+   "gaussians": 433,
+   "diag_m": 0.756,
+   "vertex_extents_m": [
+    0.4407,
+    0.4263,
+    0.0321
+   ],
+   "gaussian_extents_m": [
+    0.4383,
+    0.4146,
+    0.0425
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 500,
+   "gaussians": 391,
+   "diag_m": 0.728,
+   "vertex_extents_m": [
+    0.4611,
+    0.3873,
+    0.0252
+   ],
+   "gaussian_extents_m": [
+    0.4533,
+    0.3832,
+    0.0316
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 683,
+   "gaussians": 505,
+   "diag_m": 1.008,
+   "vertex_extents_m": [
+    0.6716,
+    0.5264,
+    0.0345
+   ],
+   "gaussian_extents_m": [
+    0.663,
+    0.5257,
+    0.042
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "painting",
+   "vertices": 764,
+   "gaussians": 444,
+   "diag_m": 0.808,
+   "vertex_extents_m": [
+    0.5133,
+    0.4326,
+    0.0384
+   ],
+   "gaussian_extents_m": [
+    0.4884,
+    0.4132,
+    0.0468
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "sofa",
+   "vertices": 8568,
+   "gaussians": 3993,
+   "diag_m": 2.327,
+   "vertex_extents_m": [
+    1.8983,
+    0.9635,
+    0.5363
+   ],
+   "gaussian_extents_m": [
+    1.8981,
+    0.9573,
+    0.5147
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "sofa",
+   "vertices": 7663,
+   "gaussians": 3842,
+   "diag_m": 2.47,
+   "vertex_extents_m": [
+    1.9672,
+    1.0364,
+    0.7076
+   ],
+   "gaussian_extents_m": [
+    1.956,
+    1.0539,
+    0.6422
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "door",
+   "vertices": 3278,
+   "gaussians": 1871,
+   "diag_m": 2.167,
+   "vertex_extents_m": [
+    1.8917,
+    0.7168,
+    0.0379
+   ],
+   "gaussian_extents_m": [
+    1.889,
+    0.7261,
+    0.0558
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "door",
+   "vertices": 4858,
+   "gaussians": 2493,
+   "diag_m": 2.326,
+   "vertex_extents_m": [
+    1.8915,
+    0.8301,
+    0.1102
+   ],
+   "gaussian_extents_m": [
+    1.9107,
+    0.8863,
+    0.1131
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "door",
+   "vertices": 4382,
+   "gaussians": 1680,
+   "diag_m": 2.18,
+   "vertex_extents_m": [
+    1.8791,
+    0.7845,
+    0.0641
+   ],
+   "gaussian_extents_m": [
+    1.8916,
+    0.789,
+    0.083
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "door",
+   "vertices": 2911,
+   "gaussians": 1504,
+   "diag_m": 2.156,
+   "vertex_extents_m": [
+    1.8859,
+    0.6639,
+    0.0332
+   ],
+   "gaussian_extents_m": [
+    1.8927,
+    0.7322,
+    0.0562
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "door",
+   "vertices": 3997,
+   "gaussians": 1898,
+   "diag_m": 2.181,
+   "vertex_extents_m": [
+    1.8457,
+    0.7747,
+    0.195
+   ],
+   "gaussian_extents_m": [
+    1.8762,
+    0.7749,
+    0.1966
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "lamp",
+   "vertices": 515,
+   "gaussians": 307,
+   "diag_m": 0.679,
+   "vertex_extents_m": [
+    0.417,
+    0.2994,
+    0.2879
+   ],
+   "gaussian_extents_m": [
+    0.415,
+    0.3077,
+    0.2875
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "trash can",
+   "vertices": 1241,
+   "gaussians": 396,
+   "diag_m": 0.798,
+   "vertex_extents_m": [
+    0.3982,
+    0.3564,
+    0.2974
+   ],
+   "gaussian_extents_m": [
+    0.4464,
+    0.4054,
+    0.3055
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "trash can",
+   "vertices": 759,
+   "gaussians": 216,
+   "diag_m": 0.622,
+   "vertex_extents_m": [
+    0.381,
+    0.2164,
+    0.1961
+   ],
+   "gaussian_extents_m": [
+    0.3874,
+    0.2203,
+    0.2006
+   ]
+  },
+  {
+   "scene": "scene0329_02",
+   "class": "trash can",
+   "vertices": 1091,
+   "gaussians": 466,
+   "diag_m": 0.699,
+   "vertex_extents_m": [
+    0.3705,
+    0.3283,
+    0.2085
+   ],
+   "gaussian_extents_m": [
+    0.3611,
+    0.3383,
+    0.2161
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "chair",
+   "vertices": 1929,
+   "gaussians": 1183,
+   "diag_m": 1.29,
+   "vertex_extents_m": [
+    0.8522,
+    0.6363,
+    0.3857
+   ],
+   "gaussian_extents_m": [
+    0.8595,
+    0.6253,
+    0.3798
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "bed",
+   "vertices": 8404,
+   "gaussians": 6509,
+   "diag_m": 2.95,
+   "vertex_extents_m": [
+    2.2319,
+    1.1864,
+    0.7415
+   ],
+   "gaussian_extents_m": [
+    2.2039,
+    1.1395,
+    0.7331
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "socket",
+   "vertices": 174,
+   "gaussians": 171,
+   "diag_m": 0.435,
+   "vertex_extents_m": [
+    0.3226,
+    0.199,
+    0.0362
+   ],
+   "gaussian_extents_m": [
+    0.3198,
+    0.197,
+    0.0379
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "door",
+   "vertices": 3207,
+   "gaussians": 2593,
+   "diag_m": 1.951,
+   "vertex_extents_m": [
+    1.402,
+    1.1586,
+    0.0806
+   ],
+   "gaussian_extents_m": [
+    1.3821,
+    1.1381,
+    0.0879
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "door",
+   "vertices": 2047,
+   "gaussians": 1687,
+   "diag_m": 1.705,
+   "vertex_extents_m": [
+    1.4016,
+    0.8573,
+    0.0438
+   ],
+   "gaussian_extents_m": [
+    1.3915,
+    0.8471,
+    0.051
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "door",
+   "vertices": 2727,
+   "gaussians": 1624,
+   "diag_m": 1.934,
+   "vertex_extents_m": [
+    1.0765,
+    0.9658,
+    0.0608
+   ],
+   "gaussian_extents_m": [
+    1.1836,
+    1.1717,
+    0.0724
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "window",
+   "vertices": 4848,
+   "gaussians": 3790,
+   "diag_m": 2.173,
+   "vertex_extents_m": [
+    1.695,
+    0.898,
+    0.2244
+   ],
+   "gaussian_extents_m": [
+    1.7102,
+    0.9134,
+    0.223
+   ]
+  },
+  {
+   "scene": "scene0356_00",
+   "class": "phone",
+   "vertices": 196,
+   "gaussians": 171,
+   "diag_m": 0.51,
+   "vertex_extents_m": [
+    0.4186,
+    0.1225,
+    0.0902
+   ],
+   "gaussian_extents_m": [
+    0.4051,
+    0.1328,
+    0.0899
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "chair",
+   "vertices": 1472,
+   "gaussians": 908,
+   "diag_m": 1.191,
+   "vertex_extents_m": [
+    0.8579,
+    0.4367,
+    0.4313
+   ],
+   "gaussian_extents_m": [
+    0.862,
+    0.4237,
+    0.4145
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "bed",
+   "vertices": 7951,
+   "gaussians": 6010,
+   "diag_m": 2.883,
+   "vertex_extents_m": [
+    2.2397,
+    1.136,
+    0.7035
+   ],
+   "gaussian_extents_m": [
+    2.2229,
+    1.1351,
+    0.7161
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "door",
+   "vertices": 6123,
+   "gaussians": 3430,
+   "diag_m": 1.728,
+   "vertex_extents_m": [
+    1.1707,
+    0.9096,
+    0.047
+   ],
+   "gaussian_extents_m": [
+    1.2104,
+    0.9542,
+    0.0567
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "door",
+   "vertices": 2958,
+   "gaussians": 2342,
+   "diag_m": 2.401,
+   "vertex_extents_m": [
+    2.1044,
+    0.844,
+    0.024
+   ],
+   "gaussian_extents_m": [
+    2.1086,
+    0.8449,
+    0.0442
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "door",
+   "vertices": 4493,
+   "gaussians": 3699,
+   "diag_m": 2.343,
+   "vertex_extents_m": [
+    1.2577,
+    1.0037,
+    0.058
+   ],
+   "gaussian_extents_m": [
+    1.2342,
+    0.9557,
+    0.0649
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "window",
+   "vertices": 6740,
+   "gaussians": 5080,
+   "diag_m": 2.94,
+   "vertex_extents_m": [
+    1.9135,
+    1.4722,
+    0.2274
+   ],
+   "gaussian_extents_m": [
+    1.9103,
+    1.4738,
+    0.2304
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "phone",
+   "vertices": 261,
+   "gaussians": 216,
+   "diag_m": 0.521,
+   "vertex_extents_m": [
+    0.4129,
+    0.1382,
+    0.0878
+   ],
+   "gaussian_extents_m": [
+    0.4105,
+    0.139,
+    0.0906
+   ]
+  },
+  {
+   "scene": "scene0356_01",
+   "class": "trash can",
+   "vertices": 796,
+   "gaussians": 695,
+   "diag_m": 0.737,
+   "vertex_extents_m": [
+    0.4429,
+    0.354,
+    0.2512
+   ],
+   "gaussian_extents_m": [
+    0.4437,
+    0.3564,
+    0.2452
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "bed",
+   "vertices": 10186,
+   "gaussians": 7529,
+   "diag_m": 2.85,
+   "vertex_extents_m": [
+    2.1795,
+    1.1472,
+    0.7131
+   ],
+   "gaussian_extents_m": [
+    2.1813,
+    1.15,
+    0.7044
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "socket",
+   "vertices": 106,
+   "gaussians": 81,
+   "diag_m": 0.212,
+   "vertex_extents_m": [
+    0.1607,
+    0.1207,
+    0.0376
+   ],
+   "gaussian_extents_m": [
+    0.1708,
+    0.1249,
+    0.0428
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "door",
+   "vertices": 2795,
+   "gaussians": 2282,
+   "diag_m": 2.072,
+   "vertex_extents_m": [
+    1.7511,
+    0.855,
+    0.0378
+   ],
+   "gaussian_extents_m": [
+    1.7491,
+    0.8572,
+    0.0462
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "door",
+   "vertices": 3230,
+   "gaussians": 2019,
+   "diag_m": 1.968,
+   "vertex_extents_m": [
+    1.2498,
+    1.0404,
+    0.0643
+   ],
+   "gaussian_extents_m": [
+    1.2296,
+    0.9964,
+    0.0731
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "door",
+   "vertices": 3959,
+   "gaussians": 3128,
+   "diag_m": 2.395,
+   "vertex_extents_m": [
+    1.7551,
+    1.2051,
+    0.07
+   ],
+   "gaussian_extents_m": [
+    1.7743,
+    1.2,
+    0.0727
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "window",
+   "vertices": 3764,
+   "gaussians": 2977,
+   "diag_m": 2.109,
+   "vertex_extents_m": [
+    1.7042,
+    0.8798,
+    0.221
+   ],
+   "gaussian_extents_m": [
+    1.7141,
+    0.8809,
+    0.2122
+   ]
+  },
+  {
+   "scene": "scene0356_02",
+   "class": "phone",
+   "vertices": 207,
+   "gaussians": 179,
+   "diag_m": 0.533,
+   "vertex_extents_m": [
+    0.4439,
+    0.1162,
+    0.0911
+   ],
+   "gaussian_extents_m": [
+    0.445,
+    0.1218,
+    0.0874
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "chair",
+   "vertices": 4036,
+   "gaussians": 2431,
+   "diag_m": 1.418,
+   "vertex_extents_m": [
+    0.9547,
+    0.564,
+    0.537
+   ],
+   "gaussian_extents_m": [
+    0.9568,
+    0.5675,
+    0.5292
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "chair",
+   "vertices": 3448,
+   "gaussians": 2124,
+   "diag_m": 1.52,
+   "vertex_extents_m": [
+    0.984,
+    0.6339,
+    0.5907
+   ],
+   "gaussian_extents_m": [
+    0.9914,
+    0.6319,
+    0.5688
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "chair",
+   "vertices": 1822,
+   "gaussians": 879,
+   "diag_m": 1.017,
+   "vertex_extents_m": [
+    0.5929,
+    0.4779,
+    0.3332
+   ],
+   "gaussian_extents_m": [
+    0.5616,
+    0.449,
+    0.3309
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "chair",
+   "vertices": 2228,
+   "gaussians": 1300,
+   "diag_m": 1.141,
+   "vertex_extents_m": [
+    0.7455,
+    0.5876,
+    0.3203
+   ],
+   "gaussian_extents_m": [
+    0.7185,
+    0.5372,
+    0.3352
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "sofa",
+   "vertices": 8994,
+   "gaussians": 5796,
+   "diag_m": 3.408,
+   "vertex_extents_m": [
+    2.2621,
+    1.5968,
+    0.4185
+   ],
+   "gaussian_extents_m": [
+    2.3068,
+    1.5552,
+    0.4132
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "book",
+   "vertices": 103,
+   "gaussians": 93,
+   "diag_m": 0.385,
+   "vertex_extents_m": [
+    0.247,
+    0.1923,
+    0.0252
+   ],
+   "gaussian_extents_m": [
+    0.2607,
+    0.1948,
+    0.0255
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "door",
+   "vertices": 6017,
+   "gaussians": 4289,
+   "diag_m": 2.489,
+   "vertex_extents_m": [
+    2.0381,
+    1.0249,
+    0.1128
+   ],
+   "gaussian_extents_m": [
+    2.0516,
+    1.0233,
+    0.1138
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "window",
+   "vertices": 18282,
+   "gaussians": 11533,
+   "diag_m": 3.793,
+   "vertex_extents_m": [
+    2.2775,
+    1.9907,
+    0.1733
+   ],
+   "gaussian_extents_m": [
+    2.3164,
+    2.0581,
+    0.172
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "window",
+   "vertices": 2535,
+   "gaussians": 1919,
+   "diag_m": 2.18,
+   "vertex_extents_m": [
+    2.0298,
+    0.3539,
+    0.0768
+   ],
+   "gaussian_extents_m": [
+    2.0171,
+    0.3608,
+    0.0764
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "speaker",
+   "vertices": 205,
+   "gaussians": 88,
+   "diag_m": 0.293,
+   "vertex_extents_m": [
+    0.22,
+    0.108,
+    0.1031
+   ],
+   "gaussian_extents_m": [
+    0.2223,
+    0.1238,
+    0.1032
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "cup",
+   "vertices": 147,
+   "gaussians": 86,
+   "diag_m": 0.237,
+   "vertex_extents_m": [
+    0.1676,
+    0.1015,
+    0.0839
+   ],
+   "gaussian_extents_m": [
+    0.173,
+    0.1248,
+    0.0898
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "phone",
+   "vertices": 361,
+   "gaussians": 270,
+   "diag_m": 0.447,
+   "vertex_extents_m": [
+    0.3085,
+    0.2442,
+    0.0923
+   ],
+   "gaussian_extents_m": [
+    0.3056,
+    0.2381,
+    0.0933
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "trash can",
+   "vertices": 1181,
+   "gaussians": 795,
+   "diag_m": 0.678,
+   "vertex_extents_m": [
+    0.4048,
+    0.3597,
+    0.2416
+   ],
+   "gaussian_extents_m": [
+    0.4133,
+    0.3705,
+    0.2505
+   ]
+  },
+  {
+   "scene": "scene0474_01",
+   "class": "trash can",
+   "vertices": 295,
+   "gaussians": 215,
+   "diag_m": 0.455,
+   "vertex_extents_m": [
+    0.2865,
+    0.1804,
+    0.1548
+   ],
+   "gaussian_extents_m": [
+    0.2936,
+    0.1791,
+    0.1491
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "chair",
+   "vertices": 1612,
+   "gaussians": 718,
+   "diag_m": 1.308,
+   "vertex_extents_m": [
+    1.0312,
+    0.4985,
+    0.2899
+   ],
+   "gaussian_extents_m": [
+    1.0256,
+    0.497,
+    0.2373
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "chair",
+   "vertices": 1404,
+   "gaussians": 583,
+   "diag_m": 1.259,
+   "vertex_extents_m": [
+    0.6684,
+    0.4972,
+    0.26
+   ],
+   "gaussian_extents_m": [
+    0.6872,
+    0.5043,
+    0.1628
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "plant",
+   "vertices": 1047,
+   "gaussians": 517,
+   "diag_m": 0.693,
+   "vertex_extents_m": [
+    0.4088,
+    0.2932,
+    0.2023
+   ],
+   "gaussian_extents_m": [
+    0.3622,
+    0.3158,
+    0.2065
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "plant",
+   "vertices": 1637,
+   "gaussians": 1023,
+   "diag_m": 0.567,
+   "vertex_extents_m": [
+    0.3037,
+    0.2701,
+    0.2143
+   ],
+   "gaussian_extents_m": [
+    0.3103,
+    0.2436,
+    0.2186
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "sofa",
+   "vertices": 5974,
+   "gaussians": 3053,
+   "diag_m": 2.203,
+   "vertex_extents_m": [
+    1.4694,
+    1.1293,
+    0.474
+   ],
+   "gaussian_extents_m": [
+    1.3614,
+    1.1191,
+    0.4147
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "cabinet",
+   "vertices": 9921,
+   "gaussians": 5827,
+   "diag_m": 2.39,
+   "vertex_extents_m": [
+    1.9204,
+    0.7898,
+    0.4703
+   ],
+   "gaussian_extents_m": [
+    1.9066,
+    0.8012,
+    0.4786
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "cabinet",
+   "vertices": 1621,
+   "gaussians": 1062,
+   "diag_m": 1.237,
+   "vertex_extents_m": [
+    0.6516,
+    0.5371,
+    0.4402
+   ],
+   "gaussian_extents_m": [
+    0.6613,
+    0.5528,
+    0.4773
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "cabinet",
+   "vertices": 1087,
+   "gaussians": 675,
+   "diag_m": 0.96,
+   "vertex_extents_m": [
+    0.5943,
+    0.4746,
+    0.336
+   ],
+   "gaussian_extents_m": [
+    0.5715,
+    0.4417,
+    0.3362
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "door",
+   "vertices": 3112,
+   "gaussians": 1624,
+   "diag_m": 2.694,
+   "vertex_extents_m": [
+    1.6337,
+    0.97,
+    0.0933
+   ],
+   "gaussian_extents_m": [
+    1.6288,
+    1.0893,
+    0.1063
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "window",
+   "vertices": 12548,
+   "gaussians": 6417,
+   "diag_m": 3.819,
+   "vertex_extents_m": [
+    3.3814,
+    1.1571,
+    0.5671
+   ],
+   "gaussian_extents_m": [
+    3.2784,
+    1.1823,
+    0.5468
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "fan",
+   "vertices": 1146,
+   "gaussians": 702,
+   "diag_m": 0.889,
+   "vertex_extents_m": [
+    0.7015,
+    0.2269,
+    0.1639
+   ],
+   "gaussian_extents_m": [
+    0.7055,
+    0.1954,
+    0.1571
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "phone",
+   "vertices": 361,
+   "gaussians": 278,
+   "diag_m": 0.428,
+   "vertex_extents_m": [
+    0.2673,
+    0.2359,
+    0.0803
+   ],
+   "gaussian_extents_m": [
+    0.2669,
+    0.2376,
+    0.0811
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "phone",
+   "vertices": 224,
+   "gaussians": 190,
+   "diag_m": 0.353,
+   "vertex_extents_m": [
+    0.2608,
+    0.2449,
+    0.0598
+   ],
+   "gaussian_extents_m": [
+    0.2492,
+    0.2124,
+    0.0599
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "trash can",
+   "vertices": 1124,
+   "gaussians": 638,
+   "diag_m": 0.662,
+   "vertex_extents_m": [
+    0.3381,
+    0.3356,
+    0.2596
+   ],
+   "gaussian_extents_m": [
+    0.3383,
+    0.3002,
+    0.2635
+   ]
+  },
+  {
+   "scene": "scene0591_02",
+   "class": "trash can",
+   "vertices": 712,
+   "gaussians": 355,
+   "diag_m": 0.618,
+   "vertex_extents_m": [
+    0.3696,
+    0.2748,
+    0.259
+   ],
+   "gaussian_extents_m": [
+    0.3637,
+    0.2654,
+    0.2533
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "table",
+   "vertices": 1038,
+   "gaussians": 545,
+   "diag_m": 1.264,
+   "vertex_extents_m": [
+    0.9094,
+    0.4421,
+    0.3667
+   ],
+   "gaussian_extents_m": [
+    0.9335,
+    0.4275,
+    0.4182
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "sofa",
+   "vertices": 5691,
+   "gaussians": 3548,
+   "diag_m": 2.257,
+   "vertex_extents_m": [
+    1.6503,
+    0.8638,
+    0.5683
+   ],
+   "gaussian_extents_m": [
+    1.6269,
+    0.8625,
+    0.5423
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "cabinet",
+   "vertices": 3100,
+   "gaussians": 2112,
+   "diag_m": 2.095,
+   "vertex_extents_m": [
+    1.3223,
+    1.2274,
+    0.0547
+   ],
+   "gaussian_extents_m": [
+    1.2758,
+    1.2726,
+    0.0589
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "cabinet",
+   "vertices": 7667,
+   "gaussians": 3988,
+   "diag_m": 2.471,
+   "vertex_extents_m": [
+    2.0129,
+    0.808,
+    0.7584
+   ],
+   "gaussian_extents_m": [
+    2.0219,
+    0.8166,
+    0.7838
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "cabinet",
+   "vertices": 2959,
+   "gaussians": 1855,
+   "diag_m": 2.099,
+   "vertex_extents_m": [
+    1.766,
+    0.776,
+    0.3301
+   ],
+   "gaussian_extents_m": [
+    1.7648,
+    0.7784,
+    0.3358
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "cabinet",
+   "vertices": 2399,
+   "gaussians": 1061,
+   "diag_m": 2.107,
+   "vertex_extents_m": [
+    1.2751,
+    1.1152,
+    0.532
+   ],
+   "gaussian_extents_m": [
+    0.9966,
+    0.9117,
+    0.548
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "door",
+   "vertices": 4792,
+   "gaussians": 2570,
+   "diag_m": 1.878,
+   "vertex_extents_m": [
+    1.4177,
+    0.8298,
+    0.1346
+   ],
+   "gaussian_extents_m": [
+    1.4146,
+    0.8432,
+    0.1408
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "window",
+   "vertices": 6322,
+   "gaussians": 3421,
+   "diag_m": 2.106,
+   "vertex_extents_m": [
+    1.4678,
+    0.9339,
+    0.2508
+   ],
+   "gaussian_extents_m": [
+    1.5173,
+    0.8723,
+    0.2564
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "window",
+   "vertices": 4914,
+   "gaussians": 2664,
+   "diag_m": 1.715,
+   "vertex_extents_m": [
+    1.2109,
+    0.7926,
+    0.2031
+   ],
+   "gaussian_extents_m": [
+    1.205,
+    0.7808,
+    0.2016
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "fan",
+   "vertices": 2269,
+   "gaussians": 1412,
+   "diag_m": 1.479,
+   "vertex_extents_m": [
+    1.1894,
+    0.3961,
+    0.2372
+   ],
+   "gaussian_extents_m": [
+    1.1911,
+    0.4023,
+    0.2686
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "trash can",
+   "vertices": 907,
+   "gaussians": 469,
+   "diag_m": 0.729,
+   "vertex_extents_m": [
+    0.4348,
+    0.3631,
+    0.2609
+   ],
+   "gaussian_extents_m": [
+    0.3972,
+    0.3415,
+    0.2765
+   ]
+  },
+  {
+   "scene": "scene0593_00",
+   "class": "trash can",
+   "vertices": 3949,
+   "gaussians": 1941,
+   "diag_m": 1.703,
+   "vertex_extents_m": [
+    1.0265,
+    0.8359,
+    0.6183
+   ],
+   "gaussian_extents_m": [
+    1.034,
+    0.862,
+    0.6196
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "table",
+   "vertices": 3439,
+   "gaussians": 2096,
+   "diag_m": 1.301,
+   "vertex_extents_m": [
+    0.9819,
+    0.6067,
+    0.3802
+   ],
+   "gaussian_extents_m": [
+    0.9765,
+    0.6006,
+    0.3829
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "plant",
+   "vertices": 1019,
+   "gaussians": 834,
+   "diag_m": 0.871,
+   "vertex_extents_m": [
+    0.6614,
+    0.2332,
+    0.1731
+   ],
+   "gaussian_extents_m": [
+    0.6768,
+    0.2411,
+    0.1781
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "plant",
+   "vertices": 4266,
+   "gaussians": 2558,
+   "diag_m": 1.166,
+   "vertex_extents_m": [
+    0.787,
+    0.4479,
+    0.3105
+   ],
+   "gaussian_extents_m": [
+    0.7825,
+    0.4497,
+    0.3
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "plant",
+   "vertices": 12196,
+   "gaussians": 7951,
+   "diag_m": 2.234,
+   "vertex_extents_m": [
+    1.6787,
+    0.6767,
+    0.434
+   ],
+   "gaussian_extents_m": [
+    1.6562,
+    0.6788,
+    0.4384
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "tv",
+   "vertices": 5832,
+   "gaussians": 3106,
+   "diag_m": 1.516,
+   "vertex_extents_m": [
+    1.1758,
+    0.7605,
+    0.1337
+   ],
+   "gaussian_extents_m": [
+    1.1685,
+    0.7343,
+    0.1384
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 1659,
+   "gaussians": 1362,
+   "diag_m": 1.291,
+   "vertex_extents_m": [
+    0.8593,
+    0.7588,
+    0.0372
+   ],
+   "gaussian_extents_m": [
+    0.8453,
+    0.7459,
+    0.046
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 118,
+   "gaussians": 108,
+   "diag_m": 0.316,
+   "vertex_extents_m": [
+    0.213,
+    0.2005,
+    0.0307
+   ],
+   "gaussian_extents_m": [
+    0.2225,
+    0.1975,
+    0.0378
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 126,
+   "gaussians": 118,
+   "diag_m": 0.343,
+   "vertex_extents_m": [
+    0.2665,
+    0.1691,
+    0.0304
+   ],
+   "gaussian_extents_m": [
+    0.2648,
+    0.1689,
+    0.0379
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 139,
+   "gaussians": 126,
+   "diag_m": 0.379,
+   "vertex_extents_m": [
+    0.2493,
+    0.215,
+    0.0279
+   ],
+   "gaussian_extents_m": [
+    0.2537,
+    0.2127,
+    0.0396
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 109,
+   "gaussians": 99,
+   "diag_m": 0.348,
+   "vertex_extents_m": [
+    0.2182,
+    0.1904,
+    0.0237
+   ],
+   "gaussian_extents_m": [
+    0.2277,
+    0.1926,
+    0.0354
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 117,
+   "gaussians": 107,
+   "diag_m": 0.347,
+   "vertex_extents_m": [
+    0.2251,
+    0.202,
+    0.0265
+   ],
+   "gaussian_extents_m": [
+    0.2283,
+    0.1938,
+    0.0358
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "painting",
+   "vertices": 182,
+   "gaussians": 162,
+   "diag_m": 0.464,
+   "vertex_extents_m": [
+    0.26,
+    0.203,
+    0.0277
+   ],
+   "gaussian_extents_m": [
+    0.2647,
+    0.2091,
+    0.0374
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "sofa",
+   "vertices": 8510,
+   "gaussians": 4684,
+   "diag_m": 2.785,
+   "vertex_extents_m": [
+    2.1155,
+    1.0767,
+    0.5188
+   ],
+   "gaussian_extents_m": [
+    2.0873,
+    1.0878,
+    0.5175
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "door",
+   "vertices": 2398,
+   "gaussians": 1602,
+   "diag_m": 1.831,
+   "vertex_extents_m": [
+    1.3667,
+    0.757,
+    0.0523
+   ],
+   "gaussian_extents_m": [
+    1.3226,
+    0.7575,
+    0.0516
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "window",
+   "vertices": 3075,
+   "gaussians": 2039,
+   "diag_m": 2.394,
+   "vertex_extents_m": [
+    1.6964,
+    1.2933,
+    0.1862
+   ],
+   "gaussian_extents_m": [
+    1.7078,
+    1.2908,
+    0.1848
+   ]
+  },
+  {
+   "scene": "scene0608_00",
+   "class": "lamp",
+   "vertices": 900,
+   "gaussians": 583,
+   "diag_m": 0.839,
+   "vertex_extents_m": [
+    0.5988,
+    0.42,
+    0.2355
+   ],
+   "gaussian_extents_m": [
+    0.5968,
+    0.4132,
+    0.2428
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "chair",
+   "vertices": 6795,
+   "gaussians": 4278,
+   "diag_m": 1.997,
+   "vertex_extents_m": [
+    1.4506,
+    0.9208,
+    0.5668
+   ],
+   "gaussian_extents_m": [
+    1.4572,
+    0.9066,
+    0.5745
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "plant",
+   "vertices": 14685,
+   "gaussians": 9374,
+   "diag_m": 2.397,
+   "vertex_extents_m": [
+    1.6833,
+    0.7517,
+    0.4476
+   ],
+   "gaussian_extents_m": [
+    1.6279,
+    0.7511,
+    0.4436
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "plant",
+   "vertices": 1419,
+   "gaussians": 1108,
+   "diag_m": 0.824,
+   "vertex_extents_m": [
+    0.5595,
+    0.3113,
+    0.2182
+   ],
+   "gaussian_extents_m": [
+    0.5527,
+    0.3188,
+    0.2125
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "plant",
+   "vertices": 3540,
+   "gaussians": 2152,
+   "diag_m": 1.185,
+   "vertex_extents_m": [
+    0.7992,
+    0.4057,
+    0.4028
+   ],
+   "gaussian_extents_m": [
+    0.7911,
+    0.4094,
+    0.4051
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "tv",
+   "vertices": 4758,
+   "gaussians": 2845,
+   "diag_m": 1.476,
+   "vertex_extents_m": [
+    1.1559,
+    0.7235,
+    0.1406
+   ],
+   "gaussian_extents_m": [
+    1.1622,
+    0.7294,
+    0.1377
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 1524,
+   "gaussians": 987,
+   "diag_m": 1.13,
+   "vertex_extents_m": [
+    0.7658,
+    0.5983,
+    0.0512
+   ],
+   "gaussian_extents_m": [
+    0.765,
+    0.6072,
+    0.0625
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 1429,
+   "gaussians": 1283,
+   "diag_m": 1.265,
+   "vertex_extents_m": [
+    0.8409,
+    0.7667,
+    0.0301
+   ],
+   "gaussian_extents_m": [
+    0.8238,
+    0.741,
+    0.0402
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 113,
+   "gaussians": 101,
+   "diag_m": 0.399,
+   "vertex_extents_m": [
+    0.2524,
+    0.233,
+    0.0266
+   ],
+   "gaussian_extents_m": [
+    0.2553,
+    0.2405,
+    0.0358
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 103,
+   "gaussians": 96,
+   "diag_m": 0.399,
+   "vertex_extents_m": [
+    0.2429,
+    0.2105,
+    0.0313
+   ],
+   "gaussian_extents_m": [
+    0.2556,
+    0.2142,
+    0.0338
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 130,
+   "gaussians": 124,
+   "diag_m": 0.322,
+   "vertex_extents_m": [
+    0.2214,
+    0.1923,
+    0.0308
+   ],
+   "gaussian_extents_m": [
+    0.2209,
+    0.1966,
+    0.0408
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 134,
+   "gaussians": 128,
+   "diag_m": 0.36,
+   "vertex_extents_m": [
+    0.2492,
+    0.1751,
+    0.0226
+   ],
+   "gaussian_extents_m": [
+    0.2496,
+    0.1808,
+    0.0324
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "painting",
+   "vertices": 107,
+   "gaussians": 100,
+   "diag_m": 0.344,
+   "vertex_extents_m": [
+    0.2304,
+    0.177,
+    0.0199
+   ],
+   "gaussian_extents_m": [
+    0.2457,
+    0.1694,
+    0.0266
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "sofa",
+   "vertices": 9583,
+   "gaussians": 5159,
+   "diag_m": 2.998,
+   "vertex_extents_m": [
+    2.1741,
+    1.0966,
+    0.6932
+   ],
+   "gaussian_extents_m": [
+    2.1636,
+    1.1235,
+    0.6807
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "cabinet",
+   "vertices": 766,
+   "gaussians": 418,
+   "diag_m": 0.872,
+   "vertex_extents_m": [
+    0.5888,
+    0.5441,
+    0.0602
+   ],
+   "gaussian_extents_m": [
+    0.5975,
+    0.5788,
+    0.0745
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "door",
+   "vertices": 4558,
+   "gaussians": 2976,
+   "diag_m": 2.169,
+   "vertex_extents_m": [
+    1.5877,
+    1.0475,
+    0.102
+   ],
+   "gaussian_extents_m": [
+    1.5748,
+    1.0562,
+    0.1045
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "door",
+   "vertices": 3597,
+   "gaussians": 2273,
+   "diag_m": 1.986,
+   "vertex_extents_m": [
+    1.7021,
+    0.3882,
+    0.1443
+   ],
+   "gaussian_extents_m": [
+    1.6702,
+    0.3877,
+    0.1422
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "window",
+   "vertices": 3765,
+   "gaussians": 2364,
+   "diag_m": 2.512,
+   "vertex_extents_m": [
+    1.6829,
+    1.2788,
+    0.198
+   ],
+   "gaussian_extents_m": [
+    1.7089,
+    1.2896,
+    0.1985
+   ]
+  },
+  {
+   "scene": "scene0608_02",
+   "class": "lamp",
+   "vertices": 1234,
+   "gaussians": 769,
+   "diag_m": 0.94,
+   "vertex_extents_m": [
+    0.6065,
+    0.4501,
+    0.2818
+   ],
+   "gaussian_extents_m": [
+    0.6022,
+    0.4471,
+    0.2837
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "chair",
+   "vertices": 4907,
+   "gaussians": 2128,
+   "diag_m": 1.493,
+   "vertex_extents_m": [
+    0.9305,
+    0.6816,
+    0.5404
+   ],
+   "gaussian_extents_m": [
+    0.924,
+    0.6789,
+    0.5253
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "tv",
+   "vertices": 2290,
+   "gaussians": 629,
+   "diag_m": 1.004,
+   "vertex_extents_m": [
+    0.7391,
+    0.5053,
+    0.0957
+   ],
+   "gaussian_extents_m": [
+    0.7423,
+    0.4978,
+    0.113
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "painting",
+   "vertices": 1918,
+   "gaussians": 990,
+   "diag_m": 1.567,
+   "vertex_extents_m": [
+    0.9139,
+    0.7914,
+    0.0425
+   ],
+   "gaussian_extents_m": [
+    0.8957,
+    0.823,
+    0.0569
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "sofa",
+   "vertices": 9993,
+   "gaussians": 3483,
+   "diag_m": 2.7,
+   "vertex_extents_m": [
+    1.9379,
+    1.294,
+    0.6663
+   ],
+   "gaussian_extents_m": [
+    1.9313,
+    1.2758,
+    0.6603
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "cabinet",
+   "vertices": 7071,
+   "gaussians": 2464,
+   "diag_m": 2.005,
+   "vertex_extents_m": [
+    1.1927,
+    1.062,
+    0.6951
+   ],
+   "gaussian_extents_m": [
+    1.1885,
+    1.0187,
+    0.6923
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "bed",
+   "vertices": 13589,
+   "gaussians": 6758,
+   "diag_m": 3.538,
+   "vertex_extents_m": [
+    2.3978,
+    1.7673,
+    0.9438
+   ],
+   "gaussian_extents_m": [
+    2.4414,
+    1.7158,
+    0.9112
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "bed",
+   "vertices": 10240,
+   "gaussians": 5848,
+   "diag_m": 3.173,
+   "vertex_extents_m": [
+    2.2818,
+    1.4753,
+    0.8828
+   ],
+   "gaussian_extents_m": [
+    2.3172,
+    1.4898,
+    0.7621
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "door",
+   "vertices": 6137,
+   "gaussians": 1688,
+   "diag_m": 2.116,
+   "vertex_extents_m": [
+    1.4994,
+    1.0032,
+    0.0526
+   ],
+   "gaussian_extents_m": [
+    1.4493,
+    0.988,
+    0.0739
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "door",
+   "vertices": 2262,
+   "gaussians": 545,
+   "diag_m": 1.854,
+   "vertex_extents_m": [
+    1.4789,
+    0.7618,
+    0.0361
+   ],
+   "gaussian_extents_m": [
+    1.3991,
+    0.7889,
+    0.0723
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "door",
+   "vertices": 2452,
+   "gaussians": 1486,
+   "diag_m": 1.717,
+   "vertex_extents_m": [
+    1.4166,
+    0.689,
+    0.0425
+   ],
+   "gaussian_extents_m": [
+    1.3762,
+    0.722,
+    0.0642
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "window",
+   "vertices": 3454,
+   "gaussians": 1503,
+   "diag_m": 1.651,
+   "vertex_extents_m": [
+    1.176,
+    0.5543,
+    0.3905
+   ],
+   "gaussian_extents_m": [
+    1.1807,
+    0.5691,
+    0.427
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "lamp",
+   "vertices": 1047,
+   "gaussians": 515,
+   "diag_m": 0.875,
+   "vertex_extents_m": [
+    0.731,
+    0.3213,
+    0.1953
+   ],
+   "gaussian_extents_m": [
+    0.7256,
+    0.3155,
+    0.1969
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "lamp",
+   "vertices": 1330,
+   "gaussians": 676,
+   "diag_m": 0.854,
+   "vertex_extents_m": [
+    0.6306,
+    0.3701,
+    0.2726
+   ],
+   "gaussian_extents_m": [
+    0.6204,
+    0.3623,
+    0.2656
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "phone",
+   "vertices": 335,
+   "gaussians": 219,
+   "diag_m": 0.448,
+   "vertex_extents_m": [
+    0.332,
+    0.1879,
+    0.09
+   ],
+   "gaussian_extents_m": [
+    0.3333,
+    0.1811,
+    0.0956
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "trash can",
+   "vertices": 728,
+   "gaussians": 401,
+   "diag_m": 0.651,
+   "vertex_extents_m": [
+    0.3503,
+    0.3301,
+    0.2545
+   ],
+   "gaussian_extents_m": [
+    0.3277,
+    0.3252,
+    0.2468
+   ]
+  },
+  {
+   "scene": "scene0645_01",
+   "class": "trash can",
+   "vertices": 285,
+   "gaussians": 97,
+   "diag_m": 0.35,
+   "vertex_extents_m": [
+    0.2084,
+    0.203,
+    0.1091
+   ],
+   "gaussian_extents_m": [
+    0.2071,
+    0.1979,
+    0.105
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "chair",
+   "vertices": 5027,
+   "gaussians": 2536,
+   "diag_m": 1.473,
+   "vertex_extents_m": [
+    0.8451,
+    0.6974,
+    0.5348
+   ],
+   "gaussian_extents_m": [
+    0.8675,
+    0.6959,
+    0.5269
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "table",
+   "vertices": 3489,
+   "gaussians": 1087,
+   "diag_m": 1.254,
+   "vertex_extents_m": [
+    0.7085,
+    0.6681,
+    0.4414
+   ],
+   "gaussian_extents_m": [
+    0.6676,
+    0.6519,
+    0.44
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "tv",
+   "vertices": 1876,
+   "gaussians": 786,
+   "diag_m": 1.109,
+   "vertex_extents_m": [
+    0.8147,
+    0.5717,
+    0.0911
+   ],
+   "gaussian_extents_m": [
+    0.8264,
+    0.5806,
+    0.1044
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "painting",
+   "vertices": 511,
+   "gaussians": 328,
+   "diag_m": 1.185,
+   "vertex_extents_m": [
+    0.7438,
+    0.6517,
+    0.0272
+   ],
+   "gaussian_extents_m": [
+    0.7342,
+    0.6081,
+    0.0529
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "painting",
+   "vertices": 1084,
+   "gaussians": 594,
+   "diag_m": 0.93,
+   "vertex_extents_m": [
+    0.6232,
+    0.5085,
+    0.0265
+   ],
+   "gaussian_extents_m": [
+    0.6249,
+    0.5359,
+    0.0482
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "sofa",
+   "vertices": 9621,
+   "gaussians": 3762,
+   "diag_m": 2.673,
+   "vertex_extents_m": [
+    1.9495,
+    1.2542,
+    0.5807
+   ],
+   "gaussian_extents_m": [
+    1.9321,
+    1.2477,
+    0.5841
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "cabinet",
+   "vertices": 6206,
+   "gaussians": 2431,
+   "diag_m": 1.821,
+   "vertex_extents_m": [
+    1.1791,
+    1.0036,
+    0.6322
+   ],
+   "gaussian_extents_m": [
+    1.1833,
+    0.9869,
+    0.638
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "bed",
+   "vertices": 10611,
+   "gaussians": 5753,
+   "diag_m": 3.25,
+   "vertex_extents_m": [
+    2.3098,
+    1.4468,
+    0.8787
+   ],
+   "gaussian_extents_m": [
+    2.3132,
+    1.4377,
+    0.8462
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "bed",
+   "vertices": 10350,
+   "gaussians": 5586,
+   "diag_m": 3.227,
+   "vertex_extents_m": [
+    2.3145,
+    1.468,
+    0.8659
+   ],
+   "gaussian_extents_m": [
+    2.3199,
+    1.4743,
+    0.835
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "door",
+   "vertices": 3128,
+   "gaussians": 1541,
+   "diag_m": 2.008,
+   "vertex_extents_m": [
+    1.7715,
+    0.5816,
+    0.0359
+   ],
+   "gaussian_extents_m": [
+    1.7867,
+    0.5653,
+    0.0562
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "door",
+   "vertices": 1058,
+   "gaussians": 91,
+   "diag_m": 1.341,
+   "vertex_extents_m": [
+    0.8491,
+    0.76,
+    0.0318
+   ],
+   "gaussian_extents_m": [
+    0.8176,
+    0.7142,
+    0.0798
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "window",
+   "vertices": 4284,
+   "gaussians": 1647,
+   "diag_m": 1.902,
+   "vertex_extents_m": [
+    1.407,
+    0.4974,
+    0.3536
+   ],
+   "gaussian_extents_m": [
+    1.4398,
+    0.4823,
+    0.3653
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "lamp",
+   "vertices": 1134,
+   "gaussians": 537,
+   "diag_m": 0.612,
+   "vertex_extents_m": [
+    0.3283,
+    0.3058,
+    0.1923
+   ],
+   "gaussian_extents_m": [
+    0.3572,
+    0.3471,
+    0.1699
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "lamp",
+   "vertices": 1334,
+   "gaussians": 516,
+   "diag_m": 0.804,
+   "vertex_extents_m": [
+    0.4202,
+    0.3986,
+    0.3254
+   ],
+   "gaussian_extents_m": [
+    0.4323,
+    0.3961,
+    0.3158
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "lamp",
+   "vertices": 1205,
+   "gaussians": 588,
+   "diag_m": 0.823,
+   "vertex_extents_m": [
+    0.6425,
+    0.3095,
+    0.2488
+   ],
+   "gaussian_extents_m": [
+    0.6525,
+    0.3024,
+    0.2206
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "phone",
+   "vertices": 443,
+   "gaussians": 247,
+   "diag_m": 0.462,
+   "vertex_extents_m": [
+    0.33,
+    0.1805,
+    0.112
+   ],
+   "gaussian_extents_m": [
+    0.3347,
+    0.1882,
+    0.1078
+   ]
+  },
+  {
+   "scene": "scene0645_02",
+   "class": "trash can",
+   "vertices": 578,
+   "gaussians": 306,
+   "diag_m": 0.631,
+   "vertex_extents_m": [
+    0.3483,
+    0.3235,
+    0.2369
+   ],
+   "gaussian_extents_m": [
+    0.3538,
+    0.3219,
+    0.2786
+   ]
+  }
+ ]
+}

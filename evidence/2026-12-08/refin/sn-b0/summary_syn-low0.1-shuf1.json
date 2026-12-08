@@ -1,0 +1,2925 @@
+{
+ "options": {
+  "run": "/home/hust/3dgs-research/runtime/teacher/sn-t1/b0",
+  "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+  "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+  "only": null,
+  "output_root": "/home/hust/3dgs-research/runtime/teacher/refin/sn-b0/syn-low0.1-shuf1",
+  "label_threshold": 0.3,
+  "merge_synonyms": true,
+  "low_threshold": 0.1,
+  "uncertain_gate": "shuffle",
+  "prior_path": "configs/baseline/metric-priors-train-v2.json",
+  "gate": "range",
+  "tau": 3.0,
+  "prior_seed": 1,
+  "verify": false
+ },
+ "pairing": {
+  "bed": "painting",
+  "book": "fan",
+  "cabinet": "book",
+  "chair": "tv",
+  "cup": "plant",
+  "door": "lamp",
+  "fan": "sofa",
+  "lamp": "window",
+  "painting": "switch",
+  "phone": "speaker",
+  "plant": "refrigerator",
+  "refrigerator": "cup",
+  "socket": "phone",
+  "sofa": "table",
+  "speaker": "trash can",
+  "switch": "chair",
+  "table": "cabinet",
+  "trash can": "bed",
+  "tv": "door",
+  "window": "socket"
+ },
+ "scenes": {
+  "scene0019_01": {
+   "instances": 8,
+   "original": 8,
+   "low_score": 0,
+   "gate_dropped": 2,
+   "gate_records": [
+    {
+     "id": 3,
+     "class": "refrigerator",
+     "score": 0.2106,
+     "extents_m": [
+      1.9616,
+      1.3243,
+      1.2538
+     ],
+     "distance": 2.314,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "window",
+     "score": 0.2307,
+     "extents_m": [
+      1.2481,
+      0.5332,
+      0.4415
+     ],
+     "distance": 2.28,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0063_00": {
+   "instances": 21,
+   "original": 19,
+   "low_score": 2,
+   "gate_dropped": 3,
+   "gate_records": [
+    {
+     "id": 2,
+     "class": "trash can",
+     "score": 0.2412,
+     "extents_m": [
+      1.5824,
+      0.3341,
+      0.2245
+     ],
+     "distance": 1.464,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 11,
+     "class": "book",
+     "score": 0.2337,
+     "extents_m": [
+      0.2955,
+      0.1897,
+      0.1125
+     ],
+     "distance": 0.806,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 17,
+     "class": "refrigerator",
+     "score": 0.1796,
+     "extents_m": [
+      0.7817,
+      0.7546,
+      0.2556
+     ],
+     "distance": 1.608,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "table",
+     "score": 0.1066,
+     "extents_m": [
+      1.5071,
+      0.4487,
+      0.3327
+     ],
+     "distance": 0.663,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 23,
+     "class": "refrigerator",
+     "score": 0.1521,
+     "extents_m": [
+      1.0459,
+      0.942,
+      0.5173
+     ],
+     "distance": 1.81,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0131_00": {
+   "instances": 34,
+   "original": 26,
+   "low_score": 8,
+   "gate_dropped": 8,
+   "gate_records": [
+    {
+     "id": 1,
+     "class": "book",
+     "score": 0.2659,
+     "extents_m": [
+      0.4409,
+      0.2583,
+      0.0715
+     ],
+     "distance": 1.218,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 10,
+     "class": "trash can",
+     "score": 0.2361,
+     "extents_m": [
+      0.7622,
+      0.4993,
+      0.3435
+     ],
+     "distance": 1.098,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "book",
+     "score": 0.184,
+     "extents_m": [
+      0.555,
+      0.4209,
+      0.0943
+     ],
+     "distance": 0.966,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 15,
+     "class": "table",
+     "score": 0.2057,
+     "extents_m": [
+      0.3878,
+      0.2674,
+      0.1516
+     ],
+     "distance": 1.219,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 18,
+     "class": "table",
+     "score": 0.2075,
+     "extents_m": [
+      0.681,
+      0.45,
+      0.12
+     ],
+     "distance": 0.991,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 20,
+     "class": "trash can",
+     "score": 0.1604,
+     "extents_m": [
+      0.7479,
+      0.5101,
+      0.5025
+     ],
+     "distance": 1.079,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "door",
+     "score": 0.2622,
+     "extents_m": [
+      0.6826,
+      0.6178,
+      0.5383
+     ],
+     "distance": 0.778,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 22,
+     "class": "lamp",
+     "score": 0.2091,
+     "extents_m": [
+      0.2513,
+      0.2103,
+      0.0993
+     ],
+     "distance": 1.74,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 23,
+     "class": "painting",
+     "score": 0.2857,
+     "extents_m": [
+      0.6428,
+      0.3327,
+      0.1415
+     ],
+     "distance": 1.889,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 24,
+     "class": "socket",
+     "score": 0.248,
+     "extents_m": [
+      0.4206,
+      0.1741,
+      0.1145
+     ],
+     "distance": 0.282,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 25,
+     "class": "refrigerator",
+     "score": 0.1195,
+     "extents_m": [
+      0.2423,
+      0.1107,
+      0.0425
+     ],
+     "distance": 0.767,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 27,
+     "class": "book",
+     "score": 0.1732,
+     "extents_m": [
+      0.4261,
+      0.327,
+      0.1593
+     ],
+     "distance": 0.489,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 34,
+     "class": "painting",
+     "score": 0.138,
+     "extents_m": [
+      0.4585,
+      0.1784,
+      0.114
+     ],
+     "distance": 1.692,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 37,
+     "class": "book",
+     "score": 0.2511,
+     "extents_m": [
+      0.3892,
+      0.2193,
+      0.1012
+     ],
+     "distance": 0.902,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 40,
+     "class": "table",
+     "score": 0.1191,
+     "extents_m": [
+      0.2861,
+      0.216,
+      0.1071
+     ],
+     "distance": 1.496,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 41,
+     "class": "socket",
+     "score": 0.1844,
+     "extents_m": [
+      0.5292,
+      0.3621,
+      0.1437
+     ],
+     "distance": 0.531,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0169_00": {
+   "instances": 33,
+   "original": 30,
+   "low_score": 3,
+   "gate_dropped": 2,
+   "gate_records": [
+    {
+     "id": 12,
+     "class": "cabinet",
+     "score": 0.1498,
+     "extents_m": [
+      0.8562,
+      0.4005,
+      0.3043
+     ],
+     "distance": 0.576,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 14,
+     "class": "chair",
+     "score": 0.2871,
+     "extents_m": [
+      1.4785,
+      0.2352,
+      0.1528
+     ],
+     "distance": 0.889,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 15,
+     "class": "tv",
+     "score": 0.1113,
+     "extents_m": [
+      0.326,
+      0.2509,
+      0.2233
+     ],
+     "distance": 1.542,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 23,
+     "class": "lamp",
+     "score": 0.1859,
+     "extents_m": [
+      0.2352,
+      0.1514,
+      0.1323
+     ],
+     "distance": 1.801,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 31,
+     "class": "bed",
+     "score": 0.2721,
+     "extents_m": [
+      0.4611,
+      0.3778,
+      0.0981
+     ],
+     "distance": 0.569,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0217_00": {
+   "instances": 18,
+   "original": 17,
+   "low_score": 1,
+   "gate_dropped": 1,
+   "gate_records": [
+    {
+     "id": 10,
+     "class": "socket",
+     "score": 0.1119,
+     "extents_m": [
+      0.7396,
+      0.5299,
+      0.3356
+     ],
+     "distance": 1.186,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 13,
+     "class": "window",
+     "score": 0.226,
+     "extents_m": [
+      0.5107,
+      0.2658,
+      0.0459
+     ],
+     "distance": 0.942,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0222_01": {
+   "instances": 23,
+   "original": 19,
+   "low_score": 4,
+   "gate_dropped": 7,
+   "gate_records": [
+    {
+     "id": 1,
+     "class": "bed",
+     "score": 0.161,
+     "extents_m": [
+      0.6585,
+      0.5459,
+      0.2894
+     ],
+     "distance": 1.554,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 3,
+     "class": "book",
+     "score": 0.1496,
+     "extents_m": [
+      0.0923,
+      0.078,
+      0.0475
+     ],
+     "distance": 1.647,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 4,
+     "class": "trash can",
+     "score": 0.2362,
+     "extents_m": [
+      0.8586,
+      0.5722,
+      0.4525
+     ],
+     "distance": 0.974,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 7,
+     "class": "bed",
+     "score": 0.1599,
+     "extents_m": [
+      0.6634,
+      0.5703,
+      0.2595
+     ],
+     "distance": 1.454,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 12,
+     "class": "window",
+     "score": 0.129,
+     "extents_m": [
+      0.6859,
+      0.4886,
+      0.2345
+     ],
+     "distance": 1.704,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 13,
+     "class": "door",
+     "score": 0.2901,
+     "extents_m": [
+      1.4835,
+      0.9217,
+      0.4033
+     ],
+     "distance": 0.951,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 15,
+     "class": "cabinet",
+     "score": 0.2027,
+     "extents_m": [
+      0.8303,
+      0.482,
+      0.3425
+     ],
+     "distance": 0.683,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 16,
+     "class": "door",
+     "score": 0.1673,
+     "extents_m": [
+      2.0584,
+      0.5456,
+      0.3808
+     ],
+     "distance": 1.248,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "trash can",
+     "score": 0.2503,
+     "extents_m": [
+      0.6378,
+      0.4978,
+      0.3506
+     ],
+     "distance": 1.198,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 22,
+     "class": "door",
+     "score": 0.1177,
+     "extents_m": [
+      1.5644,
+      0.5128,
+      0.4345
+     ],
+     "distance": 0.998,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "bed",
+     "score": 0.2179,
+     "extents_m": [
+      1.0132,
+      0.9763,
+      0.273
+     ],
+     "distance": 1.5,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0251_00": {
+   "instances": 19,
+   "original": 17,
+   "low_score": 2,
+   "gate_dropped": 7,
+   "gate_records": [
+    {
+     "id": 0,
+     "class": "trash can",
+     "score": 0.1852,
+     "extents_m": [
+      0.9788,
+      0.2763,
+      0.1375
+     ],
+     "distance": 1.843,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 1,
+     "class": "painting",
+     "score": 0.2164,
+     "extents_m": [
+      0.2764,
+      0.2279,
+      0.1564
+     ],
+     "distance": 1.98,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 2,
+     "class": "door",
+     "score": 0.1359,
+     "extents_m": [
+      0.6107,
+      0.4495,
+      0.2119
+     ],
+     "distance": 0.297,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 7,
+     "class": "door",
+     "score": 0.1752,
+     "extents_m": [
+      0.8425,
+      0.426,
+      0.203
+     ],
+     "distance": 0.434,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 13,
+     "class": "window",
+     "score": 0.2098,
+     "extents_m": [
+      1.8382,
+      0.7019,
+      0.4929
+     ],
+     "distance": 2.381,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "cabinet",
+     "score": 0.1242,
+     "extents_m": [
+      1.075,
+      0.9774,
+      0.6035
+     ],
+     "distance": 1.199,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 18,
+     "class": "cabinet",
+     "score": 0.2791,
+     "extents_m": [
+      1.0835,
+      0.7967,
+      0.7908
+     ],
+     "distance": 1.445,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 23,
+     "class": "cabinet",
+     "score": 0.2714,
+     "extents_m": [
+      1.3369,
+      1.2548,
+      0.4098
+     ],
+     "distance": 1.236,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 25,
+     "class": "refrigerator",
+     "score": 0.2596,
+     "extents_m": [
+      1.3687,
+      1.2577,
+      0.6432
+     ],
+     "distance": 2.073,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0334_00": {
+   "instances": 14,
+   "original": 11,
+   "low_score": 3,
+   "gate_dropped": 3,
+   "gate_records": [
+    {
+     "id": 1,
+     "class": "cabinet",
+     "score": 0.1447,
+     "extents_m": [
+      3.4191,
+      0.5383,
+      0.2305
+     ],
+     "distance": 1.491,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "table",
+     "score": 0.2607,
+     "extents_m": [
+      2.1243,
+      1.6334,
+      0.2875
+     ],
+     "distance": 0.513,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 12,
+     "class": "chair",
+     "score": 0.1209,
+     "extents_m": [
+      1.0106,
+      0.8498,
+      0.2581
+     ],
+     "distance": 0.378,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 13,
+     "class": "painting",
+     "score": 0.2389,
+     "extents_m": [
+      0.3845,
+      0.3575,
+      0.2209
+     ],
+     "distance": 2.294,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "lamp",
+     "score": 0.1425,
+     "extents_m": [
+      1.7505,
+      1.5118,
+      0.3335
+     ],
+     "distance": 0.461,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 16,
+     "class": "cabinet",
+     "score": 0.1963,
+     "extents_m": [
+      5.6525,
+      1.6912,
+      1.2143
+     ],
+     "distance": 1.949,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0353_02": {
+   "instances": 30,
+   "original": 24,
+   "low_score": 5,
+   "gate_dropped": 6,
+   "gate_records": [
+    {
+     "id": 2,
+     "class": "cup",
+     "score": 0.2998,
+     "extents_m": [
+      0.1567,
+      0.1464,
+      0.0773
+     ],
+     "distance": 1.291,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "tv",
+     "score": 0.1893,
+     "extents_m": [
+      0.6099,
+      0.3688,
+      0.2393
+     ],
+     "distance": 0.972,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 7,
+     "class": "book",
+     "score": 0.1489,
+     "extents_m": [
+      0.2563,
+      0.2115,
+      0.094
+     ],
+     "distance": 0.969,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 12,
+     "class": "painting",
+     "score": 0.2738,
+     "extents_m": [
+      0.4657,
+      0.3431,
+      0.1471
+     ],
+     "distance": 1.924,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 13,
+     "class": "refrigerator",
+     "score": 0.19,
+     "extents_m": [
+      1.0478,
+      0.7331,
+      0.4299
+     ],
+     "distance": 1.634,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 18,
+     "class": "cabinet",
+     "score": 0.2173,
+     "extents_m": [
+      0.7112,
+      0.3817,
+      0.2655
+     ],
+     "distance": 0.452,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 20,
+     "class": "trash can",
+     "score": 0.168,
+     "extents_m": [
+      0.2778,
+      0.2391,
+      0.1197
+     ],
+     "distance": 1.968,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "cabinet",
+     "score": 0.1021,
+     "extents_m": [
+      1.0872,
+      0.6175,
+      0.3702
+     ],
+     "distance": 0.754,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 27,
+     "class": "trash can",
+     "score": 0.2469,
+     "extents_m": [
+      0.6356,
+      0.5144,
+      0.2109
+     ],
+     "distance": 1.453,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 28,
+     "class": "book",
+     "score": 0.2476,
+     "extents_m": [
+      0.413,
+      0.2908,
+      0.1077
+     ],
+     "distance": 0.846,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "cabinet",
+     "score": 0.2311,
+     "extents_m": [
+      1.9179,
+      0.8629,
+      0.6046
+     ],
+     "distance": 1.201,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0389_00": {
+   "instances": 21,
+   "original": 19,
+   "low_score": 2,
+   "gate_dropped": 1,
+   "gate_records": [
+    {
+     "id": 10,
+     "class": "chair",
+     "score": 0.1934,
+     "extents_m": [
+      0.3315,
+      0.29,
+      0.2173
+     ],
+     "distance": 0.972,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 13,
+     "class": "cabinet",
+     "score": 0.2375,
+     "extents_m": [
+      0.47,
+      0.2827,
+      0.1612
+     ],
+     "distance": 0.315,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 17,
+     "class": "painting",
+     "score": 0.1448,
+     "extents_m": [
+      0.392,
+      0.3861,
+      0.2607
+     ],
+     "distance": 2.445,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0458_01": {
+   "instances": 9,
+   "original": 7,
+   "low_score": 2,
+   "gate_dropped": 3,
+   "gate_records": [
+    {
+     "id": 5,
+     "class": "trash can",
+     "score": 0.186,
+     "extents_m": [
+      0.5833,
+      0.3183,
+      0.1545
+     ],
+     "distance": 1.737,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "window",
+     "score": 0.1954,
+     "extents_m": [
+      0.7105,
+      0.493,
+      0.3993
+     ],
+     "distance": 2.189,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 7,
+     "class": "trash can",
+     "score": 0.1441,
+     "extents_m": [
+      0.3757,
+      0.3047,
+      0.2133
+     ],
+     "distance": 1.68,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 9,
+     "class": "door",
+     "score": 0.1075,
+     "extents_m": [
+      0.7613,
+      0.3775,
+      0.1094
+     ],
+     "distance": 0.673,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 11,
+     "class": "door",
+     "score": 0.1682,
+     "extents_m": [
+      0.9404,
+      0.6675,
+      0.3816
+     ],
+     "distance": 0.657,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0518_00": {
+   "instances": 25,
+   "original": 18,
+   "low_score": 7,
+   "gate_dropped": 6,
+   "gate_records": [
+    {
+     "id": 5,
+     "class": "window",
+     "score": 0.1608,
+     "extents_m": [
+      0.4086,
+      0.2939,
+      0.1051
+     ],
+     "distance": 0.974,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 6,
+     "class": "tv",
+     "score": 0.1593,
+     "extents_m": [
+      0.5331,
+      0.2983,
+      0.2154
+     ],
+     "distance": 1.094,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 7,
+     "class": "lamp",
+     "score": 0.2252,
+     "extents_m": [
+      0.5431,
+      0.2935,
+      0.1568
+     ],
+     "distance": 1.039,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 10,
+     "class": "painting",
+     "score": 0.1792,
+     "extents_m": [
+      0.7331,
+      0.6686,
+      0.2447
+     ],
+     "distance": 2.387,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 13,
+     "class": "table",
+     "score": 0.2651,
+     "extents_m": [
+      1.5775,
+      0.899,
+      0.6494
+     ],
+     "distance": 0.546,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 16,
+     "class": "table",
+     "score": 0.2186,
+     "extents_m": [
+      1.0432,
+      0.8371,
+      0.3979
+     ],
+     "distance": 0.318,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 17,
+     "class": "chair",
+     "score": 0.2157,
+     "extents_m": [
+      0.9075,
+      0.8938,
+      0.5379
+     ],
+     "distance": 1.046,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 20,
+     "class": "cabinet",
+     "score": 0.1289,
+     "extents_m": [
+      0.4432,
+      0.3497,
+      0.3065
+     ],
+     "distance": 0.582,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 23,
+     "class": "chair",
+     "score": 0.1462,
+     "extents_m": [
+      0.5377,
+      0.2903,
+      0.1798
+     ],
+     "distance": 0.697,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 24,
+     "class": "book",
+     "score": 0.2268,
+     "extents_m": [
+      0.2872,
+      0.2581,
+      0.1383
+     ],
+     "distance": 0.618,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 25,
+     "class": "book",
+     "score": 0.1379,
+     "extents_m": [
+      0.4534,
+      0.3155,
+      0.1799
+     ],
+     "distance": 0.379,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 27,
+     "class": "tv",
+     "score": 0.2902,
+     "extents_m": [
+      1.0948,
+      0.6764,
+      0.3857
+     ],
+     "distance": 1.041,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 29,
+     "class": "tv",
+     "score": 0.1698,
+     "extents_m": [
+      0.979,
+      0.7728,
+      0.3968
+     ],
+     "distance": 1.067,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0549_01": {
+   "instances": 23,
+   "original": 19,
+   "low_score": 2,
+   "gate_dropped": 3,
+   "gate_records": [
+    {
+     "id": 11,
+     "class": "book",
+     "score": 0.2325,
+     "extents_m": [
+      1.352,
+      0.5871,
+      0.5804
+     ],
+     "distance": 0.796,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 13,
+     "class": "plant",
+     "score": 0.1926,
+     "extents_m": [
+      2.1026,
+      0.1949,
+      0.182
+     ],
+     "distance": 1.467,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "book",
+     "score": 0.2802,
+     "extents_m": [
+      0.5173,
+      0.3781,
+      0.2992
+     ],
+     "distance": 0.089,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 18,
+     "class": "window",
+     "score": 0.2864,
+     "extents_m": [
+      0.9555,
+      0.6094,
+      0.4582
+     ],
+     "distance": 2.314,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 22,
+     "class": "cabinet",
+     "score": 0.241,
+     "extents_m": [
+      0.8714,
+      0.838,
+      0.5446
+     ],
+     "distance": 1.105,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0574_00": {
+   "instances": 17,
+   "original": 13,
+   "low_score": 4,
+   "gate_dropped": 4,
+   "gate_records": [
+    {
+     "id": 1,
+     "class": "window",
+     "score": 0.1752,
+     "extents_m": [
+      0.1464,
+      0.1136,
+      0.0636
+     ],
+     "distance": 0.517,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 3,
+     "class": "door",
+     "score": 0.1387,
+     "extents_m": [
+      1.0341,
+      1.0076,
+      0.5821
+     ],
+     "distance": 1.032,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 5,
+     "class": "cup",
+     "score": 0.2827,
+     "extents_m": [
+      0.2596,
+      0.1039,
+      0.0736
+     ],
+     "distance": 1.333,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 8,
+     "class": "trash can",
+     "score": 0.1784,
+     "extents_m": [
+      0.1956,
+      0.1097,
+      0.089
+     ],
+     "distance": 2.477,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 10,
+     "class": "window",
+     "score": 0.1946,
+     "extents_m": [
+      0.5159,
+      0.336,
+      0.3026
+     ],
+     "distance": 1.937,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 13,
+     "class": "window",
+     "score": 0.1368,
+     "extents_m": [
+      0.3033,
+      0.1769,
+      0.0873
+     ],
+     "distance": 0.805,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 14,
+     "class": "bed",
+     "score": 0.1482,
+     "extents_m": [
+      0.3614,
+      0.2846,
+      0.075
+     ],
+     "distance": 0.546,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 18,
+     "class": "table",
+     "score": 0.2975,
+     "extents_m": [
+      1.3404,
+      0.685,
+      0.6243
+     ],
+     "distance": 0.51,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0580_01": {
+   "instances": 15,
+   "original": 14,
+   "low_score": 1,
+   "gate_dropped": 7,
+   "gate_records": [
+    {
+     "id": 2,
+     "class": "book",
+     "score": 0.2903,
+     "extents_m": [
+      0.2391,
+      0.1385,
+      0.0962
+     ],
+     "distance": 1.003,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "cup",
+     "score": 0.1995,
+     "extents_m": [
+      0.1856,
+      0.0885,
+      0.0615
+     ],
+     "distance": 1.495,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 11,
+     "class": "painting",
+     "score": 0.2057,
+     "extents_m": [
+      0.8292,
+      0.4207,
+      0.242
+     ],
+     "distance": 2.377,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "trash can",
+     "score": 0.2554,
+     "extents_m": [
+      0.232,
+      0.1454,
+      0.1205
+     ],
+     "distance": 2.221,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 17,
+     "class": "cabinet",
+     "score": 0.2831,
+     "extents_m": [
+      0.7147,
+      0.6736,
+      0.525
+     ],
+     "distance": 1.072,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 18,
+     "class": "table",
+     "score": 0.2281,
+     "extents_m": [
+      0.6485,
+      0.4576,
+      0.3489
+     ],
+     "distance": 0.751,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 20,
+     "class": "bed",
+     "score": 0.2281,
+     "extents_m": [
+      1.3759,
+      0.9516,
+      0.5249
+     ],
+     "distance": 2.096,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "bed",
+     "score": 0.1134,
+     "extents_m": [
+      0.9985,
+      0.3527,
+      0.2315
+     ],
+     "distance": 1.351,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0606_00": {
+   "instances": 24,
+   "original": 19,
+   "low_score": 5,
+   "gate_dropped": 8,
+   "gate_records": [
+    {
+     "id": 3,
+     "class": "trash can",
+     "score": 0.2913,
+     "extents_m": [
+      0.5971,
+      0.5493,
+      0.3774
+     ],
+     "distance": 1.258,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 5,
+     "class": "tv",
+     "score": 0.2823,
+     "extents_m": [
+      2.3448,
+      1.5003,
+      1.0531
+     ],
+     "distance": 1.955,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 8,
+     "class": "refrigerator",
+     "score": 0.2465,
+     "extents_m": [
+      1.2131,
+      1.1782,
+      0.6242
+     ],
+     "distance": 2.014,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 10,
+     "class": "table",
+     "score": 0.2611,
+     "extents_m": [
+      1.6829,
+      1.0751,
+      0.4056
+     ],
+     "distance": 0.133,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 14,
+     "class": "plant",
+     "score": 0.2745,
+     "extents_m": [
+      0.2542,
+      0.2114,
+      0.1338
+     ],
+     "distance": 1.717,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 18,
+     "class": "painting",
+     "score": 0.1735,
+     "extents_m": [
+      0.6285,
+      0.5194,
+      0.4029
+     ],
+     "distance": 2.841,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 19,
+     "class": "plant",
+     "score": 0.2846,
+     "extents_m": [
+      1.4657,
+      1.0623,
+      0.7217
+     ],
+     "distance": 0.467,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 20,
+     "class": "table",
+     "score": 0.1334,
+     "extents_m": [
+      0.4327,
+      0.2585,
+      0.2036
+     ],
+     "distance": 1.165,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "lamp",
+     "score": 0.2189,
+     "extents_m": [
+      0.5955,
+      0.3194,
+      0.198
+     ],
+     "distance": 0.955,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 24,
+     "class": "painting",
+     "score": 0.128,
+     "extents_m": [
+      1.1111,
+      0.9862,
+      0.5262
+     ],
+     "distance": 3.084,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 25,
+     "class": "plant",
+     "score": 0.1965,
+     "extents_m": [
+      0.3098,
+      0.2968,
+      0.2648
+     ],
+     "distance": 1.537,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 27,
+     "class": "plant",
+     "score": 0.254,
+     "extents_m": [
+      0.6724,
+      0.3984,
+      0.2063
+     ],
+     "distance": 0.832,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "speaker",
+     "score": 0.1231,
+     "extents_m": [
+      0.3301,
+      0.2544,
+      0.2349
+     ],
+     "distance": 0.479,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0643_00": {
+   "instances": 35,
+   "original": 32,
+   "low_score": 3,
+   "gate_dropped": 7,
+   "gate_records": [
+    {
+     "id": 2,
+     "class": "plant",
+     "score": 0.195,
+     "extents_m": [
+      0.4694,
+      0.3836,
+      0.1955
+     ],
+     "distance": 1.159,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "painting",
+     "score": 0.241,
+     "extents_m": [
+      0.2315,
+      0.1713,
+      0.1219
+     ],
+     "distance": 1.753,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 19,
+     "class": "painting",
+     "score": 0.187,
+     "extents_m": [
+      0.1792,
+      0.1359,
+      0.0929
+     ],
+     "distance": 1.506,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 29,
+     "class": "tv",
+     "score": 0.1677,
+     "extents_m": [
+      0.8498,
+      0.7595,
+      0.4887
+     ],
+     "distance": 1.256,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 32,
+     "class": "window",
+     "score": 0.1255,
+     "extents_m": [
+      0.9776,
+      0.7008,
+      0.4306
+     ],
+     "distance": 2.258,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 35,
+     "class": "door",
+     "score": 0.1227,
+     "extents_m": [
+      0.375,
+      0.2898,
+      0.1467
+     ],
+     "distance": 0.406,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 36,
+     "class": "cup",
+     "score": 0.1323,
+     "extents_m": [
+      0.4021,
+      0.1356,
+      0.115
+     ],
+     "distance": 1.09,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 38,
+     "class": "book",
+     "score": 0.2201,
+     "extents_m": [
+      0.2376,
+      0.2317,
+      0.105
+     ],
+     "distance": 0.869,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 39,
+     "class": "table",
+     "score": 0.2004,
+     "extents_m": [
+      0.4277,
+      0.3443,
+      0.128
+     ],
+     "distance": 1.13,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 40,
+     "class": "table",
+     "score": 0.1924,
+     "extents_m": [
+      0.7271,
+      0.6429,
+      0.4162
+     ],
+     "distance": 0.647,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0648_01": {
+   "instances": 31,
+   "original": 24,
+   "low_score": 6,
+   "gate_dropped": 13,
+   "gate_records": [
+    {
+     "id": 0,
+     "class": "cup",
+     "score": 0.2602,
+     "extents_m": [
+      0.231,
+      0.0874,
+      0.0867
+     ],
+     "distance": 1.49,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 2,
+     "class": "trash can",
+     "score": 0.2753,
+     "extents_m": [
+      0.5214,
+      0.3634,
+      0.2785
+     ],
+     "distance": 1.387,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 3,
+     "class": "sofa",
+     "score": 0.2151,
+     "extents_m": [
+      0.5557,
+      0.4301,
+      0.4191
+     ],
+     "distance": 0.859,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 5,
+     "class": "trash can",
+     "score": 0.24,
+     "extents_m": [
+      0.5017,
+      0.4284,
+      0.3848
+     ],
+     "distance": 1.417,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "table",
+     "score": 0.2758,
+     "extents_m": [
+      0.9349,
+      0.4278,
+      0.1815
+     ],
+     "distance": 0.706,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 11,
+     "class": "trash can",
+     "score": 0.1832,
+     "extents_m": [
+      0.4093,
+      0.2296,
+      0.1522
+     ],
+     "distance": 1.805,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 12,
+     "class": "cup",
+     "score": 0.2461,
+     "extents_m": [
+      0.1395,
+      0.1118,
+      0.0759
+     ],
+     "distance": 1.397,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 19,
+     "class": "table",
+     "score": 0.16,
+     "extents_m": [
+      1.2362,
+      0.8825,
+      0.8329
+     ],
+     "distance": 0.772,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 23,
+     "class": "cabinet",
+     "score": 0.1709,
+     "extents_m": [
+      1.2698,
+      1.166,
+      0.4434
+     ],
+     "distance": 1.169,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 24,
+     "class": "painting",
+     "score": 0.1349,
+     "extents_m": [
+      0.9175,
+      0.3144,
+      0.2534
+     ],
+     "distance": 2.419,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 26,
+     "class": "socket",
+     "score": 0.1189,
+     "extents_m": [
+      0.1884,
+      0.0673,
+      0.0567
+     ],
+     "distance": 1.002,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 27,
+     "class": "door",
+     "score": 0.1757,
+     "extents_m": [
+      0.941,
+      0.4802,
+      0.1906
+     ],
+     "distance": 0.535,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "lamp",
+     "score": 0.2252,
+     "extents_m": [
+      0.4792,
+      0.2489,
+      0.2312
+     ],
+     "distance": 1.181,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 34,
+     "class": "cabinet",
+     "score": 0.1934,
+     "extents_m": [
+      0.6275,
+      0.3702,
+      0.2177
+     ],
+     "distance": 0.271,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 35,
+     "class": "bed",
+     "score": 0.1245,
+     "extents_m": [
+      1.0647,
+      0.4914,
+      0.4115
+     ],
+     "distance": 1.874,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 36,
+     "class": "refrigerator",
+     "score": 0.1199,
+     "extents_m": [
+      0.9999,
+      0.5863,
+      0.4238
+     ],
+     "distance": 1.592,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 39,
+     "class": "bed",
+     "score": 0.1832,
+     "extents_m": [
+      1.1092,
+      0.6363,
+      0.2801
+     ],
+     "distance": 1.524,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 40,
+     "class": "bed",
+     "score": 0.1863,
+     "extents_m": [
+      0.8547,
+      0.3757,
+      0.1518
+     ],
+     "distance": 0.967,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 41,
+     "class": "bed",
+     "score": 0.293,
+     "extents_m": [
+      0.7628,
+      0.5337,
+      0.2623
+     ],
+     "distance": 1.464,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0652_00": {
+   "instances": 26,
+   "original": 22,
+   "low_score": 3,
+   "gate_dropped": 7,
+   "gate_records": [
+    {
+     "id": 6,
+     "class": "tv",
+     "score": 0.1267,
+     "extents_m": [
+      0.2645,
+      0.1501,
+      0.0942
+     ],
+     "distance": 1.732,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 12,
+     "class": "table",
+     "score": 0.176,
+     "extents_m": [
+      0.7627,
+      0.5354,
+      0.347
+     ],
+     "distance": 0.603,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 14,
+     "class": "painting",
+     "score": 0.2514,
+     "extents_m": [
+      0.7396,
+      0.4837,
+      0.1505
+     ],
+     "distance": 1.945,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 15,
+     "class": "plant",
+     "score": 0.1798,
+     "extents_m": [
+      0.3907,
+      0.3187,
+      0.2024
+     ],
+     "distance": 1.326,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 19,
+     "class": "tv",
+     "score": 0.1523,
+     "extents_m": [
+      0.4902,
+      0.2877,
+      0.1969
+     ],
+     "distance": 1.171,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 20,
+     "class": "chair",
+     "score": 0.1534,
+     "extents_m": [
+      0.6835,
+      0.2113,
+      0.205
+     ],
+     "distance": 0.987,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 21,
+     "class": "trash can",
+     "score": 0.1621,
+     "extents_m": [
+      1.1486,
+      0.4078,
+      0.2695
+     ],
+     "distance": 1.282,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 23,
+     "class": "refrigerator",
+     "score": 0.1703,
+     "extents_m": [
+      0.2961,
+      0.2161,
+      0.1482
+     ],
+     "distance": 0.484,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 30,
+     "class": "window",
+     "score": 0.1815,
+     "extents_m": [
+      0.9613,
+      0.6505,
+      0.6188
+     ],
+     "distance": 2.588,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 32,
+     "class": "window",
+     "score": 0.2173,
+     "extents_m": [
+      0.9086,
+      0.3096,
+      0.1922
+     ],
+     "distance": 1.523,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0663_00": {
+   "instances": 21,
+   "original": 18,
+   "low_score": 3,
+   "gate_dropped": 8,
+   "gate_records": [
+    {
+     "id": 1,
+     "class": "cup",
+     "score": 0.1544,
+     "extents_m": [
+      0.2622,
+      0.2171,
+      0.1
+     ],
+     "distance": 1.052,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 5,
+     "class": "book",
+     "score": 0.2251,
+     "extents_m": [
+      0.3014,
+      0.2172,
+      0.0529
+     ],
+     "distance": 1.492,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 7,
+     "class": "painting",
+     "score": 0.2339,
+     "extents_m": [
+      1.218,
+      0.4611,
+      0.3307
+     ],
+     "distance": 2.662,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 9,
+     "class": "book",
+     "score": 0.2279,
+     "extents_m": [
+      0.6552,
+      0.3556,
+      0.094
+     ],
+     "distance": 0.969,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 10,
+     "class": "table",
+     "score": 0.1096,
+     "extents_m": [
+      0.3659,
+      0.209,
+      0.1801
+     ],
+     "distance": 1.358,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 12,
+     "class": "chair",
+     "score": 0.1959,
+     "extents_m": [
+      0.2387,
+      0.1434,
+      0.1189
+     ],
+     "distance": 1.339,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 19,
+     "class": "chair",
+     "score": 0.1709,
+     "extents_m": [
+      0.43,
+      0.18,
+      0.1126
+     ],
+     "distance": 1.133,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 23,
+     "class": "window",
+     "score": 0.1955,
+     "extents_m": [
+      1.8338,
+      0.7904,
+      0.4331
+     ],
+     "distance": 2.263,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 25,
+     "class": "chair",
+     "score": 0.1667,
+     "extents_m": [
+      0.7392,
+      0.5555,
+      0.4931
+     ],
+     "distance": 0.967,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 27,
+     "class": "cabinet",
+     "score": 0.1316,
+     "extents_m": [
+      1.3442,
+      1.1316,
+      0.5342
+     ],
+     "distance": 1.141,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 28,
+     "class": "chair",
+     "score": 0.1278,
+     "extents_m": [
+      0.8229,
+      0.5881,
+      0.4585
+     ],
+     "distance": 0.901,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0670_01": {
+   "instances": 41,
+   "original": 33,
+   "low_score": 6,
+   "gate_dropped": 8,
+   "gate_records": [
+    {
+     "id": 3,
+     "class": "trash can",
+     "score": 0.1965,
+     "extents_m": [
+      0.7238,
+      0.429,
+      0.4098
+     ],
+     "distance": 1.236,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 9,
+     "class": "trash can",
+     "score": 0.2688,
+     "extents_m": [
+      0.4776,
+      0.3856,
+      0.3171
+     ],
+     "distance": 1.462,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "trash can",
+     "score": 0.2014,
+     "extents_m": [
+      0.7695,
+      0.5254,
+      0.3944
+     ],
+     "distance": 1.051,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 16,
+     "class": "book",
+     "score": 0.1439,
+     "extents_m": [
+      0.349,
+      0.273,
+      0.1458
+     ],
+     "distance": 0.57,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 17,
+     "class": "plant",
+     "score": 0.1725,
+     "extents_m": [
+      1.0837,
+      0.7251,
+      0.4433
+     ],
+     "distance": 0.398,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 21,
+     "class": "cabinet",
+     "score": 0.2804,
+     "extents_m": [
+      2.0597,
+      1.2321,
+      0.3421
+     ],
+     "distance": 1.219,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 22,
+     "class": "window",
+     "score": 0.2396,
+     "extents_m": [
+      1.5752,
+      1.0898,
+      0.7967
+     ],
+     "distance": 2.818,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 24,
+     "class": "chair",
+     "score": 0.2364,
+     "extents_m": [
+      0.7993,
+      0.5922,
+      0.2818
+     ],
+     "distance": 0.458,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 28,
+     "class": "refrigerator",
+     "score": 0.1949,
+     "extents_m": [
+      0.2535,
+      0.2392,
+      0.0877
+     ],
+     "distance": 0.563,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "trash can",
+     "score": 0.1239,
+     "extents_m": [
+      0.4616,
+      0.242,
+      0.183
+     ],
+     "distance": 1.757,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 35,
+     "class": "trash can",
+     "score": 0.1052,
+     "extents_m": [
+      0.4653,
+      0.3395,
+      0.1919
+     ],
+     "distance": 1.539,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 43,
+     "class": "cabinet",
+     "score": 0.1208,
+     "extents_m": [
+      0.9719,
+      0.6207,
+      0.3702
+     ],
+     "distance": 0.754,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 44,
+     "class": "cabinet",
+     "score": 0.1581,
+     "extents_m": [
+      0.8893,
+      0.7511,
+      0.6316
+     ],
+     "distance": 1.24,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 45,
+     "class": "cabinet",
+     "score": 0.1611,
+     "extents_m": [
+      0.6091,
+      0.5042,
+      0.4676
+     ],
+     "distance": 0.967,
+     "weight": 1.0,
+     "dropped": false
+    }
+   ]
+  },
+  "scene0684_00": {
+   "instances": 12,
+   "original": 11,
+   "low_score": 1,
+   "gate_dropped": 6,
+   "gate_records": [
+    {
+     "id": 6,
+     "class": "trash can",
+     "score": 0.1672,
+     "extents_m": [
+      0.194,
+      0.1881,
+      0.135
+     ],
+     "distance": 2.282,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 7,
+     "class": "trash can",
+     "score": 0.1378,
+     "extents_m": [
+      0.7289,
+      0.4611,
+      0.3894
+     ],
+     "distance": 1.17,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 8,
+     "class": "book",
+     "score": 0.2126,
+     "extents_m": [
+      0.2587,
+      0.1133,
+      0.0937
+     ],
+     "distance": 1.187,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 9,
+     "class": "door",
+     "score": 0.1992,
+     "extents_m": [
+      0.7477,
+      0.6747,
+      0.2462
+     ],
+     "distance": 0.667,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 12,
+     "class": "window",
+     "score": 0.2828,
+     "extents_m": [
+      0.4204,
+      0.2259,
+      0.2194
+     ],
+     "distance": 1.644,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "window",
+     "score": 0.29,
+     "extents_m": [
+      0.5943,
+      0.2399,
+      0.1952
+     ],
+     "distance": 1.537,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 15,
+     "class": "window",
+     "score": 0.2273,
+     "extents_m": [
+      0.7807,
+      0.3216,
+      0.1402
+     ],
+     "distance": 1.328,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0693_01": {
+   "instances": 11,
+   "original": 9,
+   "low_score": 2,
+   "gate_dropped": 5,
+   "gate_records": [
+    {
+     "id": 0,
+     "class": "window",
+     "score": 0.232,
+     "extents_m": [
+      0.1615,
+      0.158,
+      0.0996
+     ],
+     "distance": 0.925,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 2,
+     "class": "trash can",
+     "score": 0.1002,
+     "extents_m": [
+      0.3196,
+      0.2527,
+      0.177
+     ],
+     "distance": 1.827,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 3,
+     "class": "window",
+     "score": 0.2736,
+     "extents_m": [
+      0.5071,
+      0.3572,
+      0.1384
+     ],
+     "distance": 1.224,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 4,
+     "class": "trash can",
+     "score": 0.2988,
+     "extents_m": [
+      0.6848,
+      0.4723,
+      0.3061
+     ],
+     "distance": 1.148,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 6,
+     "class": "plant",
+     "score": 0.1381,
+     "extents_m": [
+      0.1181,
+      0.0853,
+      0.0405
+     ],
+     "distance": 2.415,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 14,
+     "class": "door",
+     "score": 0.1436,
+     "extents_m": [
+      1.0321,
+      0.3973,
+      0.1768
+     ],
+     "distance": 0.619,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 15,
+     "class": "window",
+     "score": 0.1614,
+     "extents_m": [
+      0.8384,
+      0.5309,
+      0.1352
+     ],
+     "distance": 1.393,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  },
+  "scene0696_01": {
+   "instances": 28,
+   "original": 25,
+   "low_score": 2,
+   "gate_dropped": 5,
+   "gate_records": [
+    {
+     "id": 2,
+     "class": "chair",
+     "score": 0.1217,
+     "extents_m": [
+      0.6564,
+      0.411,
+      0.2612
+     ],
+     "distance": 0.389,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 5,
+     "class": "table",
+     "score": 0.2784,
+     "extents_m": [
+      1.1051,
+      0.3067,
+      0.2693
+     ],
+     "distance": 1.009,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 21,
+     "class": "bed",
+     "score": 0.2612,
+     "extents_m": [
+      1.2667,
+      0.7452,
+      0.5263
+     ],
+     "distance": 2.098,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 24,
+     "class": "bed",
+     "score": 0.173,
+     "extents_m": [
+      0.7176,
+      0.5399,
+      0.2899
+     ],
+     "distance": 1.555,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 28,
+     "class": "sofa",
+     "score": 0.1113,
+     "extents_m": [
+      0.881,
+      0.4543,
+      0.2943
+     ],
+     "distance": 0.674,
+     "weight": 1.0,
+     "dropped": false
+    },
+    {
+     "id": 29,
+     "class": "chair",
+     "score": 0.1553,
+     "extents_m": [
+      1.2569,
+      1.2265,
+      0.7635
+     ],
+     "distance": 1.365,
+     "weight": 0.0,
+     "dropped": true
+    },
+    {
+     "id": 30,
+     "class": "bed",
+     "score": 0.1203,
+     "extents_m": [
+      0.9118,
+      0.7179,
+      0.3105
+     ],
+     "distance": 1.618,
+     "weight": 0.0,
+     "dropped": true
+    }
+   ]
+  }
+ }
+}
