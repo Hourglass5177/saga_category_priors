@@ -21,6 +21,8 @@
 
 **主指标（小物件，2026-12-06 起）**：AP_small = COCO 规则尺寸档 AP（PCA 包围盒对角线 ≤0.886 m，126 GT）：B0 1.66 / 4.42 / 6.59，B1 1.65 / 4.39 / 8.09；另报点级精度/召回与非小物体护栏。入口 `tools/eval_protocol.py`。
 
+**第 1 步修复后（2026-12-08，结论账本 §1.2）**：`run_pipeline.sh --rotate none --label-mode span`（自适应特征预算 `--feature-iterations 0`）。ScanNet 48 场景 t1 B0：总体 11.86 / 34.88 / 48.61，AP_small 5.48 / 15.51 / 22.92，小档点级召回 42.2%；同日同机老师原第 1 步对照 t0 B0：6.19 / 14.33 / 17.98，AP_small 1.51 / 3.96 / 5.33。**今后以 t1 为新起点**，先验方法在 t1 B1 上比较。ScanNet++ 10 场景小物体仍基本未形成（点级召回 < 9%）。任务生成 `tools/make_teacher_jobs.py` + `tools/gpu_queue.py`。
+
 复现：
 
 ```bash
