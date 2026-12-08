@@ -19,6 +19,13 @@ Dependencies and VRAM for ``tools/gpu_queue.py --workers N``: b0 runs ``after`` 
 ``<out-root>/eval_b1.json`` and ``eval_b0.json`` with ``tools/eval_protocol.py`` when
 ``--gt`` is given.
 
+Postprocess-only arms (``--work-from <out-root of an earlier run>``): no masks/features
+are recomputed; per scene and per ``--arm NAME "ARGS"`` one ``--stage postprocess`` job
+reuses ``<work-from>/work/<scene>`` and writes ``<out-root>/<NAME>/<scene>/output.json``
+(+ ``eval_<NAME>.json``). Used for category size-prior arms on fixed features:
+
+    python tools/make_teacher_jobs.py --scenes $SN/sn-t1/scenes.json --saga-root <scannet-saga>         --work-from $SN/sn-t1 --run sn-sp --sh-degree 0         --arm b1-prior "--size-prior prior" --arm b1-agnostic "--size-prior agnostic"         --out-root $SN/prior/sn --jobs $SN/prior/sn/jobs.jsonl --gt $W/outputs/gt
+
 ``--scenes`` is either the ScanNet++ config (``{"scenes": {sid: root}}``) or a ScanNet list
 (``{"scenes": [sid, ...]}``) together with ``--saga-root``.
 
@@ -31,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,8 +60,15 @@ def main() -> int:
     parser.add_argument("--pythonpath", default="",
                         help="extra PYTHONPATH (e.g. third_party/GroundingDINO)")
     parser.add_argument("--sh-degree", type=int, required=True)
-    parser.add_argument("--rotate", choices=("cw", "none"), required=True)
-    parser.add_argument("--label-mode", choices=("phrase", "span"), required=True)
+    parser.add_argument("--rotate", choices=("cw", "none"), default=None)
+    parser.add_argument("--label-mode", choices=("phrase", "span"), default=None)
+    parser.add_argument("--work-from", type=Path, default=None,
+                        help="out-root of an earlier run whose work/<scene> is reused "
+                             "(postprocess-only arms)")
+    parser.add_argument("--arm", nargs=2, action="append", default=[],
+                        metavar=("NAME", "ARGS"),
+                        help="postprocess-only arm: output sub-directory and extra "
+                             "run_pipeline.sh arguments (with --work-from)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--feature-iterations", type=int, default=None,
                         help="0 = adaptive min(10*cameras, 10000) budget of the B0/B1 baseline")
@@ -65,6 +80,13 @@ def main() -> int:
     parser.add_argument("--min-mapped", type=float, default=0.90,
                         help="eval_protocol GT-vertex coverage gate (ScanNet++ 0.85)")
     args = parser.parse_args()
+    if args.work_from is None and (args.rotate is None or args.label_mode is None):
+        parser.error("--rotate and --label-mode are required unless --work-from is given")
+    if args.work_from is not None and not args.arm:
+        parser.error("--work-from needs at least one --arm")
+    arm_names = [name for name, _ in args.arm]
+    if len(set(arm_names)) != len(arm_names):
+        parser.error("--arm names must be unique")
 
     payload = json.loads(args.scenes.read_text(encoding="utf-8"))["scenes"]
     if isinstance(payload, dict):
@@ -87,7 +109,7 @@ def main() -> int:
         link = farm / sid
         if not link.exists():
             os.symlink(root, link)
-        work = args.out_root / "work" / sid
+        work = (args.work_from or args.out_root) / "work" / sid
         common = [
             "bash", pipeline, "--base-path", str(root), "--python", args.python,
             "--sh-degree", str(args.sh_degree), "--seed", str(args.seed),
@@ -104,6 +126,18 @@ def main() -> int:
         ]
         if args.feature_iterations is not None:
             common += ["--feature-iterations", str(args.feature_iterations)]
+        if args.work_from is not None:
+            for name, extra in args.arm:
+                target = args.out_root / name / sid
+                jobs.append({
+                    "name": f"{args.run}-{sid}-{name}", "cwd": str(ROOT), "env": env,
+                    "need_mib": args.postprocess_need_mib,
+                    "done_when": str(target / "output.json"),
+                    "cmd": common + ["--stage", "postprocess", *shlex.split(extra),
+                                     "--json-path", str(target / "output.json"),
+                                     "--stage-trace-path", str(target / "stage_trace.npz")],
+                })
+            continue
         b1 = args.out_root / "b1" / sid
         b0 = args.out_root / "b0" / sid
         jobs.append({
@@ -127,7 +161,7 @@ def main() -> int:
     scene_list.write_text(json.dumps({"scenes": sorted(scenes)}), encoding="utf-8")
     if args.gt is not None:
         scene_jobs = [job["name"] for job in jobs]
-        for arm in ("b1", "b0"):
+        for arm in (arm_names if args.work_from is not None else ("b1", "b0")):
             out = args.out_root / f"eval_{arm}.json"
             jobs.append({
                 "name": f"{args.run}-eval-{arm}", "cwd": str(ROOT), "env": env,
@@ -144,6 +178,8 @@ def main() -> int:
                 "sh_degree": args.sh_degree, "rotate": args.rotate,
                 "label_mode": args.label_mode, "seed": args.seed,
                 "feature_iterations": args.feature_iterations,
+                "work_from": str(args.work_from) if args.work_from else None,
+                "arms": {name: extra for name, extra in args.arm} or None,
                 "gt": str(args.gt) if args.gt else None, "min_mapped": args.min_mapped,
                 "out_root": str(args.out_root)}
     (args.out_root / "run_manifest.json").write_text(json.dumps(manifest, indent=1),

@@ -39,6 +39,8 @@ feature_dim=32
 downsample=1
 num_sampled_rays=1000
 feature_iterations=""
+size_prior="off"
+size_prior_seed=0
 rotate="cw"          # grounded_SAM_masks.py --rotate (teacher default: cw)
 label_mode="phrase"  # grounded_SAM_masks.py --label_mode (teacher default: phrase)
 
@@ -79,6 +81,8 @@ Postprocess options:
   --seed INT                    Default: 42
   --min-cluster-size INT        Global HDBSCAN minimum cluster size (default: 10)
   --disable-other-classes       Run the B0 global-only condition
+  --size-prior MODE             Category size prior on small classes: off|prior|shuffle|agnostic (default: off)
+  --size-prior-seed INT         Pairing seed for --size-prior shuffle (default: 0)
   --stage-trace-path PATH       Optional read-only stage trace
   --candidate-bank-path PATH    Optional all-category CandidateBank capture
   --scene-scale-m-per-unit NUM  Required and positive for CandidateBank capture
@@ -200,6 +204,7 @@ Resolved configuration:
   downsample: $downsample
   num_sampled_rays: $num_sampled_rays
   feature_iterations: ${feature_iterations:-default}
+  size_prior: $size_prior (seed $size_prior_seed)
   rotate: $rotate
   label_mode: $label_mode
 EOF
@@ -367,6 +372,9 @@ run_postprocess() {
     if [[ "$disable_other_classes" -eq 1 ]]; then
         postprocess_args+=(--disable-other-classes)
     fi
+    if [[ "$size_prior" != "off" ]]; then
+        postprocess_args+=(--size-prior "$size_prior" --size-prior-seed "$size_prior_seed")
+    fi
     if [[ -n "$stage_trace_path" ]]; then
         postprocess_args+=(--stage-trace-path "$stage_trace_path")
     fi
@@ -503,6 +511,14 @@ while [[ $# -gt 0 ]]; do
         --disable-other-classes)
             disable_other_classes=1
             shift
+            ;;
+        --size-prior)
+            size_prior="$2"
+            shift 2
+            ;;
+        --size-prior-seed)
+            size_prior_seed="$2"
+            shift 2
             ;;
         --sam-checkpoint-path)
             sam_checkpoint_path="$2"
