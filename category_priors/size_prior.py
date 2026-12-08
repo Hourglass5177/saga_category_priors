@@ -65,24 +65,54 @@ def weight_from_d2(d2: float) -> float:
 
 
 class PriorTable:
-    """Per-SAGA-class (mean, covariance) of log descending extents, in metres."""
+    """Per-SAGA-class prior of log descending extents, in metres.
 
-    def __init__(self, path: Path, classes: tuple[str, ...], mode: str, seed: int):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        names = [str(name).lower() for name in payload["class_names"]]
-        means = np.asarray(payload["log_dimensions_mean"], dtype=np.float64)
-        covs = np.asarray(payload["log_dimensions_cov"], dtype=np.float64)
-        valid = np.asarray(payload.get("variance_valid", [True] * len(names)), dtype=bool)
+    Accepted files:
+
+    * fitted tables (``metric-priors-train-v2.json`` ScanNet, ``scannetpp-priors-v3*.json``
+      ScanNet++ single-instance OBBs): ``class_names``, ``log_dimensions_mean``,
+      ``log_dimensions_cov`` (+ ``variance_valid`` / ``valid``), optional ``samples``;
+    * hand-written tables (``configs/priors/commonsense-sizes.json``): ``dimensions_m``
+      ``{class: [long, mid, short]}`` -- means only, range gate only.
+
+    ``gate``: ``chi2`` -- weight from the Mahalanobis distance (95 % region = 1, decaying
+    outside; needs a covariance); ``range`` -- 1 when every sorted extent lies within
+    ``[mean / tau, mean * tau]``, else 0 (OVM3D-Det / WildDet3D style tolerance gate).
+    """
+
+    def __init__(self, path: Path, classes: tuple[str, ...], mode: str, seed: int,
+                 gate: str = "chi2", tau: float = 2.0):
+        if gate not in ("chi2", "range"):
+            raise ValueError(f"unknown gate {gate!r}")
+        if tau <= 1.0:
+            raise ValueError("tau must be > 1")
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        self.gate, self.tau = gate, float(tau)
+        entries: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
+        if "dimensions_m" in payload:
+            for name, dims in payload["dimensions_m"].items():
+                logs = np.log(np.sort(np.maximum(np.asarray(dims, float), 1e-4))[::-1])
+                entries[str(name).lower()] = (logs, None)
+        else:
+            names = [str(name).lower() for name in payload["class_names"]]
+            means = np.asarray(payload["log_dimensions_mean"], dtype=np.float64)
+            covs = np.asarray(payload["log_dimensions_cov"], dtype=np.float64)
+            valid = payload.get("variance_valid", payload.get("valid", [True] * len(names)))
+            for position, name in enumerate(names):
+                if bool(valid[position]):
+                    entries[name] = (means[position], covs[position])
+        if gate == "chi2" and any(cov is None for _, cov in entries.values()):
+            raise ValueError(f"{path}: chi2 gate needs covariances; use gate='range'")
 
         from category_priors.taxonomy import load_taxonomy
 
         self.saga = [name.lower() for name in load_taxonomy().canonical_classes]
-        table: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        table: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
         for saga_name in self.saga:
-            prior_name = ALIAS.get(saga_name, saga_name)
-            if prior_name in names and valid[names.index(prior_name)]:
-                position = names.index(prior_name)
-                table[saga_name] = (means[position], covs[position])
+            for prior_name in (ALIAS.get(saga_name, saga_name), saga_name):
+                if prior_name in entries:
+                    table[saga_name] = entries[prior_name]
+                    break
         self.missing = sorted(set(classes) - set(table))
 
         if mode == "shuffle":
@@ -94,20 +124,33 @@ class PriorTable:
             table = {key: table[other] for key, other in zip(keys, permuted)}
             self.pairing = dict(zip(keys, permuted))
         elif mode == "agnostic":
-            wanted = {ALIAS.get(name, name) for name in classes}
+            wanted = {ALIAS.get(name, name) for name in classes} | set(classes)
+            samples = payload.get("samples") or []
             logs = [np.log(np.sort(np.maximum(np.asarray(row["dimensions_m"], float), 1e-4))[::-1])
-                    for row in payload["samples"] if str(row["class_name"]).lower() in wanted]
-            logs = np.asarray(logs)
-            pooled = (logs.mean(axis=0), np.cov(logs.T))
+                    for row in samples if str(row["class_name"]).lower() in wanted]
+            if len(logs) >= 4:
+                logs = np.asarray(logs)
+                pooled = (logs.mean(axis=0), np.cov(logs.T))
+                self.pooled_samples = int(len(logs))
+            else:  # no per-object samples: pool the class means, keep the range gate
+                members = [table[name][0] for name in classes if name in table]
+                pooled = (np.mean(members, axis=0), None)
+                self.pooled_samples = 0
+                if gate == "chi2":
+                    raise ValueError("agnostic chi2 gate needs per-object samples")
             table = {key: pooled for key in table}
-            self.pooled_samples = int(len(logs))
         self.table = table
 
     def weight(self, class_name: str, extents: np.ndarray) -> tuple[float, float | None]:
+        """(weight, distance): chi2 -> Mahalanobis d2; range -> max |log ratio| / log tau."""
         entry = self.table.get(class_name)
         if entry is None:
             return 1.0, None
-        d2 = mahalanobis2(np.log(np.maximum(extents, 1e-4)), *entry)
+        logs = np.log(np.maximum(np.asarray(extents, dtype=np.float64), 1e-4))
+        if self.gate == "range":
+            excess = float(np.max(np.abs(logs - entry[0])) / math.log(self.tau))
+            return (1.0 if excess <= 1.0 else 0.0), excess
+        d2 = mahalanobis2(logs, *entry)
         return weight_from_d2(d2), d2
 
 
