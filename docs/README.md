@@ -10,6 +10,7 @@
 4. [benchmark/Tail3DGS-Bench.md](benchmark/Tail3DGS-Bench.md)：ScanNet++ 小物体数据集定义
 5. [给老师-阶段A-2026-12-06.md](给老师-阶段A-2026-12-06.md)：小物件专项评测与第一轮结果（一页）
 6. [给老师-第1步修复-2026-12-08.md](给老师-第1步修复-2026-12-08.md)：修好第一步检测后的 48 + 10 场景结果与下一步（一页）
+7. [给老师-小物体候选-2026-12-09.md](给老师-小物体候选-2026-12-09.md)：2D 投票候选 + 类别先验门控接入管线、holdout 结果与结论（一页）
 
 ## 基线
 
@@ -25,6 +26,8 @@
 **第 1 步修复后（2026-12-08，结论账本 §1.2）**：`run_pipeline.sh --rotate none --label-mode span`（自适应特征预算 `--feature-iterations 0`）。ScanNet 48 场景 t1 B0：总体 11.86 / 34.88 / 48.61，AP_small 5.48 / 15.51 / 22.92，小档点级召回 42.2%；同日同机老师原第 1 步对照 t0 B0：6.19 / 14.33 / 17.98，AP_small 1.51 / 3.96 / 5.33。**今后以 t1 为新起点**，先验方法在 t1 B1 上比较。ScanNet++ 10 场景小物体仍基本未形成（点级召回 < 9%）。类别尺寸先验已接入 `postprocess.py --size-prior`（默认 off）：能删杂点、提精度，但预注册判据未通过、AP 不升（结论账本 §1.3），**当前最佳仍是 t1 B0**。任务生成 `tools/make_teacher_jobs.py` + `tools/gpu_queue.py`。
 
 **小物体丢失漏斗（2026-12-08，结论账本 §1.4）**：ScanNet 小物体 48% 形成、37% 因 1 万点均匀抽样没抽到、11% 在导出丢（含同义词分票 bug）；ScanNet++ 87% 没抽到，瓶颈在重建（物体只有几十个高斯）和 2D 检出。查询尺度对特征可分性无影响。"2D 逐高斯投票 + kNN 扩散 + 3D 连通"候选配合类别尺寸先验（v2，τ=3）在 dev 上可补回基线漏掉的小物体（ScanNet 11 个、ScanNet++ 10 个），且赢过 shuffle 与 agnostic 对照；尚未并入管线测 AP。工具：`tools/small_object_funnel.py`、`tools/mask_lift_probe.py`、`tools/gvote_components.py`、`tools/refinalize.py`、`tools/calibrate_size_priors.py`。
+
+**投票候选接入管线 + holdout（2026-12-09，结论账本 §1.5）**：`postprocess.py --merge-synonyms --export-low-threshold 0.2 --gvote-candidates prior --gvote-take host --gvote-score s3 --gvote-rank append`（全部默认关闭，关闭时与 t1 逐字节一致）。dev 上 AP_small ScanNet 6.73 → 7.68、ScanNet++ 2.82 → 4.86；**holdout 上 ScanNet 6.25 → 6.88（+10%）、ScanNet++ 不变**，预注册目标（+50%、ScanNet++ 召回 ≥ 25%、先验赢过对照）均未达成。类别先验在 AP 上与类无关先验打平，作用是减少误检。放大重检测（`tools/zoom_detect.py`）和 CLIP 核验（`tools/clip_verify.py`）都没过门槛。ScanNet++ 的瓶颈在重建侧。
 
 复现：
 

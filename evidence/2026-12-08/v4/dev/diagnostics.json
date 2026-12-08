@@ -1,0 +1,5086 @@
+{
+ "zoom_probe_prior": {
+  "l1": {
+   "detected_wrong_class": 30,
+   "detected": 23,
+   "never_visible": 7,
+   "undetected": 3
+  },
+  "extra_masks": {
+   "618310ed87": {
+    "loaded": 1123,
+    "kept": 958
+   },
+   "6855e1ac32": {
+    "loaded": 245,
+    "kept": 193
+   },
+   "69922a42d8": {
+    "loaded": 443,
+    "kept": 376
+   },
+   "80ffca8a48": {
+    "loaded": 449,
+    "kept": 326
+   },
+   "8e6ff28354": {
+    "loaded": 877,
+    "kept": 715
+   }
+  }
+ },
+ "zoom_cand_prior": {
+  "options": {
+   "votes": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/votes-prior",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-prior.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-prior",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "prior",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 19,
+  "recall_small@0.5": 16,
+  "all_candidates": {
+   "candidates": 625,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 100,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "prior_dropped": {
+   "candidates": 525,
+   "matched_any_gt@0.25": 0,
+   "matched_small_gt@0.25": 0
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 4
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "zoom_probe_off": {
+  "l1": {
+   "detected_wrong_class": 30,
+   "detected": 24,
+   "never_visible": 7,
+   "undetected": 2
+  },
+  "extra_masks": {
+   "618310ed87": {
+    "loaded": 1123,
+    "kept": 1123
+   },
+   "6855e1ac32": {
+    "loaded": 245,
+    "kept": 245
+   },
+   "69922a42d8": {
+    "loaded": 443,
+    "kept": 443
+   },
+   "80ffca8a48": {
+    "loaded": 449,
+    "kept": 449
+   },
+   "8e6ff28354": {
+    "loaded": 877,
+    "kept": 877
+   }
+  }
+ },
+ "zoom_cand_off": {
+  "options": {
+   "votes": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/votes-off",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-off.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-off",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "prior",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 19,
+  "recall_small@0.5": 16,
+  "all_candidates": {
+   "candidates": 642,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 100,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "prior_dropped": {
+   "candidates": 542,
+   "matched_any_gt@0.25": 0,
+   "matched_small_gt@0.25": 0
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 4
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "zoom_probe_shuffle": {
+  "l1": {
+   "detected_wrong_class": 27,
+   "detected": 23,
+   "never_visible": 7,
+   "undetected": 6
+  },
+  "extra_masks": {
+   "618310ed87": {
+    "loaded": 1123,
+    "kept": 370
+   },
+   "6855e1ac32": {
+    "loaded": 245,
+    "kept": 39
+   },
+   "69922a42d8": {
+    "loaded": 443,
+    "kept": 129
+   },
+   "80ffca8a48": {
+    "loaded": 449,
+    "kept": 167
+   },
+   "8e6ff28354": {
+    "loaded": 877,
+    "kept": 145
+   }
+  }
+ },
+ "zoom_cand_shuffle": {
+  "options": {
+   "votes": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/votes-shuffle",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-shuffle.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v4/s3/cand-shuffle",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "prior",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 19,
+  "recall_small@0.5": 16,
+  "all_candidates": {
+   "candidates": 577,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 83,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 19
+  },
+  "prior_dropped": {
+   "candidates": 494,
+   "matched_any_gt@0.25": 0,
+   "matched_small_gt@0.25": 0
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 4
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "clip_verify_sn": {
+  "scene0019_01": {
+   "checked": 11,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 3,
+     "class": "refrigerator",
+     "top1": "door",
+     "p": 0.1332,
+     "score": 0.2105550989022644,
+     "action": "scale",
+     "factor": 0.2844
+    },
+    {
+     "instance": 6,
+     "class": "window",
+     "top1": "door",
+     "p": 0.0043,
+     "score": 0.23071953010279,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "trash can",
+     "top1": "switch",
+     "p": 0.022,
+     "score": 0.09840826767717484,
+     "action": "drop"
+    },
+    {
+     "instance": 11,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.8307,
+     "score": 0.08397976617938491,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 12,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.2709,
+     "score": 0.08276447149152953,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 13,
+     "class": "lamp",
+     "top1": "speaker",
+     "p": 0.0768,
+     "score": 0.07783549666404725,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "book",
+     "top1": "book",
+     "p": 0.486,
+     "score": 0.07657145648726618,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 15,
+     "class": "lamp",
+     "top1": "speaker",
+     "p": 0.0576,
+     "score": 0.07422216581919837,
+     "action": "drop"
+    },
+    {
+     "instance": 16,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.0223,
+     "score": 0.07013103926822259,
+     "action": "drop"
+    },
+    {
+     "instance": 17,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.6716,
+     "score": 0.06929089428740554,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 18,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.222,
+     "score": 0.06334992873517772,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0063_00": {
+   "checked": 5,
+   "dropped": 1,
+   "records": [
+    {
+     "instance": 2,
+     "class": "trash can",
+     "top1": "chair",
+     "p": 0.1387,
+     "score": 0.241186287740256,
+     "action": "scale",
+     "factor": 0.4523
+    },
+    {
+     "instance": 11,
+     "class": "book",
+     "top1": "refrigerator",
+     "p": 0.0476,
+     "score": 0.2337468982630273,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.6932,
+     "score": 0.06154100027076386,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4177,
+     "score": 0.05762843113316565,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 23,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.191,
+     "score": 0.057083659689745,
+     "action": "scale",
+     "factor": 0.5236
+    }
+   ]
+  },
+  "scene0131_00": {
+   "checked": 25,
+   "dropped": 11,
+   "records": [
+    {
+     "instance": 1,
+     "class": "book",
+     "top1": "table",
+     "p": 0.0524,
+     "score": 0.2658977121490589,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "trash can",
+     "top1": "table",
+     "p": 0.0651,
+     "score": 0.23609450877848337,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "table",
+     "top1": "socket",
+     "p": 0.0089,
+     "score": 0.20569909936512623,
+     "action": "drop"
+    },
+    {
+     "instance": 17,
+     "class": "table",
+     "top1": "table",
+     "p": 0.4755,
+     "score": 0.2074877270429105,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 19,
+     "class": "door",
+     "top1": "refrigerator",
+     "p": 0.0002,
+     "score": 0.2621736266688466,
+     "action": "drop"
+    },
+    {
+     "instance": 20,
+     "class": "lamp",
+     "top1": "speaker",
+     "p": 0.0067,
+     "score": 0.20914742758921825,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "painting",
+     "top1": "refrigerator",
+     "p": 0.0194,
+     "score": 0.2857075584780301,
+     "action": "drop"
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.3431,
+     "score": 0.2480367911839993,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 32,
+     "class": "book",
+     "top1": "table",
+     "p": 0.1041,
+     "score": 0.2511112964927125,
+     "action": "scale",
+     "factor": 0.4807
+    },
+    {
+     "instance": 35,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4192,
+     "score": 0.10325374856591227,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "cup",
+     "top1": "lamp",
+     "p": 0.1941,
+     "score": 0.10115968858873522,
+     "action": "scale",
+     "factor": 0.6137
+    },
+    {
+     "instance": 37,
+     "class": "speaker",
+     "top1": "speaker",
+     "p": 0.914,
+     "score": 0.09928365419401187,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 38,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.1472,
+     "score": 0.0972251654880284,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 39,
+     "class": "book",
+     "top1": "table",
+     "p": 0.1248,
+     "score": 0.08983683705329895,
+     "action": "scale",
+     "factor": 0.4052
+    },
+    {
+     "instance": 40,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.1178,
+     "score": 0.08219175808233758,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0072,
+     "score": 0.0807898714695347,
+     "action": "drop"
+    },
+    {
+     "instance": 42,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.6771,
+     "score": 0.07637225823488064,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 43,
+     "class": "socket",
+     "top1": "speaker",
+     "p": 0.1666,
+     "score": 0.07136668306489231,
+     "action": "scale",
+     "factor": 0.5989
+    },
+    {
+     "instance": 44,
+     "class": "trash can",
+     "top1": "fan",
+     "p": 0.1213,
+     "score": 0.0705704553893245,
+     "action": "scale",
+     "factor": 0.6766
+    },
+    {
+     "instance": 45,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.3152,
+     "score": 0.0701673321743615,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 46,
+     "class": "cup",
+     "top1": "fan",
+     "p": 0.0945,
+     "score": 0.06878681322841934,
+     "action": "drop"
+    },
+    {
+     "instance": 47,
+     "class": "painting",
+     "top1": "book",
+     "p": 0.0496,
+     "score": 0.06851096510887147,
+     "action": "drop"
+    },
+    {
+     "instance": 48,
+     "class": "book",
+     "top1": "book",
+     "p": 0.261,
+     "score": 0.06769730343341382,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 49,
+     "class": "trash can",
+     "top1": "sofa",
+     "p": 0.0645,
+     "score": 0.067672349660694,
+     "action": "drop"
+    },
+    {
+     "instance": 50,
+     "class": "painting",
+     "top1": "book",
+     "p": 0.0498,
+     "score": 0.06698351876860317,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0169_00": {
+   "checked": 12,
+   "dropped": 3,
+   "records": [
+    {
+     "instance": 13,
+     "class": "chair",
+     "top1": "chair",
+     "p": 0.2598,
+     "score": 0.28705664767473077,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 28,
+     "class": "bed",
+     "top1": "table",
+     "p": 0.0202,
+     "score": 0.27214699039551393,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "socket",
+     "top1": "speaker",
+     "p": 0.179,
+     "score": 0.1262598758031215,
+     "action": "scale",
+     "factor": 0.5301
+    },
+    {
+     "instance": 33,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.1909,
+     "score": 0.08627895584927416,
+     "action": "scale",
+     "factor": 0.6366
+    },
+    {
+     "instance": 34,
+     "class": "trash can",
+     "top1": "chair",
+     "p": 0.0033,
+     "score": 0.08532866029374636,
+     "action": "drop"
+    },
+    {
+     "instance": 35,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.5482,
+     "score": 0.08269098705029584,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4012,
+     "score": 0.07652133966867741,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 37,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.2522,
+     "score": 0.07454499944614995,
+     "action": "scale",
+     "factor": 0.5844
+    },
+    {
+     "instance": 38,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.1344,
+     "score": 0.07432376328010985,
+     "action": "scale",
+     "factor": 0.2228
+    },
+    {
+     "instance": 40,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.2864,
+     "score": 0.06120659412513853,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0809,
+     "score": 0.06092405676057465,
+     "action": "drop"
+    },
+    {
+     "instance": 42,
+     "class": "socket",
+     "top1": "object",
+     "p": 0.1059,
+     "score": 0.05819799394318552,
+     "action": "scale",
+     "factor": 0.6766
+    }
+   ]
+  },
+  "scene0217_00": {
+   "checked": 4,
+   "dropped": 3,
+   "records": [
+    {
+     "instance": 12,
+     "class": "window",
+     "top1": "cabinet",
+     "p": 0.0321,
+     "score": 0.22595769264954227,
+     "action": "drop"
+    },
+    {
+     "instance": 18,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.1322,
+     "score": 0.15308473110198978,
+     "action": "scale",
+     "factor": 0.295
+    },
+    {
+     "instance": 20,
+     "class": "painting",
+     "top1": "door",
+     "p": 0.0043,
+     "score": 0.06132347433515304,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "painting",
+     "top1": "door",
+     "p": 0.0047,
+     "score": 0.055080258115714625,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0222_01": {
+   "checked": 15,
+   "dropped": 1,
+   "records": [
+    {
+     "instance": 2,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.8806,
+     "score": 0.2361987738090047,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 9,
+     "class": "door",
+     "top1": "door",
+     "p": 0.3115,
+     "score": 0.2900907034365549,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 11,
+     "class": "cabinet",
+     "top1": "cabinet",
+     "p": 0.4463,
+     "score": 0.2026911150018631,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 16,
+     "class": "trash can",
+     "top1": "cabinet",
+     "p": 0.1817,
+     "score": 0.2503387757776257,
+     "action": "scale",
+     "factor": 0.511
+    },
+    {
+     "instance": 23,
+     "class": "bed",
+     "top1": "bed",
+     "p": 0.9952,
+     "score": 0.2178706767335327,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 24,
+     "class": "socket",
+     "top1": "sofa",
+     "p": 0.0891,
+     "score": 0.125,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.5192,
+     "score": 0.12068163291974501,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 26,
+     "class": "socket",
+     "top1": "refrigerator",
+     "p": 0.1014,
+     "score": 0.114356847773207,
+     "action": "scale",
+     "factor": 0.5048
+    },
+    {
+     "instance": 27,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2758,
+     "score": 0.09334284791994335,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 28,
+     "class": "socket",
+     "top1": "sofa",
+     "p": 0.1071,
+     "score": 0.09262581653892996,
+     "action": "scale",
+     "factor": 0.5703
+    },
+    {
+     "instance": 29,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.1884,
+     "score": 0.09074725672121972,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 30,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4338,
+     "score": 0.08521825669297747,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 31,
+     "class": "book",
+     "top1": "book",
+     "p": 0.3889,
+     "score": 0.08415908029101825,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 32,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.9092,
+     "score": 0.08382677998364176,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 33,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.1464,
+     "score": 0.08304235860705377,
+     "action": "scale",
+     "factor": 0.8429
+    }
+   ]
+  },
+  "scene0251_00": {
+   "checked": 11,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 0,
+     "class": "painting",
+     "top1": "door",
+     "p": 0.0141,
+     "score": 0.21640566741237882,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "window",
+     "top1": "table",
+     "p": 0.0002,
+     "score": 0.20983561864517047,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "cabinet",
+     "top1": "trash can",
+     "p": 0.1587,
+     "score": 0.27913739112128627,
+     "action": "scale",
+     "factor": 0.2046
+    },
+    {
+     "instance": 19,
+     "class": "cabinet",
+     "top1": "table",
+     "p": 0.119,
+     "score": 0.2714348765614178,
+     "action": "scale",
+     "factor": 0.306
+    },
+    {
+     "instance": 21,
+     "class": "refrigerator",
+     "top1": "door",
+     "p": 0.0352,
+     "score": 0.25962482596907743,
+     "action": "drop"
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "object",
+     "p": 0.0616,
+     "score": 0.10648934821451991,
+     "action": "drop"
+    },
+    {
+     "instance": 23,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.6704,
+     "score": 0.09433894022900792,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 24,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0828,
+     "score": 0.07232567496358737,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.9828,
+     "score": 0.07196243149704455,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 26,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.6166,
+     "score": 0.06900035638789662,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 27,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.1465,
+     "score": 0.06307100892415521,
+     "action": "scale",
+     "factor": 0.1972
+    }
+   ]
+  },
+  "scene0334_00": {
+   "checked": 2,
+   "dropped": 0,
+   "records": [
+    {
+     "instance": 5,
+     "class": "table",
+     "top1": "cabinet",
+     "p": 0.1033,
+     "score": 0.26070872031714076,
+     "action": "scale",
+     "factor": 0.3174
+    },
+    {
+     "instance": 11,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.1389,
+     "score": 0.23885451372362368,
+     "action": "scale",
+     "factor": 0.5431
+    }
+   ]
+  },
+  "scene0353_02": {
+   "checked": 12,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 2,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.2533,
+     "score": 0.29983298975891,
+     "action": "scale",
+     "factor": 0.7192
+    },
+    {
+     "instance": 10,
+     "class": "painting",
+     "top1": "bed",
+     "p": 0.0017,
+     "score": 0.2737755155040773,
+     "action": "drop"
+    },
+    {
+     "instance": 15,
+     "class": "cabinet",
+     "top1": "cabinet",
+     "p": 0.2843,
+     "score": 0.2172506143861348,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 22,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.0244,
+     "score": 0.2469321764857031,
+     "action": "drop"
+    },
+    {
+     "instance": 23,
+     "class": "book",
+     "top1": "book",
+     "p": 0.5721,
+     "score": 0.24764524350572958,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 24,
+     "class": "cabinet",
+     "top1": "bed",
+     "p": 0.2012,
+     "score": 0.23108068479436955,
+     "action": "scale",
+     "factor": 0.4255
+    },
+    {
+     "instance": 31,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.027,
+     "score": 0.11424667618491434,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "trash can",
+     "top1": "sofa",
+     "p": 0.0383,
+     "score": 0.09326465921323808,
+     "action": "drop"
+    },
+    {
+     "instance": 33,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.18,
+     "score": 0.07863494814076323,
+     "action": "scale",
+     "factor": 0.4152
+    },
+    {
+     "instance": 35,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9006,
+     "score": 0.06704661591399101,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.0104,
+     "score": 0.06452519033875917,
+     "action": "drop"
+    },
+    {
+     "instance": 37,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.1141,
+     "score": 0.05799012449795725,
+     "action": "scale",
+     "factor": 0.3675
+    }
+   ]
+  },
+  "scene0389_00": {
+   "checked": 12,
+   "dropped": 7,
+   "records": [
+    {
+     "instance": 12,
+     "class": "cabinet",
+     "top1": "cabinet",
+     "p": 0.3804,
+     "score": 0.2375180792140469,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 20,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.025,
+     "score": 0.12699873013929888,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.9191,
+     "score": 0.1191542148590088,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8364,
+     "score": 0.10009429007768632,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 23,
+     "class": "trash can",
+     "top1": "sofa",
+     "p": 0.0599,
+     "score": 0.09870960989743632,
+     "action": "drop"
+    },
+    {
+     "instance": 24,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.242,
+     "score": 0.09471798292056999,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 25,
+     "class": "trash can",
+     "top1": "speaker",
+     "p": 0.0352,
+     "score": 0.08674794750035306,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "book",
+     "top1": "fan",
+     "p": 0.0032,
+     "score": 0.08029992940488799,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.2455,
+     "score": 0.07978373826696322,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 28,
+     "class": "socket",
+     "top1": "speaker",
+     "p": 0.063,
+     "score": 0.07399707155622495,
+     "action": "drop"
+    },
+    {
+     "instance": 29,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.0005,
+     "score": 0.06980164097560297,
+     "action": "drop"
+    },
+    {
+     "instance": 30,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.0014,
+     "score": 0.06965490931311386,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0458_01": {
+   "checked": 8,
+   "dropped": 4,
+   "records": [
+    {
+     "instance": 7,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2956,
+     "score": 0.15919479429721833,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 8,
+     "class": "painting",
+     "top1": "window",
+     "p": 0.006,
+     "score": 0.14461790035590244,
+     "action": "drop"
+    },
+    {
+     "instance": 9,
+     "class": "socket",
+     "top1": "sofa",
+     "p": 0.0442,
+     "score": 0.14307225353338504,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "painting",
+     "top1": "bed",
+     "p": 0.0027,
+     "score": 0.10257902536135322,
+     "action": "drop"
+    },
+    {
+     "instance": 11,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4945,
+     "score": 0.09846549526406473,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 12,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.7125,
+     "score": 0.08576785106505597,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 13,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.0022,
+     "score": 0.07167944463276175,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8356,
+     "score": 0.06794928666204214,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0518_00": {
+   "checked": 24,
+   "dropped": 12,
+   "records": [
+    {
+     "instance": 5,
+     "class": "lamp",
+     "top1": "refrigerator",
+     "p": 0.0089,
+     "score": 0.22518176305048482,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "table",
+     "top1": "table",
+     "p": 0.311,
+     "score": 0.26508683319575754,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 13,
+     "class": "table",
+     "top1": "table",
+     "p": 0.2298,
+     "score": 0.21857500822128456,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 14,
+     "class": "chair",
+     "top1": "bed",
+     "p": 0.072,
+     "score": 0.21568482945771864,
+     "action": "drop"
+    },
+    {
+     "instance": 19,
+     "class": "book",
+     "top1": "book",
+     "p": 0.2221,
+     "score": 0.22676161792058108,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 21,
+     "class": "tv",
+     "top1": "cabinet",
+     "p": 0.093,
+     "score": 0.2901885000077163,
+     "action": "drop"
+    },
+    {
+     "instance": 24,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4459,
+     "score": 0.1321074760729267,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 25,
+     "class": "lamp",
+     "top1": "sofa",
+     "p": 0.0441,
+     "score": 0.11367830304872423,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.0507,
+     "score": 0.11181593402134662,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "cup",
+     "top1": "phone",
+     "p": 0.0389,
+     "score": 0.10404607176780702,
+     "action": "drop"
+    },
+    {
+     "instance": 28,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.0715,
+     "score": 0.09818661549398977,
+     "action": "drop"
+    },
+    {
+     "instance": 29,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.3142,
+     "score": 0.09559807696484574,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 30,
+     "class": "cup",
+     "top1": "speaker",
+     "p": 0.2225,
+     "score": 0.09525060391944389,
+     "action": "scale",
+     "factor": 0.8327
+    },
+    {
+     "instance": 31,
+     "class": "plant",
+     "top1": "book",
+     "p": 0.1127,
+     "score": 0.0941643106241296,
+     "action": "scale",
+     "factor": 0.728
+    },
+    {
+     "instance": 32,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4899,
+     "score": 0.0937322752201219,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 33,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4855,
+     "score": 0.08007805854082109,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 34,
+     "class": "socket",
+     "top1": "tv",
+     "p": 0.039,
+     "score": 0.07857087003141247,
+     "action": "drop"
+    },
+    {
+     "instance": 35,
+     "class": "cup",
+     "top1": "phone",
+     "p": 0.0341,
+     "score": 0.0721790159449858,
+     "action": "drop"
+    },
+    {
+     "instance": 36,
+     "class": "book",
+     "top1": "fan",
+     "p": 0.0033,
+     "score": 0.07205930000618592,
+     "action": "drop"
+    },
+    {
+     "instance": 37,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.7394,
+     "score": 0.07021591564450502,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 38,
+     "class": "socket",
+     "top1": "phone",
+     "p": 0.0642,
+     "score": 0.0695510965326558,
+     "action": "drop"
+    },
+    {
+     "instance": 39,
+     "class": "socket",
+     "top1": "phone",
+     "p": 0.0264,
+     "score": 0.06873859211802483,
+     "action": "drop"
+    },
+    {
+     "instance": 40,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.7517,
+     "score": 0.06759069725910197,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.8698,
+     "score": 0.06402903598887145,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0549_01": {
+   "checked": 11,
+   "dropped": 9,
+   "records": [
+    {
+     "instance": 11,
+     "class": "book",
+     "top1": "table",
+     "p": 0.0009,
+     "score": 0.232496440587234,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "book",
+     "top1": "table",
+     "p": 0.014,
+     "score": 0.280210326363749,
+     "action": "drop"
+    },
+    {
+     "instance": 17,
+     "class": "window",
+     "top1": "sofa",
+     "p": 0.0005,
+     "score": 0.286420813256365,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "cabinet",
+     "top1": "sofa",
+     "p": 0.0084,
+     "score": 0.24104970191020805,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "trash can",
+     "top1": "sofa",
+     "p": 0.0242,
+     "score": 0.10766207549372331,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "socket",
+     "top1": "sofa",
+     "p": 0.083,
+     "score": 0.08841130680897658,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "plant",
+     "top1": "table",
+     "p": 0.0046,
+     "score": 0.08545715856916197,
+     "action": "drop"
+    },
+    {
+     "instance": 28,
+     "class": "socket",
+     "top1": "object",
+     "p": 0.1362,
+     "score": 0.08345858047648175,
+     "action": "scale",
+     "factor": 0.7552
+    },
+    {
+     "instance": 29,
+     "class": "plant",
+     "top1": "sofa",
+     "p": 0.014,
+     "score": 0.08028441981734334,
+     "action": "drop"
+    },
+    {
+     "instance": 30,
+     "class": "painting",
+     "top1": "speaker",
+     "p": 0.027,
+     "score": 0.05905918505013539,
+     "action": "drop"
+    },
+    {
+     "instance": 31,
+     "class": "painting",
+     "top1": "painting",
+     "p": 0.326,
+     "score": 0.05499497039456795,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0574_00": {
+   "checked": 11,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 3,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2136,
+     "score": 0.2827302231817337,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 12,
+     "class": "table",
+     "top1": "switch",
+     "p": 0.0781,
+     "score": 0.2974508220627911,
+     "action": "drop"
+    },
+    {
+     "instance": 15,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.2012,
+     "score": 0.15469812452793125,
+     "action": "scale",
+     "factor": 0.7834
+    },
+    {
+     "instance": 16,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.042,
+     "score": 0.1486938923597336,
+     "action": "drop"
+    },
+    {
+     "instance": 17,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.016,
+     "score": 0.1230103958981583,
+     "action": "drop"
+    },
+    {
+     "instance": 18,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0826,
+     "score": 0.08955997389716072,
+     "action": "drop"
+    },
+    {
+     "instance": 19,
+     "class": "painting",
+     "top1": "phone",
+     "p": 0.0371,
+     "score": 0.0748818889130938,
+     "action": "drop"
+    },
+    {
+     "instance": 20,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.3039,
+     "score": 0.07365463053894696,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 21,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8553,
+     "score": 0.06961788340618737,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.954,
+     "score": 0.06295530941881396,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 23,
+     "class": "socket",
+     "top1": "speaker",
+     "p": 0.1954,
+     "score": 0.05,
+     "action": "scale",
+     "factor": 0.9408
+    }
+   ]
+  },
+  "scene0580_01": {
+   "checked": 23,
+   "dropped": 10,
+   "records": [
+    {
+     "instance": 2,
+     "class": "book",
+     "top1": "cabinet",
+     "p": 0.0033,
+     "score": 0.29032502032558755,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.005,
+     "score": 0.20573805275474677,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.1073,
+     "score": 0.25538228846577254,
+     "action": "scale",
+     "factor": 0.2283
+    },
+    {
+     "instance": 16,
+     "class": "cabinet",
+     "top1": "refrigerator",
+     "p": 0.2242,
+     "score": 0.2830630840911133,
+     "action": "scale",
+     "factor": 0.5432
+    },
+    {
+     "instance": 17,
+     "class": "table",
+     "top1": "cabinet",
+     "p": 0.3118,
+     "score": 0.22808494604755597,
+     "action": "scale",
+     "factor": 0.6766
+    },
+    {
+     "instance": 19,
+     "class": "bed",
+     "top1": "bed",
+     "p": 0.5129,
+     "score": 0.22813152827304697,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 20,
+     "class": "socket",
+     "top1": "lamp",
+     "p": 0.1318,
+     "score": 0.13517468273639682,
+     "action": "scale",
+     "factor": 0.7739
+    },
+    {
+     "instance": 22,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.1413,
+     "score": 0.11276756162873823,
+     "action": "scale",
+     "factor": 0.2879
+    },
+    {
+     "instance": 23,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.5013,
+     "score": 0.11153596444613374,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 24,
+     "class": "plant",
+     "top1": "bed",
+     "p": 0.0011,
+     "score": 0.1071013294986087,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "phone",
+     "top1": "fan",
+     "p": 0.0451,
+     "score": 0.10282985534932879,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "trash can",
+     "top1": "chair",
+     "p": 0.0266,
+     "score": 0.10274460107296497,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "trash can",
+     "top1": "fan",
+     "p": 0.0785,
+     "score": 0.09742547907371432,
+     "action": "drop"
+    },
+    {
+     "instance": 28,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.8201,
+     "score": 0.09678999618390355,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 29,
+     "class": "trash can",
+     "top1": "bed",
+     "p": 0.1523,
+     "score": 0.09484563659917142,
+     "action": "scale",
+     "factor": 0.8637
+    },
+    {
+     "instance": 30,
+     "class": "trash can",
+     "top1": "lamp",
+     "p": 0.0524,
+     "score": 0.09305874902731295,
+     "action": "drop"
+    },
+    {
+     "instance": 31,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0153,
+     "score": 0.08986931434025194,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "cup",
+     "top1": "socket",
+     "p": 0.2033,
+     "score": 0.0809715642989999,
+     "action": "scale",
+     "factor": 0.6767
+    },
+    {
+     "instance": 33,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4863,
+     "score": 0.08033734011460111,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 34,
+     "class": "phone",
+     "top1": "fan",
+     "p": 0.0482,
+     "score": 0.07946599659313261,
+     "action": "drop"
+    },
+    {
+     "instance": 35,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.1616,
+     "score": 0.07890086946480208,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "fan",
+     "top1": "fan",
+     "p": 0.9963,
+     "score": 0.07667439699651041,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 37,
+     "class": "painting",
+     "top1": "lamp",
+     "p": 0.0124,
+     "score": 0.06787224906040255,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0606_00": {
+   "checked": 20,
+   "dropped": 10,
+   "records": [
+    {
+     "instance": 3,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.0147,
+     "score": 0.29130659604470843,
+     "action": "drop"
+    },
+    {
+     "instance": 5,
+     "class": "tv",
+     "top1": "tv",
+     "p": 0.664,
+     "score": 0.2822858025935417,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 8,
+     "class": "refrigerator",
+     "top1": "table",
+     "p": 0.0275,
+     "score": 0.2464659973983118,
+     "action": "drop"
+    },
+    {
+     "instance": 10,
+     "class": "table",
+     "top1": "table",
+     "p": 0.9017,
+     "score": 0.2611440968397668,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 14,
+     "class": "plant",
+     "top1": "refrigerator",
+     "p": 0.1323,
+     "score": 0.2745008779345776,
+     "action": "scale",
+     "factor": 0.4102
+    },
+    {
+     "instance": 18,
+     "class": "plant",
+     "top1": "tv",
+     "p": 0.0057,
+     "score": 0.2846214099726725,
+     "action": "drop"
+    },
+    {
+     "instance": 19,
+     "class": "lamp",
+     "top1": "trash can",
+     "p": 0.0043,
+     "score": 0.2188841686946543,
+     "action": "drop"
+    },
+    {
+     "instance": 23,
+     "class": "plant",
+     "top1": "refrigerator",
+     "p": 0.0651,
+     "score": 0.2539681865483042,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.5049,
+     "score": 0.08353512560410359,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 28,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.0864,
+     "score": 0.08272269497747008,
+     "action": "drop"
+    },
+    {
+     "instance": 29,
+     "class": "painting",
+     "top1": "tv",
+     "p": 0.0159,
+     "score": 0.07768399573005406,
+     "action": "drop"
+    },
+    {
+     "instance": 30,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.8824,
+     "score": 0.07470498760297363,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 31,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.0645,
+     "score": 0.07114724833903642,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "painting",
+     "top1": "speaker",
+     "p": 0.0124,
+     "score": 0.07018925242307711,
+     "action": "drop"
+    },
+    {
+     "instance": 33,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1396,
+     "score": 0.06434744840379253,
+     "action": "scale",
+     "factor": 0.793
+    },
+    {
+     "instance": 34,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.1787,
+     "score": 0.06393775679848411,
+     "action": "scale",
+     "factor": 0.8638
+    },
+    {
+     "instance": 35,
+     "class": "painting",
+     "top1": "painting",
+     "p": 0.5002,
+     "score": 0.060995873199519615,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1716,
+     "score": 0.06055313281714916,
+     "action": "scale",
+     "factor": 0.9181
+    },
+    {
+     "instance": 37,
+     "class": "plant",
+     "top1": "plant",
+     "p": 0.5329,
+     "score": 0.06051786199909104,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 38,
+     "class": "cup",
+     "top1": "door",
+     "p": 0.0107,
+     "score": 0.05931281664154747,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0643_00": {
+   "checked": 30,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 5,
+     "class": "painting",
+     "top1": "book",
+     "p": 0.1711,
+     "score": 0.240966371426514,
+     "action": "scale",
+     "factor": 0.7834
+    },
+    {
+     "instance": 32,
+     "class": "book",
+     "top1": "book",
+     "p": 0.8769,
+     "score": 0.2201112938386813,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 33,
+     "class": "table",
+     "top1": "object",
+     "p": 0.0878,
+     "score": 0.200362111610677,
+     "action": "drop"
+    },
+    {
+     "instance": 35,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1139,
+     "score": 0.14153553247451783,
+     "action": "scale",
+     "factor": 0.4152
+    },
+    {
+     "instance": 36,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.2135,
+     "score": 0.11352207557760555,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 37,
+     "class": "book",
+     "top1": "book",
+     "p": 0.5773,
+     "score": 0.11340454984866577,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 38,
+     "class": "socket",
+     "top1": "refrigerator",
+     "p": 0.1406,
+     "score": 0.1091355790464294,
+     "action": "scale",
+     "factor": 0.746
+    },
+    {
+     "instance": 39,
+     "class": "phone",
+     "top1": "phone",
+     "p": 0.415,
+     "score": 0.10460434309460902,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 40,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.3455,
+     "score": 0.1041539441521575,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.7545,
+     "score": 0.09591389825301512,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 42,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.9099,
+     "score": 0.0950884866709012,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 43,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4304,
+     "score": 0.09478327869968928,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 44,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.927,
+     "score": 0.09364650335671534,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 45,
+     "class": "cup",
+     "top1": "lamp",
+     "p": 0.0062,
+     "score": 0.0887554899283818,
+     "action": "drop"
+    },
+    {
+     "instance": 46,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.5051,
+     "score": 0.08578050821525617,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 47,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.3997,
+     "score": 0.08569282008816838,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 48,
+     "class": "phone",
+     "top1": "phone",
+     "p": 0.8759,
+     "score": 0.08458322864562862,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 49,
+     "class": "painting",
+     "top1": "painting",
+     "p": 0.1331,
+     "score": 0.08371165237734204,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 50,
+     "class": "trash can",
+     "top1": "table",
+     "p": 0.0505,
+     "score": 0.083232398920281,
+     "action": "drop"
+    },
+    {
+     "instance": 51,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2692,
+     "score": 0.08276946092756085,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 52,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9872,
+     "score": 0.08270788461631817,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 53,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.1613,
+     "score": 0.08185801371849705,
+     "action": "scale",
+     "factor": 0.737
+    },
+    {
+     "instance": 54,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9984,
+     "score": 0.08131126050907085,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 55,
+     "class": "plant",
+     "top1": "tv",
+     "p": 0.1045,
+     "score": 0.08092064100635346,
+     "action": "scale",
+     "factor": 0.1683
+    },
+    {
+     "instance": 56,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9958,
+     "score": 0.07425772316962531,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 57,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.0591,
+     "score": 0.07270808614633759,
+     "action": "drop"
+    },
+    {
+     "instance": 58,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.1465,
+     "score": 0.07216855453796128,
+     "action": "scale",
+     "factor": 0.4307
+    },
+    {
+     "instance": 59,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.0847,
+     "score": 0.07191586338202857,
+     "action": "drop"
+    },
+    {
+     "instance": 60,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.5084,
+     "score": 0.06965617179870606,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 61,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1027,
+     "score": 0.06289850211816149,
+     "action": "scale",
+     "factor": 0.3458
+    }
+   ]
+  },
+  "scene0648_01": {
+   "checked": 27,
+   "dropped": 15,
+   "records": [
+    {
+     "instance": 0,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4326,
+     "score": 0.26018244564114124,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 2,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.2102,
+     "score": 0.27534348525668073,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 3,
+     "class": "sofa",
+     "top1": "speaker",
+     "p": 0.0372,
+     "score": 0.21512082518334072,
+     "action": "drop"
+    },
+    {
+     "instance": 5,
+     "class": "trash can",
+     "top1": "chair",
+     "p": 0.0289,
+     "score": 0.23999019474911448,
+     "action": "drop"
+    },
+    {
+     "instance": 6,
+     "class": "table",
+     "top1": "window",
+     "p": 0.0494,
+     "score": 0.275840368662627,
+     "action": "drop"
+    },
+    {
+     "instance": 11,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1164,
+     "score": 0.24605624491456468,
+     "action": "scale",
+     "factor": 0.6603
+    },
+    {
+     "instance": 23,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.1939,
+     "score": 0.22519205152044977,
+     "action": "scale",
+     "factor": 0.3174
+    },
+    {
+     "instance": 30,
+     "class": "bed",
+     "top1": "bed",
+     "p": 0.8434,
+     "score": 0.2930426348851737,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 33,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.0873,
+     "score": 0.1329966492652893,
+     "action": "drop"
+    },
+    {
+     "instance": 34,
+     "class": "painting",
+     "top1": "bed",
+     "p": 0.006,
+     "score": 0.1256297508875529,
+     "action": "drop"
+    },
+    {
+     "instance": 35,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.0401,
+     "score": 0.1255412240441029,
+     "action": "drop"
+    },
+    {
+     "instance": 36,
+     "class": "cup",
+     "top1": "refrigerator",
+     "p": 0.1944,
+     "score": 0.12114444971084597,
+     "action": "scale",
+     "factor": 0.6137
+    },
+    {
+     "instance": 37,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.0617,
+     "score": 0.10382001331941351,
+     "action": "drop"
+    },
+    {
+     "instance": 38,
+     "class": "cup",
+     "top1": "object",
+     "p": 0.0769,
+     "score": 0.10210370291834293,
+     "action": "drop"
+    },
+    {
+     "instance": 39,
+     "class": "cup",
+     "top1": "cabinet",
+     "p": 0.1776,
+     "score": 0.10121160439082555,
+     "action": "scale",
+     "factor": 0.9069
+    },
+    {
+     "instance": 40,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.0002,
+     "score": 0.09427535891886635,
+     "action": "drop"
+    },
+    {
+     "instance": 41,
+     "class": "painting",
+     "top1": "object",
+     "p": 0.0147,
+     "score": 0.09150065120897796,
+     "action": "drop"
+    },
+    {
+     "instance": 42,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.3053,
+     "score": 0.09123819795015937,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 43,
+     "class": "plant",
+     "top1": "plant",
+     "p": 0.2536,
+     "score": 0.0865896960223335,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 44,
+     "class": "painting",
+     "top1": "book",
+     "p": 0.0525,
+     "score": 0.08653486442362142,
+     "action": "drop"
+    },
+    {
+     "instance": 45,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0174,
+     "score": 0.08042634301266428,
+     "action": "drop"
+    },
+    {
+     "instance": 47,
+     "class": "painting",
+     "top1": "tv",
+     "p": 0.0306,
+     "score": 0.07452069292889862,
+     "action": "drop"
+    },
+    {
+     "instance": 48,
+     "class": "painting",
+     "top1": "object",
+     "p": 0.0916,
+     "score": 0.07441951596859805,
+     "action": "drop"
+    },
+    {
+     "instance": 49,
+     "class": "book",
+     "top1": "table",
+     "p": 0.2863,
+     "score": 0.07285185252521995,
+     "action": "scale",
+     "factor": 0.8637
+    },
+    {
+     "instance": 50,
+     "class": "cup",
+     "top1": "cabinet",
+     "p": 0.1545,
+     "score": 0.07016484460694614,
+     "action": "scale",
+     "factor": 0.6366
+    },
+    {
+     "instance": 51,
+     "class": "lamp",
+     "top1": "socket",
+     "p": 0.0813,
+     "score": 0.06495759422905559,
+     "action": "drop"
+    },
+    {
+     "instance": 52,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.5767,
+     "score": 0.061204998117329476,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0652_00": {
+   "checked": 7,
+   "dropped": 7,
+   "records": [
+    {
+     "instance": 12,
+     "class": "painting",
+     "top1": "tv",
+     "p": 0.003,
+     "score": 0.2514318377326029,
+     "action": "drop"
+    },
+    {
+     "instance": 24,
+     "class": "window",
+     "top1": "refrigerator",
+     "p": 0.0412,
+     "score": 0.217289567760806,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "cup",
+     "top1": "lamp",
+     "p": 0.0436,
+     "score": 0.10932483052554196,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "painting",
+     "top1": "bed",
+     "p": 0.0005,
+     "score": 0.0879856080614785,
+     "action": "drop"
+    },
+    {
+     "instance": 27,
+     "class": "book",
+     "top1": "sofa",
+     "p": 0.0485,
+     "score": 0.08233718831757994,
+     "action": "drop"
+    },
+    {
+     "instance": 28,
+     "class": "painting",
+     "top1": "refrigerator",
+     "p": 0.0069,
+     "score": 0.08049289564342452,
+     "action": "drop"
+    },
+    {
+     "instance": 29,
+     "class": "painting",
+     "top1": "lamp",
+     "p": 0.0874,
+     "score": 0.07217335266215699,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0663_00": {
+   "checked": 16,
+   "dropped": 8,
+   "records": [
+    {
+     "instance": 4,
+     "class": "book",
+     "top1": "table",
+     "p": 0.0225,
+     "score": 0.2250633999756822,
+     "action": "drop"
+    },
+    {
+     "instance": 6,
+     "class": "painting",
+     "top1": "table",
+     "p": 0.001,
+     "score": 0.23389112745370597,
+     "action": "drop"
+    },
+    {
+     "instance": 8,
+     "class": "book",
+     "top1": "table",
+     "p": 0.0596,
+     "score": 0.22787974741803052,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.9047,
+     "score": 0.10148197501590572,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 22,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4452,
+     "score": 0.09493644664233383,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 23,
+     "class": "book",
+     "top1": "table",
+     "p": 0.0267,
+     "score": 0.09132814524894538,
+     "action": "drop"
+    },
+    {
+     "instance": 24,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.4322,
+     "score": 0.09035598012534056,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 25,
+     "class": "plant",
+     "top1": "window",
+     "p": 0.024,
+     "score": 0.08394094608588654,
+     "action": "drop"
+    },
+    {
+     "instance": 26,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9484,
+     "score": 0.07669430360688002,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 27,
+     "class": "cup",
+     "top1": "phone",
+     "p": 0.1358,
+     "score": 0.07590519041832092,
+     "action": "scale",
+     "factor": 0.3812
+    },
+    {
+     "instance": 28,
+     "class": "book",
+     "top1": "book",
+     "p": 0.4546,
+     "score": 0.07450131493298998,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 29,
+     "class": "cup",
+     "top1": "book",
+     "p": 0.0348,
+     "score": 0.07291622527184026,
+     "action": "drop"
+    },
+    {
+     "instance": 30,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2798,
+     "score": 0.07180917044128993,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 31,
+     "class": "plant",
+     "top1": "window",
+     "p": 0.0226,
+     "score": 0.07134022794019582,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "plant",
+     "top1": "window",
+     "p": 0.0152,
+     "score": 0.06505036026247558,
+     "action": "drop"
+    },
+    {
+     "instance": 33,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.3722,
+     "score": 0.05188934946698802,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0670_01": {
+   "checked": 27,
+   "dropped": 12,
+   "records": [
+    {
+     "instance": 8,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.3405,
+     "score": 0.26883931897264446,
+     "action": "scale",
+     "factor": 0.7739
+    },
+    {
+     "instance": 13,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.6826,
+     "score": 0.20135339546002518,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 18,
+     "class": "cabinet",
+     "top1": "table",
+     "p": 0.0273,
+     "score": 0.2804357022802718,
+     "action": "drop"
+    },
+    {
+     "instance": 19,
+     "class": "window",
+     "top1": "table",
+     "p": 0.0037,
+     "score": 0.23959739534600502,
+     "action": "drop"
+    },
+    {
+     "instance": 21,
+     "class": "chair",
+     "top1": "chair",
+     "p": 0.2498,
+     "score": 0.2363919129082426,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 40,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.402,
+     "score": 0.11025999443871635,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "cup",
+     "top1": "phone",
+     "p": 0.0283,
+     "score": 0.10401519886378585,
+     "action": "drop"
+    },
+    {
+     "instance": 42,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.9166,
+     "score": 0.08375853550434113,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 43,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8616,
+     "score": 0.07901373191933564,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 44,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.8577,
+     "score": 0.07874161977294489,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 45,
+     "class": "speaker",
+     "top1": "tv",
+     "p": 0.1415,
+     "score": 0.07699286416172982,
+     "action": "scale",
+     "factor": 0.2487
+    },
+    {
+     "instance": 46,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.171,
+     "score": 0.0766571109648794,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 47,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.7921,
+     "score": 0.07438787351483885,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 48,
+     "class": "book",
+     "top1": "refrigerator",
+     "p": 0.0723,
+     "score": 0.07432859224943843,
+     "action": "drop"
+    },
+    {
+     "instance": 49,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0666,
+     "score": 0.07393249523720136,
+     "action": "drop"
+    },
+    {
+     "instance": 50,
+     "class": "trash can",
+     "top1": "cup",
+     "p": 0.1134,
+     "score": 0.07253248435556242,
+     "action": "scale",
+     "factor": 0.2548
+    },
+    {
+     "instance": 51,
+     "class": "book",
+     "top1": "table",
+     "p": 0.332,
+     "score": 0.07208454600956683,
+     "action": "scale",
+     "factor": 0.5703
+    },
+    {
+     "instance": 52,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.2348,
+     "score": 0.06994764582693058,
+     "action": "scale",
+     "factor": 0.6288
+    },
+    {
+     "instance": 53,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0228,
+     "score": 0.06967447575476005,
+     "action": "drop"
+    },
+    {
+     "instance": 54,
+     "class": "plant",
+     "top1": "sofa",
+     "p": 0.0264,
+     "score": 0.06862297548652796,
+     "action": "drop"
+    },
+    {
+     "instance": 55,
+     "class": "plant",
+     "top1": "table",
+     "p": 0.0076,
+     "score": 0.06364663863151344,
+     "action": "drop"
+    },
+    {
+     "instance": 56,
+     "class": "cup",
+     "top1": "object",
+     "p": 0.0527,
+     "score": 0.0633022880431303,
+     "action": "drop"
+    },
+    {
+     "instance": 57,
+     "class": "plant",
+     "top1": "tv",
+     "p": 0.0132,
+     "score": 0.0632406975603949,
+     "action": "drop"
+    },
+    {
+     "instance": 58,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0139,
+     "score": 0.061408779638373205,
+     "action": "drop"
+    },
+    {
+     "instance": 59,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.7423,
+     "score": 0.060217694193124775,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 60,
+     "class": "trash can",
+     "top1": "sofa",
+     "p": 0.1293,
+     "score": 0.05935713131518061,
+     "action": "scale",
+     "factor": 0.2201
+    },
+    {
+     "instance": 61,
+     "class": "socket",
+     "top1": "bed",
+     "p": 0.083,
+     "score": 0.053144658758090095,
+     "action": "drop"
+    }
+   ]
+  },
+  "scene0684_00": {
+   "checked": 8,
+   "dropped": 2,
+   "records": [
+    {
+     "instance": 6,
+     "class": "book",
+     "top1": "refrigerator",
+     "p": 0.1624,
+     "score": 0.2125565915654375,
+     "action": "scale",
+     "factor": 0.5173
+    },
+    {
+     "instance": 9,
+     "class": "window",
+     "top1": "door",
+     "p": 0.0098,
+     "score": 0.2827934797817266,
+     "action": "drop"
+    },
+    {
+     "instance": 11,
+     "class": "window",
+     "top1": "door",
+     "p": 0.1278,
+     "score": 0.2899624660319522,
+     "action": "scale",
+     "factor": 0.2742
+    },
+    {
+     "instance": 12,
+     "class": "window",
+     "top1": "door",
+     "p": 0.0309,
+     "score": 0.22728487749743986,
+     "action": "drop"
+    },
+    {
+     "instance": 16,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.2174,
+     "score": 0.07720753319694824,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 17,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8377,
+     "score": 0.0734585937561165,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 18,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.453,
+     "score": 0.06935417973207685,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 19,
+     "class": "phone",
+     "top1": "phone",
+     "p": 0.9825,
+     "score": 0.061972259124048454,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0693_01": {
+   "checked": 6,
+   "dropped": 4,
+   "records": [
+    {
+     "instance": 0,
+     "class": "window",
+     "top1": "socket",
+     "p": 0.0026,
+     "score": 0.23199610780325872,
+     "action": "drop"
+    },
+    {
+     "instance": 2,
+     "class": "window",
+     "top1": "cabinet",
+     "p": 0.0804,
+     "score": 0.27357854295859785,
+     "action": "drop"
+    },
+    {
+     "instance": 3,
+     "class": "trash can",
+     "top1": "chair",
+     "p": 0.0353,
+     "score": 0.2988347284022004,
+     "action": "drop"
+    },
+    {
+     "instance": 12,
+     "class": "trash can",
+     "top1": "refrigerator",
+     "p": 0.0244,
+     "score": 0.10534672161714728,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.8984,
+     "score": 0.10133559487082743,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 14,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.8141,
+     "score": 0.0840385851694301,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "scene0696_01": {
+   "checked": 14,
+   "dropped": 9,
+   "records": [
+    {
+     "instance": 4,
+     "class": "table",
+     "top1": "book",
+     "p": 0.198,
+     "score": 0.2784378107785817,
+     "action": "scale",
+     "factor": 0.4691
+    },
+    {
+     "instance": 20,
+     "class": "bed",
+     "top1": "bed",
+     "p": 0.4571,
+     "score": 0.2611693008274058,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 28,
+     "class": "painting",
+     "top1": "fan",
+     "p": 0.0093,
+     "score": 0.14642923294044125,
+     "action": "drop"
+    },
+    {
+     "instance": 29,
+     "class": "cup",
+     "top1": "sofa",
+     "p": 0.0318,
+     "score": 0.115058236855727,
+     "action": "drop"
+    },
+    {
+     "instance": 30,
+     "class": "painting",
+     "top1": "door",
+     "p": 0.0051,
+     "score": 0.11213163160918047,
+     "action": "drop"
+    },
+    {
+     "instance": 31,
+     "class": "painting",
+     "top1": "book",
+     "p": 0.0551,
+     "score": 0.10466665315114634,
+     "action": "drop"
+    },
+    {
+     "instance": 32,
+     "class": "cup",
+     "top1": "lamp",
+     "p": 0.0418,
+     "score": 0.0943110491918481,
+     "action": "drop"
+    },
+    {
+     "instance": 33,
+     "class": "cup",
+     "top1": "sofa",
+     "p": 0.0406,
+     "score": 0.08674462070831887,
+     "action": "drop"
+    },
+    {
+     "instance": 34,
+     "class": "speaker",
+     "top1": "speaker",
+     "p": 0.4969,
+     "score": 0.08176937466823912,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 35,
+     "class": "plant",
+     "top1": "object",
+     "p": 0.0476,
+     "score": 0.08164281415348726,
+     "action": "drop"
+    },
+    {
+     "instance": 36,
+     "class": "cup",
+     "top1": "speaker",
+     "p": 0.0979,
+     "score": 0.07779128004675327,
+     "action": "drop"
+    },
+    {
+     "instance": 37,
+     "class": "trash can",
+     "top1": "door",
+     "p": 0.0238,
+     "score": 0.07185256028486685,
+     "action": "drop"
+    },
+    {
+     "instance": 38,
+     "class": "socket",
+     "top1": "speaker",
+     "p": 0.1886,
+     "score": 0.07180049184490653,
+     "action": "scale",
+     "factor": 0.8226
+    },
+    {
+     "instance": 39,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.5976,
+     "score": 0.059058780223131185,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  }
+ },
+ "cand_sn_prior": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/sn",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+   "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-prior.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-prior",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "prior",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 54,
+  "recall_small@0.25": 33,
+  "recall_small@0.5": 17,
+  "all_candidates": {
+   "candidates": 2975,
+   "matched_any_gt@0.25": 45,
+   "matched_small_gt@0.25": 31
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 336,
+   "matched_any_gt@0.25": 34,
+   "matched_small_gt@0.25": 22
+  },
+  "prior_dropped": {
+   "candidates": 2639,
+   "matched_any_gt@0.25": 11,
+   "matched_small_gt@0.25": 9
+  },
+  "by_class": {
+   "book": {
+    "n": 9,
+    "recall@0.25": 3
+   },
+   "fan": {
+    "n": 1,
+    "recall@0.25": 0
+   },
+   "lamp": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 15,
+    "recall@0.25": 10
+   },
+   "phone": {
+    "n": 4,
+    "recall@0.25": 1
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 4
+   },
+   "trash can": {
+    "n": 16,
+    "recall@0.25": 14
+   }
+  }
+ },
+ "cand_sn_agnostic": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/sn",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+   "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-agnostic.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-agnostic",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "agnostic",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 54,
+  "recall_small@0.25": 33,
+  "recall_small@0.5": 17,
+  "all_candidates": {
+   "candidates": 2975,
+   "matched_any_gt@0.25": 45,
+   "matched_small_gt@0.25": 31
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 102,
+   "matched_any_gt@0.25": 31,
+   "matched_small_gt@0.25": 18
+  },
+  "prior_dropped": {
+   "candidates": 2873,
+   "matched_any_gt@0.25": 14,
+   "matched_small_gt@0.25": 13
+  },
+  "by_class": {
+   "book": {
+    "n": 9,
+    "recall@0.25": 3
+   },
+   "fan": {
+    "n": 1,
+    "recall@0.25": 0
+   },
+   "lamp": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 15,
+    "recall@0.25": 10
+   },
+   "phone": {
+    "n": 4,
+    "recall@0.25": 1
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 4
+   },
+   "trash can": {
+    "n": 16,
+    "recall@0.25": 14
+   }
+  }
+ },
+ "cand_sn_shuffle0": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/sn",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+   "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle0.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle0",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 54,
+  "recall_small@0.25": 33,
+  "recall_small@0.5": 17,
+  "all_candidates": {
+   "candidates": 2975,
+   "matched_any_gt@0.25": 45,
+   "matched_small_gt@0.25": 31
+  },
+  "pairing": {
+   "bed": "cup",
+   "book": "window",
+   "cabinet": "fan",
+   "chair": "cabinet",
+   "cup": "sofa",
+   "door": "table",
+   "fan": "chair",
+   "lamp": "refrigerator",
+   "painting": "plant",
+   "phone": "painting",
+   "plant": "bed",
+   "refrigerator": "socket",
+   "socket": "lamp",
+   "sofa": "door",
+   "speaker": "tv",
+   "switch": "trash can",
+   "table": "speaker",
+   "trash can": "phone",
+   "tv": "book",
+   "window": "switch"
+  },
+  "prior_kept": {
+   "candidates": 276,
+   "matched_any_gt@0.25": 23,
+   "matched_small_gt@0.25": 15
+  },
+  "prior_dropped": {
+   "candidates": 2699,
+   "matched_any_gt@0.25": 22,
+   "matched_small_gt@0.25": 16
+  },
+  "by_class": {
+   "book": {
+    "n": 9,
+    "recall@0.25": 3
+   },
+   "fan": {
+    "n": 1,
+    "recall@0.25": 0
+   },
+   "lamp": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 15,
+    "recall@0.25": 10
+   },
+   "phone": {
+    "n": 4,
+    "recall@0.25": 1
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 4
+   },
+   "trash can": {
+    "n": 16,
+    "recall@0.25": 14
+   }
+  }
+ },
+ "cand_sn_shuffle1": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/sn",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+   "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle1.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle1",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 1,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 54,
+  "recall_small@0.25": 33,
+  "recall_small@0.5": 17,
+  "all_candidates": {
+   "candidates": 2975,
+   "matched_any_gt@0.25": 45,
+   "matched_small_gt@0.25": 31
+  },
+  "pairing": {
+   "bed": "painting",
+   "book": "fan",
+   "cabinet": "book",
+   "chair": "tv",
+   "cup": "plant",
+   "door": "lamp",
+   "fan": "sofa",
+   "lamp": "window",
+   "painting": "switch",
+   "phone": "speaker",
+   "plant": "refrigerator",
+   "refrigerator": "cup",
+   "socket": "phone",
+   "sofa": "table",
+   "speaker": "trash can",
+   "switch": "chair",
+   "table": "cabinet",
+   "trash can": "bed",
+   "tv": "door",
+   "window": "socket"
+  },
+  "prior_kept": {
+   "candidates": 349,
+   "matched_any_gt@0.25": 7,
+   "matched_small_gt@0.25": 2
+  },
+  "prior_dropped": {
+   "candidates": 2626,
+   "matched_any_gt@0.25": 38,
+   "matched_small_gt@0.25": 29
+  },
+  "by_class": {
+   "book": {
+    "n": 9,
+    "recall@0.25": 3
+   },
+   "fan": {
+    "n": 1,
+    "recall@0.25": 0
+   },
+   "lamp": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 15,
+    "recall@0.25": 10
+   },
+   "phone": {
+    "n": 4,
+    "recall@0.25": 1
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 4
+   },
+   "trash can": {
+    "n": 16,
+    "recall@0.25": 14
+   }
+  }
+ },
+ "cand_sn_shuffle2": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/sn",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+   "saga_root": "/home/hust/3dgs-research/runtime/teacher/sn-t1/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/sn-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle2.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/sn/cand-shuffle2",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 2,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 54,
+  "recall_small@0.25": 33,
+  "recall_small@0.5": 17,
+  "all_candidates": {
+   "candidates": 2975,
+   "matched_any_gt@0.25": 45,
+   "matched_small_gt@0.25": 31
+  },
+  "pairing": {
+   "bed": "fan",
+   "book": "tv",
+   "cabinet": "lamp",
+   "chair": "plant",
+   "cup": "cabinet",
+   "door": "refrigerator",
+   "fan": "bed",
+   "lamp": "trash can",
+   "painting": "window",
+   "phone": "table",
+   "plant": "phone",
+   "refrigerator": "socket",
+   "socket": "door",
+   "sofa": "switch",
+   "speaker": "sofa",
+   "switch": "speaker",
+   "table": "chair",
+   "trash can": "cup",
+   "tv": "painting",
+   "window": "book"
+  },
+  "prior_kept": {
+   "candidates": 416,
+   "matched_any_gt@0.25": 20,
+   "matched_small_gt@0.25": 16
+  },
+  "prior_dropped": {
+   "candidates": 2559,
+   "matched_any_gt@0.25": 25,
+   "matched_small_gt@0.25": 15
+  },
+  "by_class": {
+   "book": {
+    "n": 9,
+    "recall@0.25": 3
+   },
+   "fan": {
+    "n": 1,
+    "recall@0.25": 0
+   },
+   "lamp": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 15,
+    "recall@0.25": 10
+   },
+   "phone": {
+    "n": 4,
+    "recall@0.25": 1
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 4
+   },
+   "trash can": {
+    "n": 16,
+    "recall@0.25": 14
+   }
+  }
+ },
+ "clip_verify_spp": {
+  "618310ed87": {
+   "checked": 10,
+   "dropped": 3,
+   "records": [
+    {
+     "instance": 15,
+     "class": "plant",
+     "top1": "lamp",
+     "p": 0.0466,
+     "score": 0.2900306776640888,
+     "action": "drop"
+    },
+    {
+     "instance": 20,
+     "class": "table",
+     "top1": "sofa",
+     "p": 0.2589,
+     "score": 0.2510712112178289,
+     "action": "scale",
+     "factor": 0.9294
+    },
+    {
+     "instance": 24,
+     "class": "door",
+     "top1": "cabinet",
+     "p": 0.0003,
+     "score": 0.2713088659841541,
+     "action": "drop"
+    },
+    {
+     "instance": 25,
+     "class": "cabinet",
+     "top1": "cabinet",
+     "p": 0.9095,
+     "score": 0.29721800684443295,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 31,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.5762,
+     "score": 0.1130997605102007,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 32,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.2483,
+     "score": 0.1079331247135997,
+     "action": "scale",
+     "factor": 0.3766
+    },
+    {
+     "instance": 33,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.5511,
+     "score": 0.0845800146901396,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 34,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.7043,
+     "score": 0.08272822919487954,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.3035,
+     "score": 0.06660894730995442,
+     "action": "scale",
+     "factor": 0.4691
+    },
+    {
+     "instance": 37,
+     "class": "cup",
+     "top1": "table",
+     "p": 0.0412,
+     "score": 0.06498709519704184,
+     "action": "drop"
+    }
+   ]
+  },
+  "6855e1ac32": {
+   "checked": 16,
+   "dropped": 9,
+   "records": [
+    {
+     "instance": 0,
+     "class": "cup",
+     "top1": "speaker",
+     "p": 0.0252,
+     "score": 0.10535566338471006,
+     "action": "drop"
+    },
+    {
+     "instance": 1,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0505,
+     "score": 0.08084387767314911,
+     "action": "drop"
+    },
+    {
+     "instance": 2,
+     "class": "cup",
+     "top1": "trash can",
+     "p": 0.0286,
+     "score": 0.0784013565997003,
+     "action": "drop"
+    },
+    {
+     "instance": 3,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.1019,
+     "score": 0.07604449078188105,
+     "action": "scale",
+     "factor": 0.5703
+    },
+    {
+     "instance": 4,
+     "class": "socket",
+     "top1": "lamp",
+     "p": 0.0333,
+     "score": 0.0743725617726644,
+     "action": "drop"
+    },
+    {
+     "instance": 5,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.4216,
+     "score": 0.07272562767778125,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 6,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.89,
+     "score": 0.0714471286843316,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 7,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0839,
+     "score": 0.07131416483929283,
+     "action": "drop"
+    },
+    {
+     "instance": 8,
+     "class": "phone",
+     "top1": "phone",
+     "p": 0.9427,
+     "score": 0.07065847643481737,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 9,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.239,
+     "score": 0.06701431595452942,
+     "action": "scale",
+     "factor": 0.7645
+    },
+    {
+     "instance": 10,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9996,
+     "score": 0.06521052940807522,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 11,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0894,
+     "score": 0.06476136487105798,
+     "action": "drop"
+    },
+    {
+     "instance": 12,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0794,
+     "score": 0.0641110559055424,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0572,
+     "score": 0.06343961789419778,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.2043,
+     "score": 0.058251953497529034,
+     "action": "scale",
+     "factor": 0.6603
+    },
+    {
+     "instance": 15,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.0782,
+     "score": 0.05689655192967119,
+     "action": "drop"
+    }
+   ]
+  },
+  "69922a42d8": {
+   "checked": 12,
+   "dropped": 5,
+   "records": [
+    {
+     "instance": 6,
+     "class": "cabinet",
+     "top1": "lamp",
+     "p": 0.0472,
+     "score": 0.2866633666867023,
+     "action": "drop"
+    },
+    {
+     "instance": 7,
+     "class": "window",
+     "top1": "table",
+     "p": 0.0224,
+     "score": 0.2314554989330954,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "door",
+     "top1": "refrigerator",
+     "p": 0.0011,
+     "score": 0.21669268707010894,
+     "action": "drop"
+    },
+    {
+     "instance": 14,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2777,
+     "score": 0.13873833715915682,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 15,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.9349,
+     "score": 0.08663243513695802,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 16,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.9818,
+     "score": 0.08606993170200047,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 17,
+     "class": "socket",
+     "top1": "fan",
+     "p": 0.1331,
+     "score": 0.07813676059246064,
+     "action": "scale",
+     "factor": 0.5566
+    },
+    {
+     "instance": 18,
+     "class": "socket",
+     "top1": "switch",
+     "p": 0.406,
+     "score": 0.07331124952040524,
+     "action": "scale",
+     "factor": 0.7281
+    },
+    {
+     "instance": 19,
+     "class": "fan",
+     "top1": "bed",
+     "p": 0.1003,
+     "score": 0.07204278937407903,
+     "action": "scale",
+     "factor": 0.2879
+    },
+    {
+     "instance": 20,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.5203,
+     "score": 0.06712205151481362,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 21,
+     "class": "fan",
+     "top1": "socket",
+     "p": 0.0849,
+     "score": 0.062324532406485604,
+     "action": "drop"
+    },
+    {
+     "instance": 22,
+     "class": "socket",
+     "top1": "refrigerator",
+     "p": 0.0848,
+     "score": 0.05821481321168983,
+     "action": "drop"
+    }
+   ]
+  },
+  "80ffca8a48": {
+   "checked": 5,
+   "dropped": 0,
+   "records": [
+    {
+     "instance": 0,
+     "class": "lamp",
+     "top1": "table",
+     "p": 0.2256,
+     "score": 0.22035835163102155,
+     "action": "scale",
+     "factor": 0.7461
+    },
+    {
+     "instance": 2,
+     "class": "chair",
+     "top1": "table",
+     "p": 0.1617,
+     "score": 0.26548836745453785,
+     "action": "scale",
+     "factor": 0.3859
+    },
+    {
+     "instance": 12,
+     "class": "trash can",
+     "top1": "trash can",
+     "p": 0.4466,
+     "score": 0.09965675261459853,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 13,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.677,
+     "score": 0.07688193765500698,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 14,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.8124,
+     "score": 0.07072645037463218,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  },
+  "8e6ff28354": {
+   "checked": 20,
+   "dropped": 3,
+   "records": [
+    {
+     "instance": 12,
+     "class": "plant",
+     "top1": "lamp",
+     "p": 0.0499,
+     "score": 0.25949259322322493,
+     "action": "drop"
+    },
+    {
+     "instance": 13,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.4665,
+     "score": 0.25339726320037026,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 16,
+     "class": "lamp",
+     "top1": "fan",
+     "p": 0.2454,
+     "score": 0.29817854185944576,
+     "action": "scale",
+     "factor": 0.6766
+    },
+    {
+     "instance": 18,
+     "class": "tv",
+     "top1": "tv",
+     "p": 0.2073,
+     "score": 0.21217034612522462,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 20,
+     "class": "cabinet",
+     "top1": "sofa",
+     "p": 0.0169,
+     "score": 0.29880940629117614,
+     "action": "drop"
+    },
+    {
+     "instance": 28,
+     "class": "socket",
+     "top1": "socket",
+     "p": 0.9623,
+     "score": 0.08439008797469894,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 29,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.9863,
+     "score": 0.08400404191834833,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 30,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.466,
+     "score": 0.079197096824646,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 31,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.3625,
+     "score": 0.07874260685945814,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 32,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.947,
+     "score": 0.07762866755667674,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 33,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.93,
+     "score": 0.07661622226855916,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 34,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.6563,
+     "score": 0.0748880598042578,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 35,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.9658,
+     "score": 0.07388926045243324,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 36,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.9678,
+     "score": 0.07368793195369197,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 37,
+     "class": "cup",
+     "top1": "cup",
+     "p": 0.2007,
+     "score": 0.07267565291661483,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 38,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.8588,
+     "score": 0.07182184017416257,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 39,
+     "class": "painting",
+     "top1": "cabinet",
+     "p": 0.0926,
+     "score": 0.06987879414643561,
+     "action": "drop"
+    },
+    {
+     "instance": 40,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.9912,
+     "score": 0.06822598795135897,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 41,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.9909,
+     "score": 0.06799761232854695,
+     "action": "scale",
+     "factor": 1.0
+    },
+    {
+     "instance": 42,
+     "class": "lamp",
+     "top1": "lamp",
+     "p": 0.5927,
+     "score": 0.06136356905887002,
+     "action": "scale",
+     "factor": 1.0
+    }
+   ]
+  }
+ },
+ "cand_spp_prior": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/spp",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-prior.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-prior",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "prior",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 18,
+  "recall_small@0.5": 15,
+  "all_candidates": {
+   "candidates": 510,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 76,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "prior_dropped": {
+   "candidates": 434,
+   "matched_any_gt@0.25": 0,
+   "matched_small_gt@0.25": 0
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 3
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "cand_spp_agnostic": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/spp",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-agnostic.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-agnostic",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "agnostic",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 18,
+  "recall_small@0.5": 15,
+  "all_candidates": {
+   "candidates": 510,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "pairing": null,
+  "prior_kept": {
+   "candidates": 14,
+   "matched_any_gt@0.25": 9,
+   "matched_small_gt@0.25": 8
+  },
+  "prior_dropped": {
+   "candidates": 496,
+   "matched_any_gt@0.25": 10,
+   "matched_small_gt@0.25": 10
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 3
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "cand_spp_shuffle0": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/spp",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle0.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle0",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 0,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 18,
+  "recall_small@0.5": 15,
+  "all_candidates": {
+   "candidates": 510,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "pairing": {
+   "bed": "cup",
+   "book": "window",
+   "cabinet": "fan",
+   "chair": "cabinet",
+   "cup": "sofa",
+   "door": "table",
+   "fan": "chair",
+   "lamp": "refrigerator",
+   "painting": "plant",
+   "phone": "painting",
+   "plant": "bed",
+   "refrigerator": "socket",
+   "socket": "lamp",
+   "sofa": "door",
+   "speaker": "tv",
+   "switch": "trash can",
+   "table": "speaker",
+   "trash can": "phone",
+   "tv": "book",
+   "window": "switch"
+  },
+  "prior_kept": {
+   "candidates": 24,
+   "matched_any_gt@0.25": 5,
+   "matched_small_gt@0.25": 5
+  },
+  "prior_dropped": {
+   "candidates": 486,
+   "matched_any_gt@0.25": 14,
+   "matched_small_gt@0.25": 13
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 3
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "cand_spp_shuffle1": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/spp",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle1.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle1",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 1,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 18,
+  "recall_small@0.5": 15,
+  "all_candidates": {
+   "candidates": 510,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "pairing": {
+   "bed": "painting",
+   "book": "fan",
+   "cabinet": "book",
+   "chair": "tv",
+   "cup": "plant",
+   "door": "lamp",
+   "fan": "sofa",
+   "lamp": "window",
+   "painting": "switch",
+   "phone": "speaker",
+   "plant": "refrigerator",
+   "refrigerator": "cup",
+   "socket": "phone",
+   "sofa": "table",
+   "speaker": "trash can",
+   "switch": "chair",
+   "table": "cabinet",
+   "trash can": "bed",
+   "tv": "door",
+   "window": "socket"
+  },
+  "prior_kept": {
+   "candidates": 61,
+   "matched_any_gt@0.25": 3,
+   "matched_small_gt@0.25": 3
+  },
+  "prior_dropped": {
+   "candidates": 449,
+   "matched_any_gt@0.25": 16,
+   "matched_small_gt@0.25": 15
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 3
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ },
+ "cand_spp_shuffle2": {
+  "options": {
+   "votes": "/home/hust/3dgs-research/runtime/teacher/funnel/gvote/spp",
+   "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+   "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+   "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+   "output": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle2.json",
+   "classes": [
+    "plant",
+    "painting",
+    "socket",
+    "book",
+    "switch",
+    "lamp",
+    "speaker",
+    "fan",
+    "cup",
+    "phone",
+    "trash can"
+   ],
+   "channel_prior": "configs/baseline/metric-priors-train-v2.json",
+   "all_small_classes": false,
+   "write_candidates": "/home/hust/3dgs-research/runtime/teacher/step1/spp/cand-shuffle2",
+   "propagate": "knn",
+   "k": 8,
+   "radius": 0.05,
+   "min_seen": 3,
+   "vote_min": 0.5,
+   "cc_radius": 0.03,
+   "min_component": 10,
+   "max_selected": 400000,
+   "min_vertices": 100,
+   "prior_path": "configs/baseline/metric-priors-train-v2.json",
+   "prior_mode": "shuffle",
+   "prior_seed": 2,
+   "tau": 3.0
+  },
+  "small_gt_in_scope": 63,
+  "recall_small@0.25": 18,
+  "recall_small@0.5": 15,
+  "all_candidates": {
+   "candidates": 510,
+   "matched_any_gt@0.25": 19,
+   "matched_small_gt@0.25": 18
+  },
+  "pairing": {
+   "bed": "fan",
+   "book": "tv",
+   "cabinet": "lamp",
+   "chair": "plant",
+   "cup": "cabinet",
+   "door": "refrigerator",
+   "fan": "bed",
+   "lamp": "trash can",
+   "painting": "window",
+   "phone": "table",
+   "plant": "phone",
+   "refrigerator": "socket",
+   "socket": "door",
+   "sofa": "switch",
+   "speaker": "sofa",
+   "switch": "speaker",
+   "table": "chair",
+   "trash can": "cup",
+   "tv": "painting",
+   "window": "book"
+  },
+  "prior_kept": {
+   "candidates": 70,
+   "matched_any_gt@0.25": 12,
+   "matched_small_gt@0.25": 11
+  },
+  "prior_dropped": {
+   "candidates": 440,
+   "matched_any_gt@0.25": 7,
+   "matched_small_gt@0.25": 7
+  },
+  "by_class": {
+   "book": {
+    "n": 16,
+    "recall@0.25": 0
+   },
+   "cup": {
+    "n": 9,
+    "recall@0.25": 1
+   },
+   "lamp": {
+    "n": 1,
+    "recall@0.25": 1
+   },
+   "painting": {
+    "n": 5,
+    "recall@0.25": 3
+   },
+   "phone": {
+    "n": 2,
+    "recall@0.25": 0
+   },
+   "plant": {
+    "n": 6,
+    "recall@0.25": 6
+   },
+   "socket": {
+    "n": 10,
+    "recall@0.25": 3
+   },
+   "speaker": {
+    "n": 3,
+    "recall@0.25": 1
+   },
+   "switch": {
+    "n": 6,
+    "recall@0.25": 0
+   },
+   "trash can": {
+    "n": 5,
+    "recall@0.25": 3
+   }
+  }
+ }
+}

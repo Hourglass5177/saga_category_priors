@@ -1,0 +1,2954 @@
+{
+ "sn/base": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 64,
+    "mAP": 10.0,
+    "AP50": 22.22
+   },
+   "table": {
+    "gt": 1,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 18,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 30,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 14,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 77,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 35,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 37,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 19,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 10,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 19,
+    "mAP": 12.11,
+    "AP50": 36.36
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 64,
+    "mAP": 31.05,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 47,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 18,
+    "mAP": 50.14,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 30,
+    "mAP": 12.85,
+    "AP50": 37.75
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 14,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 77,
+    "mAP": 2.5,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 15,
+    "mAP": 26.07,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 35,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 37,
+    "mAP": 20.73,
+    "AP50": 47.72
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 19,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 10,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 19,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "sn/fix": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 72,
+    "mAP": 10.79,
+    "AP50": 30.09
+   },
+   "table": {
+    "gt": 1,
+    "pred": 54,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 38,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 88,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 24,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 45,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 22,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 13,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 26,
+    "mAP": 14.34,
+    "AP50": 45.45
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 72,
+    "mAP": 31.05,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 54,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 22,
+    "mAP": 50.14,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 38,
+    "mAP": 12.85,
+    "AP50": 37.75
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 19,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 88,
+    "mAP": 2.5,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 20,
+    "mAP": 26.07,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 24,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 45,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 47,
+    "mAP": 20.73,
+    "AP50": 47.72
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 22,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 13,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 26,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "sn/cstar-prior": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 72,
+    "mAP": 10.79,
+    "AP50": 30.09
+   },
+   "table": {
+    "gt": 1,
+    "pred": 54,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 76,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 88,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 71,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 45,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 40,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 13,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 41,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 40,
+    "mAP": 17.63,
+    "AP50": 60.08
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 72,
+    "mAP": 30.79,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 54,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 22,
+    "mAP": 50.14,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 76,
+    "mAP": 12.85,
+    "AP50": 37.75
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 19,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 88,
+    "mAP": 2.4,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 20,
+    "mAP": 26.07,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 71,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 45,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 47,
+    "mAP": 20.4,
+    "AP50": 47.72
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 40,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 5,
+    "mAP": 30.0,
+    "AP50": 100.0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 13,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 41,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 40,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "sn/cstar-agnostic": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 72,
+    "mAP": 10.79,
+    "AP50": 30.09
+   },
+   "table": {
+    "gt": 1,
+    "pred": 54,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 14,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 59,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 88,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 7,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 28,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 45,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 31,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 13,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 34,
+    "mAP": 18.34,
+    "AP50": 63.64
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 72,
+    "mAP": 31.05,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 54,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 14,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 22,
+    "mAP": 50.14,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 59,
+    "mAP": 14.48,
+    "AP50": 45.92
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 19,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 88,
+    "mAP": 2.4,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 20,
+    "mAP": 26.07,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 7,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 28,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 45,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 47,
+    "mAP": 20.73,
+    "AP50": 47.72
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 31,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 5,
+    "mAP": 30.0,
+    "AP50": 100.0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 13,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 34,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "sn/cstar-shuffle0": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 72,
+    "mAP": 10.79,
+    "AP50": 30.09
+   },
+   "table": {
+    "gt": 1,
+    "pred": 54,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 66,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 88,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 24,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 45,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 22,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 13,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 103,
+    "mAP": 15.45,
+    "AP50": 51.33
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 72,
+    "mAP": 30.93,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 54,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 22,
+    "mAP": 50.14,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 66,
+    "mAP": 14.48,
+    "AP50": 45.92
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 19,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 88,
+    "mAP": 2.5,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 20,
+    "mAP": 26.07,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 24,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 45,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 47,
+    "mAP": 20.73,
+    "AP50": 47.72
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 22,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 5,
+    "mAP": 30.0,
+    "AP50": 100.0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 13,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 103,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "sn/cstar-ungated": {
+  "small": {
+   "chair": {
+    "gt": 9,
+    "pred": 72,
+    "mAP": 10.79,
+    "AP50": 30.09
+   },
+   "table": {
+    "gt": 1,
+    "pred": 54,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 256,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 7,
+    "pred": 756,
+    "mAP": 18.81,
+    "AP50": 42.86
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 19,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 0,
+    "pred": 88,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 20,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 124,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 11,
+    "pred": 250,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 45,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 47,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 10,
+    "pred": 266,
+    "mAP": 9.71,
+    "AP50": 37.75
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 57,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 77,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 13,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 4,
+    "pred": 113,
+    "mAP": 11.88,
+    "AP50": 50.0
+   },
+   "phone": {
+    "gt": 2,
+    "pred": 43,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 11,
+    "pred": 446,
+    "mAP": 17.26,
+    "AP50": 58.32
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 36,
+    "pred": 72,
+    "mAP": 30.97,
+    "AP50": 81.35
+   },
+   "table": {
+    "gt": 16,
+    "pred": 54,
+    "mAP": 14.29,
+    "AP50": 45.09
+   },
+   "plant": {
+    "gt": 0,
+    "pred": 256,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "tv": {
+    "gt": 7,
+    "pred": 22,
+    "mAP": 49.68,
+    "AP50": 71.43
+   },
+   "painting": {
+    "gt": 10,
+    "pred": 756,
+    "mAP": 14.48,
+    "AP50": 45.92
+   },
+   "sofa": {
+    "gt": 9,
+    "pred": 19,
+    "mAP": 18.87,
+    "AP50": 57.17
+   },
+   "cabinet": {
+    "gt": 12,
+    "pred": 88,
+    "mAP": 2.4,
+    "AP50": 9.31
+   },
+   "bed": {
+    "gt": 9,
+    "pred": 20,
+    "mAP": 25.88,
+    "AP50": 84.37
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 124,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 0,
+    "pred": 250,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 19,
+    "pred": 45,
+    "mAP": 5.89,
+    "AP50": 20.19
+   },
+   "window": {
+    "gt": 22,
+    "pred": 47,
+    "mAP": 19.42,
+    "AP50": 43.87
+   },
+   "lamp": {
+    "gt": 3,
+    "pred": 266,
+    "mAP": 5.0,
+    "AP50": 33.33
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 57,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 1,
+    "pred": 77,
+    "mAP": 30.0,
+    "AP50": 100.0
+   },
+   "refrigerator": {
+    "gt": 4,
+    "pred": 13,
+    "mAP": 32.92,
+    "AP50": 75.0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 113,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 43,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 446,
+    "mAP": 62.5,
+    "AP50": 100.0
+   }
+  }
+ },
+ "spp/base": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 10,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 14,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 9,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 4,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 10,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 3,
+    "mAP": 70.0,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 14,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 1,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 9,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ },
+ "spp/fix": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 4,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 4,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 11,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 4,
+    "mAP": 47.5,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 4,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ },
+ "spp/cstar-prior": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 6,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 6,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 11,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 47.5,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 6,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ },
+ "spp/cstar-agnostic": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 4,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 6,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 5,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 11,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 4,
+    "mAP": 47.5,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 6,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ },
+ "spp/cstar-shuffle0": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 4,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 11,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 11,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 4,
+    "mAP": 47.5,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 7,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 5,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ },
+ "spp/cstar-ungated": {
+  "small": {
+   "chair": {
+    "gt": 0,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "table": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "plant": {
+    "gt": 3,
+    "pred": 13,
+    "mAP": 20.0,
+    "AP50": 33.33
+   },
+   "tv": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 26,
+    "mAP": 25.0,
+    "AP50": 50.0
+   },
+   "sofa": {
+    "gt": 0,
+    "pred": 3,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cabinet": {
+    "gt": 2,
+    "pred": 12,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "bed": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 12,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 42,
+    "pred": 6,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 9,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 0,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 0,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 2,
+    "pred": 201,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 16,
+    "pred": 18,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 1,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 7,
+    "pred": 42,
+    "mAP": 20.0,
+    "AP50": 42.86
+   }
+  },
+  "not_small": {
+   "chair": {
+    "gt": 42,
+    "pred": 12,
+    "mAP": 0.74,
+    "AP50": 2.06
+   },
+   "table": {
+    "gt": 35,
+    "pred": 11,
+    "mAP": 0.21,
+    "AP50": 0.71
+   },
+   "plant": {
+    "gt": 2,
+    "pred": 13,
+    "mAP": 47.5,
+    "AP50": 100.0
+   },
+   "tv": {
+    "gt": 1,
+    "pred": 15,
+    "mAP": 40.0,
+    "AP50": 100.0
+   },
+   "painting": {
+    "gt": 2,
+    "pred": 26,
+    "mAP": 31.25,
+    "AP50": 100.0
+   },
+   "sofa": {
+    "gt": 3,
+    "pred": 3,
+    "mAP": 23.33,
+    "AP50": 33.33
+   },
+   "cabinet": {
+    "gt": 37,
+    "pred": 12,
+    "mAP": 0.35,
+    "AP50": 2.58
+   },
+   "bed": {
+    "gt": 1,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "socket": {
+    "gt": 0,
+    "pred": 22,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "book": {
+    "gt": 4,
+    "pred": 6,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "switch": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "door": {
+    "gt": 8,
+    "pred": 8,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "window": {
+    "gt": 14,
+    "pred": 11,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "lamp": {
+    "gt": 0,
+    "pred": 201,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "speaker": {
+    "gt": 0,
+    "pred": 15,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "fan": {
+    "gt": 0,
+    "pred": 0,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "refrigerator": {
+    "gt": 0,
+    "pred": 1,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "cup": {
+    "gt": 0,
+    "pred": 18,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "phone": {
+    "gt": 0,
+    "pred": 2,
+    "mAP": 0,
+    "AP50": 0
+   },
+   "trash can": {
+    "gt": 1,
+    "pred": 42,
+    "mAP": 0,
+    "AP50": 0
+   }
+  }
+ }
+}
