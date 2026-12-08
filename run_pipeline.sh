@@ -278,8 +278,7 @@ preflight_stage() {
             require_dir "$images_path" "Images directory"
             require_dir "$sparse_path" "Sparse directory"
             require_file "$point_cloud_path" "Point cloud"
-            # postprocess.py never reads the 2D masks (only --clean deletes them), so
-            # finished scenes whose masks were archived (masks.tar.zst) can be re-run
+            require_dir "$masks_path" "Masks directory"
             require_dir "$labels_path" "Labels directory"
             require_dir "$mask_scales_path" "Mask scales directory"
             require_file "$contrastive_feature_point_cloud_path" "Contrastive feature point cloud"
