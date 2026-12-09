@@ -23,6 +23,7 @@ except ImportError:
     distCUDA2 = None
 from utils.graphics_utils import BasicPointCloud
 from utils.general_utils import strip_symmetric, build_scaling_rotation
+from category_priors.focus_densify import focus_summary, pad_threshold, per_gaussian_threshold
 
 class GaussianModel:
 
@@ -57,6 +58,9 @@ class GaussianModel:
         self.max_radii2D = torch.empty(0)
         self.xyz_gradient_accum = torch.empty(0)
         self.denom = torch.empty(0)
+        # optional per-Gaussian focus counts (category_priors/focus_densify.py); None = off
+        self.focus_hits = None
+        self.last_focus_count = 0
         self.optimizer = None
         self.percent_dense = 0
         self.spatial_lr_scale = 0
@@ -376,6 +380,11 @@ class GaussianModel:
 
         self.denom = self.denom[valid_points_mask]
         self.max_radii2D = self.max_radii2D[valid_points_mask]
+        if self.focus_hits is not None:
+            self.focus_hits = self.focus_hits[valid_points_mask]
+
+    def enable_focus(self):
+        self.focus_hits = torch.zeros((self.get_xyz.shape[0],), device="cuda")
 
     @torch.no_grad()
     def segment(self, mask=None):
@@ -521,6 +530,8 @@ class GaussianModel:
         self.xyz_gradient_accum = torch.zeros((self.get_xyz.shape[0], 1), device="cuda")
         self.denom = torch.zeros((self.get_xyz.shape[0], 1), device="cuda")
         self.max_radii2D = torch.zeros((self.get_xyz.shape[0]), device="cuda")
+        if self.focus_hits is not None:
+            self.focus_hits = torch.zeros((self.get_xyz.shape[0],), device="cuda")
 
     def densify_and_split(self, grads, grad_threshold, scene_extent, N=2):
         n_init_points = self.get_xyz.shape[0]
@@ -568,12 +579,18 @@ class GaussianModel:
 
         self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation)
 
-    def densify_and_prune(self, max_grad, min_opacity, extent, max_screen_size):
+    def densify_and_prune(self, max_grad, min_opacity, extent, max_screen_size,
+                          focus_mode="off", focus_scale=1.0, focus_generator=None):
         grads = self.xyz_gradient_accum / self.denom
         grads[grads.isnan()] = 0.0
 
-        self.densify_and_clone(grads, max_grad, extent)
-        self.densify_and_split(grads, max_grad, extent)
+        # scalar max_grad unless focus densification is on (category_priors/focus_densify.py)
+        threshold = per_gaussian_threshold(max_grad, self.focus_hits, self.denom, focus_mode,
+                                           focus_scale, focus_generator)
+        self.last_focus_count = focus_summary(threshold, max_grad)
+        self.densify_and_clone(grads, threshold, extent)
+        self.densify_and_split(grads, pad_threshold(threshold, self.get_xyz.shape[0], max_grad),
+                               extent)
 
         prune_mask = (self.get_opacity < min_opacity).squeeze()
         if max_screen_size:
