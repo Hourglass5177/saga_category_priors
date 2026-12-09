@@ -29,6 +29,8 @@
 
 **投票候选接入管线 + holdout（2026-12-09，结论账本 §1.5）**：`postprocess.py --merge-synonyms --export-low-threshold 0.2 --gvote-candidates prior --gvote-take host --gvote-score s3 --gvote-rank append`（全部默认关闭，关闭时与 t1 逐字节一致）。dev 上 AP_small ScanNet 6.73 → 7.68、ScanNet++ 2.82 → 4.86；**holdout 上 ScanNet 6.25 → 6.88（+10%）、ScanNet++ 不变**，预注册目标（+50%、ScanNet++ 召回 ≥ 25%、先验赢过对照）均未达成。类别先验在 AP 上与类无关先验打平，作用是减少误检。放大重检测（`tools/zoom_detect.py`）和 CLIP 核验（`tools/clip_verify.py`）都没过门槛。ScanNet++ 的瓶颈在重建侧。
 
+**重建侧加高斯（2026-12-10，结论账本 §1.6）**：ScanNet++ 上把加密做到第 15000 步（标准加密），以及按类别先验掩码降低加密门槛（定向加密，`train_scene.py --focus-mode`，默认关闭）。小物体高斯数中位 156 → 311 / 344，但小物体在渲染里反而更不显眼，开发集 AP_small 不涨，未跑 holdout。单纯多加高斯救不了小物体。
+
 复现：
 
 ```bash

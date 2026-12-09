@@ -1,0 +1,137 @@
+{
+ "label": "r1b",
+ "summary": {
+  "n": 63,
+  "mapped_gaussians_median": 137.0,
+  "support_2cm_median": 213.0,
+  "max_visible_px_median": 470.0,
+  "never_visible": 7,
+  "by_class": {
+   "book": {
+    "n": 16,
+    "mapped_gaussians_median": 166.5,
+    "support_2cm_median": 231.5,
+    "max_visible_px_median": 194.5,
+    "never_visible": 2
+   },
+   "cup": {
+    "n": 9,
+    "mapped_gaussians_median": 92.0,
+    "support_2cm_median": 104.0,
+    "max_visible_px_median": 244.0,
+    "never_visible": 2
+   },
+   "lamp": {
+    "n": 1,
+    "mapped_gaussians_median": 355.0,
+    "support_2cm_median": 377.0,
+    "max_visible_px_median": 1717.0,
+    "never_visible": 0
+   },
+   "painting": {
+    "n": 5,
+    "mapped_gaussians_median": 876.0,
+    "support_2cm_median": 1894.0,
+    "max_visible_px_median": 4528.0,
+    "never_visible": 0
+   },
+   "phone": {
+    "n": 2,
+    "mapped_gaussians_median": 213.5,
+    "support_2cm_median": 254.5,
+    "max_visible_px_median": 889.0,
+    "never_visible": 0
+   },
+   "plant": {
+    "n": 6,
+    "mapped_gaussians_median": 979.5,
+    "support_2cm_median": 1161.5,
+    "max_visible_px_median": 1653.0,
+    "never_visible": 0
+   },
+   "socket": {
+    "n": 10,
+    "mapped_gaussians_median": 30.0,
+    "support_2cm_median": 32.5,
+    "max_visible_px_median": 129.0,
+    "never_visible": 2
+   },
+   "speaker": {
+    "n": 3,
+    "mapped_gaussians_median": 178.0,
+    "support_2cm_median": 182.0,
+    "max_visible_px_median": 726.0,
+    "never_visible": 0
+   },
+   "switch": {
+    "n": 6,
+    "mapped_gaussians_median": 41.5,
+    "support_2cm_median": 56.5,
+    "max_visible_px_median": 296.5,
+    "never_visible": 1
+   },
+   "trash can": {
+    "n": 5,
+    "mapped_gaussians_median": 497.0,
+    "support_2cm_median": 213.0,
+    "max_visible_px_median": 4904.0,
+    "never_visible": 0
+   }
+  },
+  "gaussians_total": 7039752,
+  "gaussians_max_scene": 2522543,
+  "psnr_mean": 28.016
+ },
+ "per_scene": {
+  "618310ed87": {
+   "gaussians": 1232993,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b/618310ed87/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 27.272,
+   "gt_vertex_mapped_frac": 0.9489
+  },
+  "6855e1ac32": {
+   "gaussians": 1848634,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b/6855e1ac32/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 31.433,
+   "gt_vertex_mapped_frac": 0.9863
+  },
+  "69922a42d8": {
+   "gaussians": 938155,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b/69922a42d8/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 26.591,
+   "gt_vertex_mapped_frac": 0.9594
+  },
+  "80ffca8a48": {
+   "gaussians": 497427,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b/80ffca8a48/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 28.798,
+   "gt_vertex_mapped_frac": 0.8978
+  },
+  "8e6ff28354": {
+   "gaussians": 2522543,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b/8e6ff28354/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 25.984,
+   "gt_vertex_mapped_frac": 0.8899
+  }
+ },
+ "options": {
+  "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+  "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+  "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+  "sh_degree": "3",
+  "output": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/probe/r1b-dev.json",
+  "models": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/recon/r1b",
+  "label": "r1b",
+  "only": "None",
+  "radius": "0.05",
+  "support_radius": "0.02",
+  "min_opacity": "0.1",
+  "min_vertices": "100",
+  "min_visible": "20"
+ }
+}

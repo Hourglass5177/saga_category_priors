@@ -1,0 +1,137 @@
+{
+ "label": "r0",
+ "summary": {
+  "n": 63,
+  "mapped_gaussians_median": 148.0,
+  "support_2cm_median": 156.0,
+  "max_visible_px_median": 709.0,
+  "never_visible": 7,
+  "by_class": {
+   "book": {
+    "n": 16,
+    "mapped_gaussians_median": 152.5,
+    "support_2cm_median": 151.0,
+    "max_visible_px_median": 346.0,
+    "never_visible": 1
+   },
+   "cup": {
+    "n": 9,
+    "mapped_gaussians_median": 90.0,
+    "support_2cm_median": 81.0,
+    "max_visible_px_median": 180.0,
+    "never_visible": 1
+   },
+   "lamp": {
+    "n": 1,
+    "mapped_gaussians_median": 365.0,
+    "support_2cm_median": 434.0,
+    "max_visible_px_median": 3284.0,
+    "never_visible": 0
+   },
+   "painting": {
+    "n": 5,
+    "mapped_gaussians_median": 818.0,
+    "support_2cm_median": 1674.0,
+    "max_visible_px_median": 4642.0,
+    "never_visible": 0
+   },
+   "phone": {
+    "n": 2,
+    "mapped_gaussians_median": 207.5,
+    "support_2cm_median": 133.0,
+    "max_visible_px_median": 783.0,
+    "never_visible": 0
+   },
+   "plant": {
+    "n": 6,
+    "mapped_gaussians_median": 709.0,
+    "support_2cm_median": 556.0,
+    "max_visible_px_median": 1889.5,
+    "never_visible": 0
+   },
+   "socket": {
+    "n": 10,
+    "mapped_gaussians_median": 47.0,
+    "support_2cm_median": 61.0,
+    "max_visible_px_median": 247.5,
+    "never_visible": 3
+   },
+   "speaker": {
+    "n": 3,
+    "mapped_gaussians_median": 210.0,
+    "support_2cm_median": 209.0,
+    "max_visible_px_median": 776.0,
+    "never_visible": 0
+   },
+   "switch": {
+    "n": 6,
+    "mapped_gaussians_median": 57.5,
+    "support_2cm_median": 76.0,
+    "max_visible_px_median": 700.0,
+    "never_visible": 2
+   },
+   "trash can": {
+    "n": 5,
+    "mapped_gaussians_median": 588.0,
+    "support_2cm_median": 289.0,
+    "max_visible_px_median": 6099.0,
+    "never_visible": 0
+   }
+  },
+  "gaussians_total": 3428509,
+  "gaussians_max_scene": 1046338,
+  "psnr_mean": 26.552
+ },
+ "per_scene": {
+  "618310ed87": {
+   "gaussians": 719189,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root/618310ed87/output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 26.37,
+   "gt_vertex_mapped_frac": 0.9944
+  },
+  "6855e1ac32": {
+   "gaussians": 1046338,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root/6855e1ac32/output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 29.334,
+   "gt_vertex_mapped_frac": 0.9985
+  },
+  "69922a42d8": {
+   "gaussians": 574437,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root/69922a42d8/output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 25.803,
+   "gt_vertex_mapped_frac": 0.9993
+  },
+  "80ffca8a48": {
+   "gaussians": 367681,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root/80ffca8a48/output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 26.421,
+   "gt_vertex_mapped_frac": 0.9375
+  },
+  "8e6ff28354": {
+   "gaussians": 720864,
+   "ply": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root/8e6ff28354/output_models/point_cloud/iteration_30000/scene_point_cloud.ply",
+   "views": 120,
+   "psnr_mean": 24.83,
+   "gt_vertex_mapped_frac": 0.9969
+  }
+ },
+ "options": {
+  "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/benchmark/gt_saga20",
+  "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-t1h/saga_root",
+  "scenes": "/home/hust/3dgs-research/runtime/teacher/refin/spp-dev.json",
+  "sh_degree": "3",
+  "output": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/v5/probe/r0-dev.json",
+  "models": "None",
+  "label": "r0",
+  "only": "None",
+  "radius": "0.05",
+  "support_radius": "0.02",
+  "min_opacity": "0.1",
+  "min_vertices": "100",
+  "min_visible": "20"
+ }
+}

@@ -9,7 +9,7 @@ of a 3DGS model, without any segmentation:
     support_2cm        Gaussians with opacity > ``--min-opacity`` whose centre lies within
                        ``--support-radius`` of one of its GT vertices
     max_visible_px     most pixels in one view whose strongest Gaussian is one of its
-                       mapped Gaussians (``render_with_max_contributor``)
+                       support_2cm Gaussians (``render_with_max_contributor``)
     views_visible      views with >= ``--min-visible`` such pixels
     never_visible      max_visible_px < ``--min-visible`` (the 12-08 "42 of 123")
 
@@ -103,11 +103,13 @@ def probe_scene(scene: str, args, saga20: list[str], small_diag: float) -> dict:
     for index, obj in enumerate(objects):
         vertices = obj["vertices"]
         gaussians = np.unique(nearest[vertices & mapped])
-        owner[gaussians] = index
         near = tree.query_ball_point(coords[vertices], r=args.support_radius, workers=-1)
         support = np.unique(np.concatenate([np.asarray(n, dtype=np.int64) for n in near])) \
             if len(near) else np.zeros(0, np.int64)
         support = support[opacity[support] > args.min_opacity]
+        # visibility counts the object's opaque Gaussians, not only the vertex-nearest ones:
+        # in a denser model most of an object's Gaussians are nobody's nearest Gaussian
+        owner[support] = index
         records.append({"scene": scene, "class": obj["class"], "gt_instance": obj["gt_instance"],
                         "vertices": int(vertices.sum()),
                         "mapped_vertex_frac": round(float(mapped[vertices].mean()), 4),
