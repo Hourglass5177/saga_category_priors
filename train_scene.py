@@ -9,6 +9,7 @@
 # For inquiries contact  george.drettakis@inria.fr
 #
 
+import json
 import os
 import torch
 from random import randint
@@ -32,7 +33,7 @@ except ImportError:
 
 # import time
 
-def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from):
+def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, focus=None):
     first_iter = 0
     tb_writer = prepare_output_and_logger(dataset)
     gaussians = GaussianModel(dataset.sh_degree)
@@ -41,6 +42,17 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     if checkpoint:
         (model_params, first_iter) = torch.load(checkpoint)
         gaussians.restore(model_params, opt)
+
+    # optional focus densification (plan v5, category_priors/focus_densify.py); off = original
+    focus_masks, focus_generator, focus_log = None, None, None
+    if focus is not None and focus["mode"] != "off":
+        from category_priors.focus_densify import load_focus_masks
+        focus_masks = {name: mask.cuda() for name, mask in load_focus_masks(focus["masks"]).items()}
+        focus_generator = torch.Generator().manual_seed(focus["seed"])
+        gaussians.enable_focus()
+        focus_log = open(os.path.join(dataset.model_path, "focus_log.jsonl"), "w")
+        print(f"focus densification: mode {focus['mode']}, scale {focus['scale']}, "
+              f"{len(focus_masks)} frames with focus masks")
 
     bg_color = [1, 1, 1] if dataset.white_background else [0, 0, 0]
     background = torch.tensor(bg_color, dtype=torch.float32, device="cuda")
@@ -125,10 +137,26 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 # Keep track of max radii in image-space for pruning
                 gaussians.max_radii2D[visibility_filter] = torch.max(gaussians.max_radii2D[visibility_filter], radii[visibility_filter])
                 gaussians.add_densification_stats(viewspace_point_tensor, visibility_filter)
+                if focus_masks is not None and viewpoint_cam.image_name in focus_masks:
+                    from category_priors.focus_densify import project_in_mask
+                    inside = project_in_mask(gaussians.get_xyz, viewpoint_cam.full_proj_transform,
+                                             viewpoint_cam.image_width, viewpoint_cam.image_height,
+                                             focus_masks[viewpoint_cam.image_name])
+                    gaussians.focus_hits[inside & visibility_filter] += 1
 
                 if iteration > opt.densify_from_iter and iteration % opt.densification_interval == 0:
                     size_threshold = 20 if iteration > opt.opacity_reset_interval else None
-                    gaussians.densify_and_prune(opt.densify_grad_threshold, 0.005, scene.cameras_extent, size_threshold)
+                    if focus_masks is None:
+                        gaussians.densify_and_prune(opt.densify_grad_threshold, 0.005, scene.cameras_extent, size_threshold)
+                    else:
+                        before = gaussians.get_xyz.shape[0]
+                        gaussians.densify_and_prune(opt.densify_grad_threshold, 0.005, scene.cameras_extent, size_threshold,
+                                                    focus_mode=focus["mode"], focus_scale=focus["scale"],
+                                                    focus_generator=focus_generator)
+                        focus_log.write(json.dumps({"iteration": iteration, "before": before,
+                                                    "after": gaussians.get_xyz.shape[0],
+                                                    "focus": gaussians.last_focus_count}) + "\n")
+                        focus_log.flush()
                 
                 if iteration % opt.opacity_reset_interval == 0 or (dataset.white_background and iteration == opt.densify_from_iter):
                     gaussians.reset_opacity()
@@ -216,7 +244,15 @@ if __name__ == "__main__":
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--checkpoint_iterations", nargs="+", type=int, default=[])
     parser.add_argument("--start_checkpoint", type=str, default = None)
+    parser.add_argument("--focus-mode", choices=("off", "mask", "random"), default="off",
+                        help="lower the densification threshold on focus Gaussians (plan v5)")
+    parser.add_argument("--focus-masks", type=str, default=None,
+                        help="tools/make_focus_masks.py npz of this scene")
+    parser.add_argument("--focus-grad-scale", type=float, default=0.25)
+    parser.add_argument("--focus-seed", type=int, default=0)
     args = parser.parse_args(sys.argv[1:])
+    if args.focus_mode != "off" and not args.focus_masks:
+        parser.error("--focus-mode mask/random needs --focus-masks")
     args.save_iterations.append(args.iterations)
     
     print("Optimizing " + args.model_path)
@@ -227,7 +263,9 @@ if __name__ == "__main__":
     # Start GUI server, configure and run training
     network_gui.init(args.ip, args.port)
     torch.autograd.set_detect_anomaly(args.detect_anomaly)
-    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from)
+    focus = {"mode": args.focus_mode, "masks": args.focus_masks, "scale": args.focus_grad_scale,
+             "seed": args.focus_seed}
+    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, focus)
 
     # All done
     print("\nTraining complete.")
