@@ -121,6 +121,12 @@ def probe_scene(scene: str, args, saga20: list[str], small_diag: float) -> dict:
     max_visible = np.zeros(n, dtype=np.int64)
     views_visible = np.zeros(n, dtype=np.int64)
     psnr = []
+    ious: list[list[float]] = [[] for _ in range(n)]
+    gt_maps = None
+    if args.object_masks is not None:
+        data = np.load(args.object_masks / f"{scene}.npz")
+        gt_maps = {name: data[name] for name in data.files
+                   if name not in ("seed_xyz", "seed_id", "objects")}
     bg = torch.tensor([0, 0, 0], dtype=torch.float32, device="cuda")
     for camera in _load_cameras(run_args):
         with torch.no_grad():
@@ -136,11 +142,28 @@ def probe_scene(scene: str, args, saga20: list[str], small_diag: float) -> dict:
             visible = torch.bincount(pixel_owner[pixel_owner >= 0], minlength=n).numpy()
             max_visible = np.maximum(max_visible, visible)
             views_visible += visible >= args.min_visible
+            if gt_maps is not None and camera.image_name in gt_maps:
+                # render ownership: pixels whose strongest Gaussian is one of the object's
+                # Gaussians, against the object's visible GT mask
+                gt_map = gt_maps[camera.image_name]
+                owner_map = np.full(contributor.shape, -1, dtype=np.int64)
+                owner_map[valid.numpy()] = pixel_owner.numpy()
+                for k in np.unique(gt_map[gt_map >= 0]):
+                    target = gt_map == k
+                    if int(target.sum()) < args.min_visible:
+                        continue
+                    pred = owner_map == k
+                    union = int((pred | target).sum())
+                    ious[k].append(float((pred & target).sum()) / union if union else 0.0)
         del render
     for k, record in enumerate(records):
         record["max_visible_px"] = int(max_visible[k])
         record["views_visible"] = int(views_visible[k])
         record["never_visible"] = bool(max_visible[k] < args.min_visible)
+        if gt_maps is not None:
+            record["own_iou_median"] = round(float(np.median(ious[k])), 4) if ious[k] else 0.0
+            record["own_iou_best"] = round(float(max(ious[k])), 4) if ious[k] else 0.0
+            record["gt_mask_views"] = len(ious[k])
     del gs_model
     torch.cuda.empty_cache()
     return {"records": records, "gaussians": int(count), "ply": str(ply),
@@ -156,7 +179,10 @@ def summarise(records: list[dict], per_scene: dict) -> dict:
                 "mapped_gaussians_median": float(np.median([r["mapped_gaussians"] for r in rows])),
                 "support_2cm_median": float(np.median([r["support_2cm"] for r in rows])),
                 "max_visible_px_median": float(np.median([r["max_visible_px"] for r in rows])),
-                "never_visible": int(sum(r["never_visible"] for r in rows))}
+                "never_visible": int(sum(r["never_visible"] for r in rows)),
+                **({"own_iou_median": float(np.median([r["own_iou_median"] for r in rows])),
+                    "own_iou_best_median": float(np.median([r["own_iou_best"] for r in rows]))}
+                   if "own_iou_median" in rows[0] else {})}
 
     summary = stats(records)
     summary["by_class"] = {name: stats([r for r in records if r["class"] == name])
@@ -179,6 +205,8 @@ def main() -> int:
     parser.add_argument("--models", type=Path, default=None,
                         help="root of 3DGS model dirs (<models>/<scene>/point_cloud/...)")
     parser.add_argument("--label", default="")
+    parser.add_argument("--object-masks", type=Path, default=None,
+                        help="tools/make_gt_object_masks.py output dir: add render-ownership IoU")
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--radius", type=float, default=0.05)
     parser.add_argument("--support-radius", type=float, default=0.02)

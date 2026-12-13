@@ -61,6 +61,8 @@ class GaussianModel:
         # optional per-Gaussian focus counts (category_priors/focus_densify.py); None = off
         self.focus_hits = None
         self.last_focus_count = 0
+        # optional per-Gaussian object index (object-first ceiling experiment); None = off, -1 = background
+        self.object_id = None
         self.optimizer = None
         self.percent_dense = 0
         self.spatial_lr_scale = 0
@@ -382,9 +384,32 @@ class GaussianModel:
         self.max_radii2D = self.max_radii2D[valid_points_mask]
         if self.focus_hits is not None:
             self.focus_hits = self.focus_hits[valid_points_mask]
+        if self.object_id is not None:
+            self.object_id = self.object_id[valid_points_mask]
 
     def enable_focus(self):
         self.focus_hits = torch.zeros((self.get_xyz.shape[0],), device="cuda")
+
+    def add_object_points(self, xyz, ids):
+        """Append dedicated Gaussians for objects (grey, opacity 0.1, nearest-neighbour scale)
+        labelled with their object index; existing Gaussians become background (-1)."""
+        if distCUDA2 is None:
+            raise ImportError("simple_knn is required to add object points")
+        if self.object_id is None:
+            self.object_id = torch.full((self.get_xyz.shape[0],), -1, dtype=torch.long, device="cuda")
+        xyz = torch.as_tensor(xyz, dtype=torch.float, device="cuda")
+        n = xyz.shape[0]
+        dist2 = torch.clamp_min(distCUDA2(xyz), 0.0000001)
+        scales = torch.log(torch.sqrt(dist2))[..., None].repeat(1, 3)
+        rots = torch.zeros((n, 4), device="cuda")
+        rots[:, 0] = 1
+        features_dc = torch.zeros((n, 1, 3), device="cuda")  # SH DC 0 = grey
+        features_rest = torch.zeros((n, self._features_rest.shape[1], 3), device="cuda")
+        opacities = inverse_sigmoid(0.1 * torch.ones((n, 1), dtype=torch.float, device="cuda"))
+        new_ids = torch.as_tensor(ids, dtype=torch.long, device="cuda")
+        self.densification_postfix(xyz, features_dc, features_rest, opacities, scales, rots,
+                                   new_object_id=new_ids)
+        self._mask = torch.ones((self._xyz.shape[0],), dtype=torch.float, device="cuda")
 
     @torch.no_grad()
     def segment(self, mask=None):
@@ -507,7 +532,7 @@ class GaussianModel:
 
         return optimizable_tensors
 
-    def densification_postfix(self, new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation):
+    def densification_postfix(self, new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation, new_object_id=None):
         d = {"xyz": new_xyz,
         # "mask": new_mask,
         "f_dc": new_features_dc,
@@ -532,6 +557,10 @@ class GaussianModel:
         self.max_radii2D = torch.zeros((self.get_xyz.shape[0]), device="cuda")
         if self.focus_hits is not None:
             self.focus_hits = torch.zeros((self.get_xyz.shape[0],), device="cuda")
+        if self.object_id is not None:
+            if new_object_id is None:
+                new_object_id = torch.full((new_xyz.shape[0],), -1, dtype=torch.long, device="cuda")
+            self.object_id = torch.cat([self.object_id, new_object_id])
 
     def densify_and_split(self, grads, grad_threshold, scene_extent, N=2):
         n_init_points = self.get_xyz.shape[0]
@@ -556,7 +585,9 @@ class GaussianModel:
         new_features_rest = self._features_rest[selected_pts_mask].repeat(N,1,1)
         new_opacity = self._opacity[selected_pts_mask].repeat(N,1)
 
-        self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacity, new_scaling, new_rotation)
+        new_object_id = None if self.object_id is None else self.object_id[selected_pts_mask].repeat(N)
+        self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacity, new_scaling, new_rotation,
+                                   new_object_id=new_object_id)
 
         prune_filter = torch.cat((selected_pts_mask, torch.zeros(N * selected_pts_mask.sum(), device="cuda", dtype=bool)))
         self.prune_points(prune_filter)
@@ -577,7 +608,9 @@ class GaussianModel:
         new_scaling = self._scaling[selected_pts_mask]
         new_rotation = self._rotation[selected_pts_mask]
 
-        self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation)
+        new_object_id = None if self.object_id is None else self.object_id[selected_pts_mask]
+        self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation,
+                                   new_object_id=new_object_id)
 
     def densify_and_prune(self, max_grad, min_opacity, extent, max_screen_size,
                           focus_mode="off", focus_scale=1.0, focus_generator=None):

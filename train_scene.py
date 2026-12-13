@@ -33,7 +33,28 @@ except ImportError:
 
 # import time
 
-def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, focus=None):
+def object_dice_loss(viewpoint_cam, gaussians, pipe, labels, max_objects=3, min_pixels=20):
+    """Object-first ceiling: soft mask of up to 3 visible objects (alpha-blended share of each
+    object's own Gaussians, one per colour channel) against their visible GT masks, Dice loss."""
+    present, counts = torch.unique(labels[labels >= 0], return_counts=True)
+    present = present[counts >= min_pixels]
+    if len(present) == 0:
+        return None
+    chosen = present[torch.randperm(len(present), device=present.device)[:max_objects]]
+    colors = torch.zeros((gaussians.get_xyz.shape[0], 3), device="cuda")
+    for c, k in enumerate(chosen):
+        colors[:, c] = (gaussians.object_id == k).float()
+    black = torch.zeros(3, dtype=torch.float32, device="cuda")
+    soft = render(viewpoint_cam, gaussians, pipe, black, override_color=colors)["render"]
+    losses = []
+    for c, k in enumerate(chosen):
+        target = (labels == k).float()
+        pred = soft[c]
+        losses.append(1.0 - (2.0 * (pred * target).sum() + 1.0) / (pred.sum() + target.sum() + 1.0))
+    return torch.stack(losses).mean()
+
+
+def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, focus=None, objects=None):
     first_iter = 0
     tb_writer = prepare_output_and_logger(dataset)
     gaussians = GaussianModel(dataset.sh_degree)
@@ -53,6 +74,20 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
         focus_log = open(os.path.join(dataset.model_path, "focus_log.jsonl"), "w")
         print(f"focus densification: mode {focus['mode']}, scale {focus['scale']}, "
               f"{len(focus_masks)} frames with focus masks")
+
+    # optional object-first ceiling: GT-seeded object Gaussians + Dice mask loss; off = original
+    object_labels, object_log = None, None
+    if objects is not None and objects["masks"]:
+        import numpy as np
+        data = np.load(objects["masks"])
+        gaussians.add_object_points(data["seed_xyz"], data["seed_id"])
+        skip = {"seed_xyz", "seed_id", "objects"}
+        object_labels = {name: torch.from_numpy(data[name].astype(np.int64)).cuda()
+                         for name in data.files if name not in skip}
+        object_log = open(os.path.join(dataset.model_path, "object_log.jsonl"), "w")
+        print(f"object-first: {len(data['seed_xyz'])} seed Gaussians, "
+              f"{len(object_labels)} frames with object masks, weight {objects['weight']}")
+    object_loss_sum, object_loss_n = 0.0, 0
 
     bg_color = [1, 1, 1] if dataset.white_background else [0, 0, 0]
     background = torch.tensor(bg_color, dtype=torch.float32, device="cuda")
@@ -112,6 +147,24 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
 
         Ll1 = l1_loss(image, gt_image)
         loss = (1.0 - opt.lambda_dssim) * Ll1 + opt.lambda_dssim * (1.0 - ssim(image, gt_image))
+        if object_labels is not None and viewpoint_cam.image_name in object_labels:
+            labels = object_labels[viewpoint_cam.image_name]
+            if labels.shape != image.shape[1:]:
+                rows = torch.arange(image.shape[1], device="cuda") * labels.shape[0] // image.shape[1]
+                cols = torch.arange(image.shape[2], device="cuda") * labels.shape[1] // image.shape[2]
+                labels = labels[rows][:, cols]
+            object_loss = object_dice_loss(viewpoint_cam, gaussians, pipe, labels)
+            if object_loss is not None:
+                loss = loss + objects["weight"] * object_loss
+                object_loss_sum += object_loss.item()
+                object_loss_n += 1
+        if object_log is not None and iteration % 100 == 0:
+            object_log.write(json.dumps({
+                "iteration": iteration, "gaussians": gaussians.get_xyz.shape[0],
+                "object_gaussians": int((gaussians.object_id >= 0).sum()),
+                "dice_loss": object_loss_sum / max(object_loss_n, 1), "steps": object_loss_n}) + "\n")
+            object_log.flush()
+            object_loss_sum, object_loss_n = 0.0, 0
         # loss = mask_loss
         loss.backward()
 
@@ -131,6 +184,10 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
             if (iteration in saving_iterations):
                 print("\n[ITER {}] Saving Gaussians".format(iteration))
                 scene.save(iteration)
+                if gaussians.object_id is not None:
+                    import numpy as np
+                    np.save(os.path.join(scene.model_path, f"point_cloud/iteration_{iteration}/object_id.npy"),
+                            gaussians.object_id.detach().cpu().numpy())
 
             # Densification
             if iteration < opt.densify_until_iter:
@@ -250,6 +307,9 @@ if __name__ == "__main__":
                         help="tools/make_focus_masks.py npz of this scene")
     parser.add_argument("--focus-grad-scale", type=float, default=0.25)
     parser.add_argument("--focus-seed", type=int, default=0)
+    parser.add_argument("--object-masks", type=str, default=None,
+                        help="tools/make_gt_object_masks.py npz: seed object Gaussians + Dice mask loss")
+    parser.add_argument("--object-loss-weight", type=float, default=0.2)
     args = parser.parse_args(sys.argv[1:])
     if args.focus_mode != "off" and not args.focus_masks:
         parser.error("--focus-mode mask/random needs --focus-masks")
@@ -265,7 +325,8 @@ if __name__ == "__main__":
     torch.autograd.set_detect_anomaly(args.detect_anomaly)
     focus = {"mode": args.focus_mode, "masks": args.focus_masks, "scale": args.focus_grad_scale,
              "seed": args.focus_seed}
-    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, focus)
+    training(lp.extract(args), op.extract(args), pp.extract(args), args.test_iterations, args.save_iterations, args.checkpoint_iterations, args.start_checkpoint, args.debug_from, focus,
+             {"masks": args.object_masks, "weight": args.object_loss_weight})
 
     # All done
     print("\nTraining complete.")
