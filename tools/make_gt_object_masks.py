@@ -6,7 +6,8 @@ For one scene: the small GT objects (SAGA20, >= 100 vertices, PCA-OBB diagonal <
 projected with the camera's ``full_proj_transform`` (same pixel convention as
 ``category_priors.focus_densify.project_in_mask``), splatted as 3 x 3 pixel blocks into a
 depth buffer, and each pixel takes the object index of its front-most vertex (-1 = not a
-small object). Each object's mask is closed once (3 x 3) to fill splat holes.
+small object). Each object's mask is closed once (3 x 3) and its holes filled (flat objects
+on walls z-fight with the wall vertices behind them).
 
 Output ``<output>/<scene>.npz``:
     ``<image name>``  int16 index map (H x W), only frames with an object of >= 20 pixels
@@ -74,7 +75,7 @@ def main() -> int:
     parser.add_argument("--min-vertices", type=int, default=100)
     args = parser.parse_args()
 
-    from scipy.ndimage import binary_closing
+    from scipy.ndimage import binary_closing, binary_fill_holes
 
     from arguments import ModelParams, PipelineParams
     from category_priors.evaluation_strata import load_evaluation_strata
@@ -115,7 +116,7 @@ def main() -> int:
         label = index_map(coords, owner, view, proj, camera.image_width, camera.image_height)
         out = np.full(label.shape, -1, dtype=np.int16)
         for k in np.unique(label[label >= 0]):
-            mask = binary_closing(label == k, structure=np.ones((3, 3), bool))
+            mask = binary_fill_holes(binary_closing(label == k, structure=np.ones((3, 3), bool)))
             if int(mask.sum()) >= args.min_pixels:
                 out[mask & (out < 0)] = k
                 visible[k] += 1
