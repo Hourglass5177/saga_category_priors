@@ -1,0 +1,935 @@
+{
+ "summary": {
+  "n": 46,
+  "detected": 16,
+  "wrong_class": 24,
+  "undetected": 3,
+  "never_visible": 3,
+  "detect_rate_of_visible": 0.372,
+  "clean_own_iou50": 13,
+  "detected_view_frac_median": 0.847,
+  "own_area_ratio_median": 1.01,
+  "wrong_class_as": {
+   "cabinet": 15,
+   "wall": 3,
+   "tv": 2,
+   "socket": 1,
+   "door": 1,
+   "chair": 1,
+   "table": 1
+  }
+ },
+ "by_class": {
+  "book": {
+   "n": 16,
+   "detected": 0,
+   "wrong_class": 16,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.0,
+   "clean_own_iou50": 0,
+   "detected_view_frac_median": null,
+   "own_area_ratio_median": null,
+   "wrong_class_as": {
+    "cabinet": 14,
+    "chair": 1,
+    "table": 1
+   }
+  },
+  "cup": {
+   "n": 6,
+   "detected": 0,
+   "wrong_class": 3,
+   "undetected": 1,
+   "never_visible": 2,
+   "detect_rate_of_visible": 0.0,
+   "clean_own_iou50": 0,
+   "detected_view_frac_median": null,
+   "own_area_ratio_median": null,
+   "wrong_class_as": {
+    "cabinet": 1,
+    "door": 1,
+    "wall": 1
+   }
+  },
+  "painting": {
+   "n": 5,
+   "detected": 5,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 4,
+   "detected_view_frac_median": 0.836,
+   "own_area_ratio_median": 0.92,
+   "wrong_class_as": {}
+  },
+  "plant": {
+   "n": 6,
+   "detected": 6,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 6,
+   "detected_view_frac_median": 0.944,
+   "own_area_ratio_median": 0.86,
+   "wrong_class_as": {}
+  },
+  "socket": {
+   "n": 5,
+   "detected": 2,
+   "wrong_class": 1,
+   "undetected": 1,
+   "never_visible": 1,
+   "detect_rate_of_visible": 0.5,
+   "clean_own_iou50": 1,
+   "detected_view_frac_median": 0.416,
+   "own_area_ratio_median": 2.1,
+   "wrong_class_as": {
+    "wall": 1
+   }
+  },
+  "speaker": {
+   "n": 3,
+   "detected": 2,
+   "wrong_class": 1,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.667,
+   "clean_own_iou50": 1,
+   "detected_view_frac_median": 0.49,
+   "own_area_ratio_median": 1.5,
+   "wrong_class_as": {
+    "tv": 1
+   }
+  },
+  "switch": {
+   "n": 3,
+   "detected": 0,
+   "wrong_class": 2,
+   "undetected": 1,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.0,
+   "clean_own_iou50": 0,
+   "detected_view_frac_median": null,
+   "own_area_ratio_median": null,
+   "wrong_class_as": {
+    "wall": 1,
+    "socket": 1
+   }
+  },
+  "trash can": {
+   "n": 2,
+   "detected": 1,
+   "wrong_class": 1,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.5,
+   "clean_own_iou50": 1,
+   "detected_view_frac_median": 0.692,
+   "own_area_ratio_median": 1.01,
+   "wrong_class_as": {
+    "tv": 1
+   }
+  }
+ },
+ "records": [
+  {
+   "scene": "618310ed87",
+   "index": 0,
+   "class": "plant",
+   "gt_instance": 25,
+   "verdict": "detected",
+   "visible_views": 31,
+   "detected_views": 14,
+   "best_own_cover": 0.871,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.796,
+   "best_any_iou": 0.796,
+   "own_area_ratio": 0.55,
+   "covering": {
+    "flower": 11,
+    "cabinet": 7,
+    "foliage": 2,
+    "plant": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 1,
+   "class": "plant",
+   "gt_instance": 45,
+   "verdict": "detected",
+   "visible_views": 63,
+   "detected_views": 57,
+   "best_own_cover": 0.903,
+   "best_any_cover": 0.903,
+   "best_own_iou": 0.85,
+   "best_any_iou": 0.85,
+   "own_area_ratio": 0.55,
+   "covering": {
+    "plant": 56,
+    "foliage": 4,
+    "flower": 2
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 2,
+   "class": "painting",
+   "gt_instance": 17,
+   "verdict": "detected",
+   "visible_views": 48,
+   "detected_views": 20,
+   "best_own_cover": 0.952,
+   "best_any_cover": 0.956,
+   "best_own_iou": 0.659,
+   "best_any_iou": 0.659,
+   "own_area_ratio": 1.23,
+   "covering": {
+    "flower": 25,
+    "painting": 20,
+    "plant": 7
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 3,
+   "class": "painting",
+   "gt_instance": 39,
+   "verdict": "detected",
+   "visible_views": 44,
+   "detected_views": 38,
+   "best_own_cover": 0.958,
+   "best_any_cover": 0.958,
+   "best_own_iou": 0.933,
+   "best_any_iou": 0.933,
+   "own_area_ratio": 0.92,
+   "covering": {
+    "painting": 38,
+    "cabinet": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 4,
+   "class": "painting",
+   "gt_instance": 41,
+   "verdict": "detected",
+   "visible_views": 55,
+   "detected_views": 46,
+   "best_own_cover": 0.94,
+   "best_any_cover": 0.94,
+   "best_own_iou": 0.921,
+   "best_any_iou": 0.921,
+   "own_area_ratio": 0.77,
+   "covering": {
+    "painting": 46
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 5,
+   "class": "painting",
+   "gt_instance": 43,
+   "verdict": "detected",
+   "visible_views": 40,
+   "detected_views": 35,
+   "best_own_cover": 0.973,
+   "best_any_cover": 0.973,
+   "best_own_iou": 0.953,
+   "best_any_iou": 0.953,
+   "own_area_ratio": 0.78,
+   "covering": {
+    "painting": 35,
+    "person": 11
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 6,
+   "class": "painting",
+   "gt_instance": 58,
+   "verdict": "detected",
+   "visible_views": 33,
+   "detected_views": 1,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.029,
+   "best_any_iou": 0.029,
+   "own_area_ratio": 38.16,
+   "covering": {
+    "painting": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 7,
+   "class": "socket",
+   "gt_instance": 24,
+   "verdict": "wrong_class",
+   "visible_views": 37,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.001,
+   "own_area_ratio": null,
+   "covering": {
+    "wall": 2
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 8,
+   "class": "socket",
+   "gt_instance": 86,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 9,
+   "class": "socket",
+   "gt_instance": 129,
+   "verdict": "detected",
+   "visible_views": 22,
+   "detected_views": 5,
+   "best_own_cover": 0.677,
+   "best_any_cover": 0.677,
+   "best_own_iou": 0.192,
+   "best_any_iou": 0.192,
+   "own_area_ratio": 3.16,
+   "covering": {
+    "socket": 5
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 10,
+   "class": "book",
+   "gt_instance": 55,
+   "verdict": "wrong_class",
+   "visible_views": 41,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.829,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 8,
+    "speaker": 4,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 11,
+   "class": "switch",
+   "gt_instance": 23,
+   "verdict": "wrong_class",
+   "visible_views": 32,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.001,
+   "own_area_ratio": null,
+   "covering": {
+    "wall": 2
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 12,
+   "class": "switch",
+   "gt_instance": 127,
+   "verdict": "wrong_class",
+   "visible_views": 24,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.417,
+   "own_area_ratio": null,
+   "covering": {
+    "socket": 22
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 13,
+   "class": "speaker",
+   "gt_instance": 46,
+   "verdict": "detected",
+   "visible_views": 65,
+   "detected_views": 8,
+   "best_own_cover": 0.908,
+   "best_any_cover": 0.908,
+   "best_own_iou": 0.336,
+   "best_any_iou": 0.336,
+   "own_area_ratio": 1.95,
+   "covering": {
+    "speaker": 8,
+    "trash can": 1,
+    "tv": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 14,
+   "class": "cup",
+   "gt_instance": 47,
+   "verdict": "wrong_class",
+   "visible_views": 65,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.62,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.006,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 7
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 15,
+   "class": "cup",
+   "gt_instance": 48,
+   "verdict": "wrong_class",
+   "visible_views": 66,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.032,
+   "own_area_ratio": null,
+   "covering": {
+    "door": 1,
+    "cabinet": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 16,
+   "class": "cup",
+   "gt_instance": 49,
+   "verdict": "undetected",
+   "visible_views": 64,
+   "detected_views": 0,
+   "best_own_cover": 0.039,
+   "best_any_cover": 0.079,
+   "best_own_iou": 0.01,
+   "best_any_iou": 0.01,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 17,
+   "class": "cup",
+   "gt_instance": 50,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 18,
+   "class": "cup",
+   "gt_instance": 51,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 19,
+   "class": "cup",
+   "gt_instance": 88,
+   "verdict": "wrong_class",
+   "visible_views": 35,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "wall": 5,
+    "cabinet": 3
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 20,
+   "class": "trash can",
+   "gt_instance": 92,
+   "verdict": "wrong_class",
+   "visible_views": 14,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.004,
+   "own_area_ratio": null,
+   "covering": {
+    "tv": 7
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 0,
+   "class": "plant",
+   "gt_instance": 59,
+   "verdict": "detected",
+   "visible_views": 12,
+   "detected_views": 12,
+   "best_own_cover": 0.883,
+   "best_any_cover": 0.883,
+   "best_own_iou": 0.67,
+   "best_any_iou": 0.67,
+   "own_area_ratio": 1.09,
+   "covering": {
+    "plant": 12
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 1,
+   "class": "plant",
+   "gt_instance": 60,
+   "verdict": "detected",
+   "visible_views": 12,
+   "detected_views": 12,
+   "best_own_cover": 0.911,
+   "best_any_cover": 0.911,
+   "best_own_iou": 0.763,
+   "best_any_iou": 0.763,
+   "own_area_ratio": 1.01,
+   "covering": {
+    "plant": 10,
+    "foliage": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 2,
+   "class": "plant",
+   "gt_instance": 74,
+   "verdict": "detected",
+   "visible_views": 37,
+   "detected_views": 35,
+   "best_own_cover": 0.985,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.85,
+   "best_any_iou": 0.85,
+   "own_area_ratio": 1.0,
+   "covering": {
+    "plant": 35,
+    "cabinet": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 3,
+   "class": "plant",
+   "gt_instance": 75,
+   "verdict": "detected",
+   "visible_views": 35,
+   "detected_views": 33,
+   "best_own_cover": 0.965,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.81,
+   "best_any_iou": 0.81,
+   "own_area_ratio": 0.72,
+   "covering": {
+    "plant": 31,
+    "cabinet": 6,
+    "foliage": 2,
+    "flower": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 4,
+   "class": "socket",
+   "gt_instance": 46,
+   "verdict": "detected",
+   "visible_views": 43,
+   "detected_views": 26,
+   "best_own_cover": 0.855,
+   "best_any_cover": 0.855,
+   "best_own_iou": 0.669,
+   "best_any_iou": 0.669,
+   "own_area_ratio": 1.05,
+   "covering": {
+    "socket": 26,
+    "wall": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 5,
+   "class": "socket",
+   "gt_instance": 54,
+   "verdict": "undetected",
+   "visible_views": 9,
+   "detected_views": 0,
+   "best_own_cover": 0.107,
+   "best_any_cover": 0.107,
+   "best_own_iou": 0.064,
+   "best_any_iou": 0.064,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 6,
+   "class": "book",
+   "gt_instance": 78,
+   "verdict": "wrong_class",
+   "visible_views": 39,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.032,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 44
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 7,
+   "class": "book",
+   "gt_instance": 79,
+   "verdict": "wrong_class",
+   "visible_views": 42,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.052,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 47
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 8,
+   "class": "book",
+   "gt_instance": 80,
+   "verdict": "wrong_class",
+   "visible_views": 43,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.05,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 48
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 9,
+   "class": "book",
+   "gt_instance": 81,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.024,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 51
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 10,
+   "class": "book",
+   "gt_instance": 82,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.035,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 51
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 11,
+   "class": "book",
+   "gt_instance": 83,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.022,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 51
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 12,
+   "class": "book",
+   "gt_instance": 84,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.106,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 51
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 13,
+   "class": "book",
+   "gt_instance": 85,
+   "verdict": "wrong_class",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.057,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 50
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 14,
+   "class": "book",
+   "gt_instance": 86,
+   "verdict": "wrong_class",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.012,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 50
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 15,
+   "class": "book",
+   "gt_instance": 87,
+   "verdict": "wrong_class",
+   "visible_views": 44,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.032,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 49
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 16,
+   "class": "book",
+   "gt_instance": 88,
+   "verdict": "wrong_class",
+   "visible_views": 51,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.358,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 55
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 17,
+   "class": "book",
+   "gt_instance": 89,
+   "verdict": "wrong_class",
+   "visible_views": 50,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.576,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 54,
+    "cup": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 18,
+   "class": "book",
+   "gt_instance": 90,
+   "verdict": "wrong_class",
+   "visible_views": 57,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.998,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.071,
+   "own_area_ratio": null,
+   "covering": {
+    "cabinet": 43,
+    "table": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 19,
+   "class": "book",
+   "gt_instance": 91,
+   "verdict": "wrong_class",
+   "visible_views": 55,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.101,
+   "own_area_ratio": null,
+   "covering": {
+    "chair": 28,
+    "table": 7,
+    "cabinet": 4
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 20,
+   "class": "book",
+   "gt_instance": 93,
+   "verdict": "wrong_class",
+   "visible_views": 23,
+   "detected_views": 0,
+   "best_own_cover": 0.194,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.005,
+   "best_any_iou": 0.005,
+   "own_area_ratio": null,
+   "covering": {
+    "table": 22
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 21,
+   "class": "switch",
+   "gt_instance": 48,
+   "verdict": "undetected",
+   "visible_views": 2,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.093,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 22,
+   "class": "speaker",
+   "gt_instance": 57,
+   "verdict": "wrong_class",
+   "visible_views": 9,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "best_any_iou": 0.016,
+   "own_area_ratio": null,
+   "covering": {
+    "tv": 2,
+    "cabinet": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 23,
+   "class": "speaker",
+   "gt_instance": 58,
+   "verdict": "detected",
+   "visible_views": 7,
+   "detected_views": 6,
+   "best_own_cover": 0.987,
+   "best_any_cover": 0.987,
+   "best_own_iou": 0.898,
+   "best_any_iou": 0.898,
+   "own_area_ratio": 1.05,
+   "covering": {
+    "speaker": 6
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 24,
+   "class": "trash can",
+   "gt_instance": 49,
+   "verdict": "detected",
+   "visible_views": 13,
+   "detected_views": 9,
+   "best_own_cover": 0.994,
+   "best_any_cover": 0.994,
+   "best_own_iou": 0.913,
+   "best_any_iou": 0.913,
+   "own_area_ratio": 1.01,
+   "covering": {
+    "trash can": 9
+   }
+  }
+ ]
+}
