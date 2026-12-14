@@ -51,20 +51,27 @@ def model_ply(models: Path | None, saga_root: Path, scene: str) -> Path:
     return best
 
 
-def small_objects(coords, gt, saga20, min_vertices, small_diag):
+def small_objects(coords, gt, saga20, min_vertices, small_diag, include_large=False):
+    """SAGA20 GT objects with >= ``min_vertices`` vertices and PCA-OBB diagonal <= ``small_diag``
+    (with ``include_large`` also the larger ones, flagged ``small: False``; small ones keep their
+    order first so indices of the small-only list are unchanged)."""
     from category_priors.evaluator import obb_diagonal
 
-    objects = []
+    small, large = [], []
     for class_id, name in enumerate(saga20):
         class_mask = gt.semantic == class_id
         for instance in np.unique(gt.instance[class_mask]):
             if instance < 0:
                 continue
             mask = class_mask & (gt.instance == instance)
-            if int(mask.sum()) < min_vertices or obb_diagonal(coords[mask]) > small_diag:
+            if int(mask.sum()) < min_vertices:
                 continue
-            objects.append({"class": name, "gt_instance": int(instance), "vertices": mask})
-    return objects
+            is_small = obb_diagonal(coords[mask]) <= small_diag
+            if not is_small and not include_large:
+                continue
+            (small if is_small else large).append(
+                {"class": name, "gt_instance": int(instance), "vertices": mask, "small": is_small})
+    return small + large
 
 
 def probe_scene(scene: str, args, saga20: list[str], small_diag: float) -> dict:

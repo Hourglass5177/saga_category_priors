@@ -12,7 +12,8 @@ on walls z-fight with the wall vertices behind them).
 Output ``<output>/<scene>.npz``:
     ``<image name>``  int16 index map (H x W), only frames with an object of >= 20 pixels
     ``seed_xyz`` / ``seed_id``  up to ``--seeds`` GT vertices per object
-    ``objects``  JSON string: index -> GT instance, class, vertex count
+    ``objects``  JSON string: index -> GT instance, class, small flag, vertex count
+    (``--include-large`` numbers the non-small SAGA20 objects too, after the small ones)
 
     python tools/make_gt_object_masks.py --gt <gt_saga20> --saga-root <spp-t1h/saga_root> \
         --scene 618310ed87 --sh-degree 3 --output <objfirst/masks>
@@ -73,6 +74,9 @@ def main() -> int:
     parser.add_argument("--seeds", type=int, default=300)
     parser.add_argument("--min-pixels", type=int, default=20)
     parser.add_argument("--min-vertices", type=int, default=100)
+    parser.add_argument("--include-large", action="store_true",
+                        help="also number the non-small SAGA20 objects (after the small ones, "
+                             "so small indices are unchanged); small objects win shared pixels")
     args = parser.parse_args()
 
     from scipy.ndimage import binary_closing, binary_fill_holes
@@ -87,7 +91,8 @@ def main() -> int:
     saga20 = [name.lower() for name in load_taxonomy().canonical_classes]
     small_diag = load_evaluation_strata().small_diagonal_threshold_m
     coords, gt = load_ground_truth_npz(args.gt / f"{args.scene}.npz", args.scene)
-    objects = small_objects(coords, gt, saga20, args.min_vertices, small_diag)
+    objects = small_objects(coords, gt, saga20, args.min_vertices, small_diag,
+                            include_large=args.include_large)
     owner = np.full(len(coords), -1, dtype=np.int64)
     rng = np.random.default_rng(0)
     seed_xyz, seed_id, table = [], [], []
@@ -98,6 +103,7 @@ def main() -> int:
         seed_xyz.append(coords[pick])
         seed_id.append(np.full(len(pick), k, dtype=np.int64))
         table.append({"index": k, "gt_instance": obj["gt_instance"], "class": obj["class"],
+                      "small": obj["small"],
                       "vertices": int(len(vertices))})
 
     base = args.saga_root / args.scene

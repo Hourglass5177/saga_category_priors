@@ -1,0 +1,2968 @@
+{
+ "summary": {
+  "n": 63,
+  "detected": 39,
+  "wrong_class": 11,
+  "undetected": 9,
+  "never_visible": 4,
+  "detect_rate_of_visible": 0.661,
+  "clean_own_iou50": 34,
+  "clean_rate_of_visible": 0.576,
+  "detected_view_frac_median": 0.554,
+  "own_area_ratio_median": 0.91,
+  "wrong_class_as": {
+   "desk lamp": 4,
+   "picture": 2,
+   "power outlet": 1,
+   "poster": 1,
+   "floor lamp": 1,
+   "cup": 1,
+   "waste bin": 1
+  }
+ },
+ "large": {
+  "n": 87,
+  "detected": 3,
+  "wrong_class": 66,
+  "undetected": 17,
+  "never_visible": 1,
+  "detect_rate_of_visible": 0.035,
+  "clean_own_iou50": 2,
+  "clean_rate_of_visible": 0.023,
+  "detected_view_frac_median": 0.935,
+  "own_area_ratio_median": 0.55,
+  "wrong_class_as": {
+   "desk lamp": 20,
+   "waste bin": 18,
+   "painting": 14,
+   "poster": 9,
+   "picture": 2,
+   "loudspeaker": 1,
+   "speaker": 1,
+   "floor lamp": 1
+  }
+ },
+ "masks": {
+  "frames": 589,
+  "masks": 11151,
+  "precision_proxy": {
+   "book": {
+    "masks": 683,
+    "hits": 33,
+    "rate": 0.048
+   },
+   "speaker": {
+    "masks": 1907,
+    "hits": 47,
+    "rate": 0.025
+   },
+   "trash can": {
+    "masks": 1175,
+    "hits": 31,
+    "rate": 0.026
+   },
+   "phone": {
+    "masks": 606,
+    "hits": 11,
+    "rate": 0.018
+   },
+   "cup": {
+    "masks": 1162,
+    "hits": 73,
+    "rate": 0.063
+   },
+   "lamp": {
+    "masks": 2449,
+    "hits": 100,
+    "rate": 0.041
+   },
+   "socket": {
+    "masks": 1332,
+    "hits": 209,
+    "rate": 0.157
+   },
+   "switch": {
+    "masks": 476,
+    "hits": 19,
+    "rate": 0.04
+   }
+  },
+  "group_rate": {
+   "speaker": 0.0,
+   "cup": 0.0,
+   "socket": 0.0,
+   "switch": 0.0,
+   "phone": 0.0,
+   "lamp": 0.0,
+   "trash can": 0.0,
+   "book": 0.0
+  },
+  "precision_proxy_all": 0.053,
+  "masks_per_frame": 18.9,
+  "secs_per_frame_median": 3.43,
+  "gpu_mib_max": 3512
+ },
+ "by_class": {
+  "book": {
+   "n": 16,
+   "detected": 3,
+   "wrong_class": 4,
+   "undetected": 9,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.188,
+   "clean_own_iou50": 3,
+   "clean_rate_of_visible": 0.188,
+   "detected_view_frac_median": 0.077,
+   "own_area_ratio_median": 0.97,
+   "wrong_class_as": {
+    "picture": 1,
+    "floor lamp": 1,
+    "cup": 1,
+    "waste bin": 1
+   }
+  },
+  "cup": {
+   "n": 9,
+   "detected": 7,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 2,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 6,
+   "clean_rate_of_visible": 0.857,
+   "detected_view_frac_median": 0.119,
+   "own_area_ratio_median": 0.89,
+   "wrong_class_as": {}
+  },
+  "lamp": {
+   "n": 1,
+   "detected": 1,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 1,
+   "clean_rate_of_visible": 1.0,
+   "detected_view_frac_median": 0.964,
+   "own_area_ratio_median": 0.83,
+   "wrong_class_as": {}
+  },
+  "painting": {
+   "n": 5,
+   "detected": 5,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 5,
+   "clean_rate_of_visible": 1.0,
+   "detected_view_frac_median": 0.891,
+   "own_area_ratio_median": 0.87,
+   "wrong_class_as": {}
+  },
+  "phone": {
+   "n": 2,
+   "detected": 2,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 2,
+   "clean_rate_of_visible": 1.0,
+   "detected_view_frac_median": 0.169,
+   "own_area_ratio_median": 0.83,
+   "wrong_class_as": {}
+  },
+  "plant": {
+   "n": 6,
+   "detected": 6,
+   "wrong_class": 0,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 1.0,
+   "clean_own_iou50": 6,
+   "clean_rate_of_visible": 1.0,
+   "detected_view_frac_median": 0.949,
+   "own_area_ratio_median": 0.8,
+   "wrong_class_as": {}
+  },
+  "socket": {
+   "n": 10,
+   "detected": 7,
+   "wrong_class": 2,
+   "undetected": 0,
+   "never_visible": 1,
+   "detect_rate_of_visible": 0.778,
+   "clean_own_iou50": 5,
+   "clean_rate_of_visible": 0.556,
+   "detected_view_frac_median": 0.455,
+   "own_area_ratio_median": 0.93,
+   "wrong_class_as": {
+    "desk lamp": 2
+   }
+  },
+  "speaker": {
+   "n": 3,
+   "detected": 2,
+   "wrong_class": 1,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.667,
+   "clean_own_iou50": 2,
+   "clean_rate_of_visible": 0.667,
+   "detected_view_frac_median": 0.705,
+   "own_area_ratio_median": 1.33,
+   "wrong_class_as": {
+    "picture": 1
+   }
+  },
+  "switch": {
+   "n": 6,
+   "detected": 3,
+   "wrong_class": 2,
+   "undetected": 0,
+   "never_visible": 1,
+   "detect_rate_of_visible": 0.6,
+   "clean_own_iou50": 1,
+   "clean_rate_of_visible": 0.2,
+   "detected_view_frac_median": 0.5,
+   "own_area_ratio_median": 2.31,
+   "wrong_class_as": {
+    "power outlet": 1,
+    "desk lamp": 1
+   }
+  },
+  "trash can": {
+   "n": 5,
+   "detected": 3,
+   "wrong_class": 2,
+   "undetected": 0,
+   "never_visible": 0,
+   "detect_rate_of_visible": 0.6,
+   "clean_own_iou50": 3,
+   "clean_rate_of_visible": 0.6,
+   "detected_view_frac_median": 0.833,
+   "own_area_ratio_median": 0.99,
+   "wrong_class_as": {
+    "poster": 1,
+    "desk lamp": 1
+   }
+  }
+ },
+ "records": [
+  {
+   "scene": "618310ed87",
+   "index": 0,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 25,
+   "verdict": "detected",
+   "visible_views": 31,
+   "detected_views": 15,
+   "best_own_cover": 0.872,
+   "best_any_cover": 0.872,
+   "best_own_iou": 0.796,
+   "own_area_ratio": 0.93,
+   "covering": {
+    "potted plant": 14,
+    "plant": 2,
+    "lamp": 1,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 1,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 45,
+   "verdict": "detected",
+   "visible_views": 63,
+   "detected_views": 60,
+   "best_own_cover": 0.879,
+   "best_any_cover": 0.879,
+   "best_own_iou": 0.858,
+   "own_area_ratio": 0.55,
+   "covering": {
+    "potted plant": 66
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 2,
+   "class": "painting",
+   "small": true,
+   "gt_instance": 17,
+   "verdict": "detected",
+   "visible_views": 48,
+   "detected_views": 44,
+   "best_own_cover": 0.951,
+   "best_any_cover": 0.962,
+   "best_own_iou": 0.698,
+   "own_area_ratio": 1.03,
+   "covering": {
+    "picture": 49,
+    "potted plant": 23
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 3,
+   "class": "painting",
+   "small": true,
+   "gt_instance": 39,
+   "verdict": "detected",
+   "visible_views": 44,
+   "detected_views": 40,
+   "best_own_cover": 0.961,
+   "best_any_cover": 0.961,
+   "best_own_iou": 0.933,
+   "own_area_ratio": 0.87,
+   "covering": {
+    "picture": 40,
+    "painting": 6,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 4,
+   "class": "painting",
+   "small": true,
+   "gt_instance": 41,
+   "verdict": "detected",
+   "visible_views": 55,
+   "detected_views": 49,
+   "best_own_cover": 0.943,
+   "best_any_cover": 0.943,
+   "best_own_iou": 0.924,
+   "own_area_ratio": 0.69,
+   "covering": {
+    "picture": 40,
+    "poster": 35,
+    "painting": 5
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 5,
+   "class": "painting",
+   "small": true,
+   "gt_instance": 43,
+   "verdict": "detected",
+   "visible_views": 40,
+   "detected_views": 35,
+   "best_own_cover": 0.977,
+   "best_any_cover": 0.977,
+   "best_own_iou": 0.954,
+   "own_area_ratio": 0.79,
+   "covering": {
+    "picture": 26,
+    "painting": 18,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 6,
+   "class": "painting",
+   "small": true,
+   "gt_instance": 58,
+   "verdict": "detected",
+   "visible_views": 33,
+   "detected_views": 14,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.869,
+   "own_area_ratio": 0.91,
+   "covering": {
+    "picture": 14,
+    "light switch": 1,
+    "book": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 7,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 24,
+   "verdict": "detected",
+   "visible_views": 37,
+   "detected_views": 9,
+   "best_own_cover": 0.86,
+   "best_any_cover": 0.86,
+   "best_own_iou": 0.526,
+   "own_area_ratio": 1.06,
+   "covering": {
+    "power outlet": 9,
+    "electrical socket": 2,
+    "light switch": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 8,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 86,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 9,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 129,
+   "verdict": "detected",
+   "visible_views": 22,
+   "detected_views": 10,
+   "best_own_cover": 0.99,
+   "best_any_cover": 0.99,
+   "best_own_iou": 0.518,
+   "own_area_ratio": 0.72,
+   "covering": {
+    "electrical socket": 7,
+    "power outlet": 5
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 10,
+   "class": "book",
+   "small": true,
+   "gt_instance": 55,
+   "verdict": "wrong_class",
+   "visible_views": 41,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "picture": 23,
+    "speaker": 13,
+    "phone": 4,
+    "poster": 3,
+    "painting": 2
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 11,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 23,
+   "verdict": "wrong_class",
+   "visible_views": 32,
+   "detected_views": 0,
+   "best_own_cover": 0.226,
+   "best_any_cover": 0.662,
+   "best_own_iou": 0.112,
+   "own_area_ratio": null,
+   "covering": {
+    "power outlet": 2,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 12,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 127,
+   "verdict": "detected",
+   "visible_views": 24,
+   "detected_views": 3,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.324,
+   "own_area_ratio": 3.09,
+   "covering": {
+    "electrical socket": 24,
+    "light switch": 3
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 13,
+   "class": "speaker",
+   "small": true,
+   "gt_instance": 46,
+   "verdict": "detected",
+   "visible_views": 65,
+   "detected_views": 36,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.536,
+   "own_area_ratio": 1.59,
+   "covering": {
+    "speaker": 27,
+    "loudspeaker": 13,
+    "trash bin": 4,
+    "waste bin": 3,
+    "mug": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 14,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 47,
+   "verdict": "detected",
+   "visible_views": 65,
+   "detected_views": 1,
+   "best_own_cover": 0.724,
+   "best_any_cover": 0.857,
+   "best_own_iou": 0.585,
+   "own_area_ratio": 0.96,
+   "covering": {
+    "loudspeaker": 24,
+    "telephone": 1,
+    "electrical socket": 1,
+    "mug": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 15,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 48,
+   "verdict": "detected",
+   "visible_views": 66,
+   "detected_views": 6,
+   "best_own_cover": 0.824,
+   "best_any_cover": 0.957,
+   "best_own_iou": 0.767,
+   "own_area_ratio": 0.85,
+   "covering": {
+    "loudspeaker": 47,
+    "mug": 6,
+    "telephone": 1,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 16,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 49,
+   "verdict": "detected",
+   "visible_views": 64,
+   "detected_views": 14,
+   "best_own_cover": 0.889,
+   "best_any_cover": 0.95,
+   "best_own_iou": 0.822,
+   "own_area_ratio": 0.81,
+   "covering": {
+    "loudspeaker": 15,
+    "mug": 13,
+    "telephone": 1,
+    "electrical socket": 1,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 17,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 50,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 18,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 51,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 19,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 88,
+   "verdict": "detected",
+   "visible_views": 35,
+   "detected_views": 1,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.021,
+   "own_area_ratio": 46.95,
+   "covering": {
+    "mug": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 20,
+   "class": "trash can",
+   "small": true,
+   "gt_instance": 92,
+   "verdict": "wrong_class",
+   "visible_views": 14,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 2,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 21,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 13,
+   "verdict": "undetected",
+   "visible_views": 68,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.021,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 22,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 27,
+   "verdict": "undetected",
+   "visible_views": 68,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.291,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 23,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 34,
+   "verdict": "undetected",
+   "visible_views": 70,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.437,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 24,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 35,
+   "verdict": "undetected",
+   "visible_views": 69,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.272,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 25,
+   "class": "table",
+   "small": false,
+   "gt_instance": 19,
+   "verdict": "wrong_class",
+   "visible_views": 73,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.743,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 26,
+   "class": "table",
+   "small": false,
+   "gt_instance": 20,
+   "verdict": "wrong_class",
+   "visible_views": 78,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.722,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "loudspeaker": 1,
+    "light switch": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 27,
+   "class": "plant",
+   "small": false,
+   "gt_instance": 2,
+   "verdict": "detected",
+   "visible_views": 52,
+   "detected_views": 50,
+   "best_own_cover": 0.933,
+   "best_any_cover": 0.933,
+   "best_own_iou": 0.751,
+   "own_area_ratio": 0.53,
+   "covering": {
+    "potted plant": 78,
+    "picture": 3
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 28,
+   "class": "plant",
+   "small": false,
+   "gt_instance": 26,
+   "verdict": "wrong_class",
+   "visible_views": 65,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.758,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 29,
+   "class": "tv",
+   "small": false,
+   "gt_instance": 42,
+   "verdict": "wrong_class",
+   "visible_views": 77,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.95,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 10,
+    "painting": 8,
+    "desk lamp": 3,
+    "speaker": 2,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 30,
+   "class": "sofa",
+   "small": false,
+   "gt_instance": 21,
+   "verdict": "undetected",
+   "visible_views": 68,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.428,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 31,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 14,
+   "verdict": "wrong_class",
+   "visible_views": 64,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.564,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "speaker": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 32,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 22,
+   "verdict": "wrong_class",
+   "visible_views": 61,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.933,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 33,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 29,
+   "verdict": "undetected",
+   "visible_views": 19,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.096,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 34,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 30,
+   "verdict": "undetected",
+   "visible_views": 82,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.26,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 35,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 31,
+   "verdict": "undetected",
+   "visible_views": 18,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.141,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 36,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 87,
+   "verdict": "undetected",
+   "visible_views": 26,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.037,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 37,
+   "class": "door",
+   "small": false,
+   "gt_instance": 11,
+   "verdict": "wrong_class",
+   "visible_views": 23,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.998,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 2,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "618310ed87",
+   "index": 38,
+   "class": "window",
+   "small": false,
+   "gt_instance": 32,
+   "verdict": "undetected",
+   "visible_views": 63,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.248,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "618310ed87",
+   "index": 39,
+   "class": "window",
+   "small": false,
+   "gt_instance": 33,
+   "verdict": "wrong_class",
+   "visible_views": 61,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.543,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 0,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 12,
+   "verdict": "detected",
+   "visible_views": 8,
+   "detected_views": 1,
+   "best_own_cover": 0.502,
+   "best_any_cover": 0.925,
+   "best_own_iou": 0.411,
+   "own_area_ratio": 0.72,
+   "covering": {
+    "desk lamp": 2,
+    "waste bin": 1,
+    "book": 1,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 1,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 3,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 2,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 6,
+   "verdict": "detected",
+   "visible_views": 19,
+   "detected_views": 14,
+   "best_own_cover": 0.764,
+   "best_any_cover": 0.777,
+   "best_own_iou": 0.753,
+   "own_area_ratio": 0.64,
+   "covering": {
+    "light switch": 14,
+    "electrical socket": 9,
+    "loudspeaker": 9,
+    "power outlet": 3
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 3,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 51,
+   "verdict": "wrong_class",
+   "visible_views": 20,
+   "detected_views": 0,
+   "best_own_cover": 0.383,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.244,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 9,
+    "loudspeaker": 6,
+    "floor lamp": 2,
+    "lamp": 1,
+    "cell phone": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 4,
+   "class": "lamp",
+   "small": true,
+   "gt_instance": 7,
+   "verdict": "detected",
+   "visible_views": 28,
+   "detected_views": 27,
+   "best_own_cover": 0.955,
+   "best_any_cover": 0.955,
+   "best_own_iou": 0.806,
+   "own_area_ratio": 0.83,
+   "covering": {
+    "lamp": 38,
+    "desk lamp": 29,
+    "loudspeaker": 13,
+    "floor lamp": 4,
+    "cup": 2
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 5,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 1,
+   "verdict": "detected",
+   "visible_views": 13,
+   "detected_views": 13,
+   "best_own_cover": 0.937,
+   "best_any_cover": 0.937,
+   "best_own_iou": 0.783,
+   "own_area_ratio": 0.89,
+   "covering": {
+    "mug": 13
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 6,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 13,
+   "verdict": "detected",
+   "visible_views": 18,
+   "detected_views": 17,
+   "best_own_cover": 0.917,
+   "best_any_cover": 0.917,
+   "best_own_iou": 0.856,
+   "own_area_ratio": 0.87,
+   "covering": {
+    "cup": 16,
+    "mug": 13
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 7,
+   "class": "phone",
+   "small": true,
+   "gt_instance": 46,
+   "verdict": "detected",
+   "visible_views": 20,
+   "detected_views": 4,
+   "best_own_cover": 0.599,
+   "best_any_cover": 0.683,
+   "best_own_iou": 0.57,
+   "own_area_ratio": 0.62,
+   "covering": {
+    "desk lamp": 4,
+    "telephone": 4,
+    "power strip": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 8,
+   "class": "trash can",
+   "small": true,
+   "gt_instance": 19,
+   "verdict": "wrong_class",
+   "visible_views": 13,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 6,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 9,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 45,
+   "verdict": "wrong_class",
+   "visible_views": 26,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.96,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 9,
+    "waste bin": 4,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 10,
+   "class": "table",
+   "small": false,
+   "gt_instance": 63,
+   "verdict": "wrong_class",
+   "visible_views": 21,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.997,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 11,
+    "floor lamp": 2,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 11,
+   "class": "tv",
+   "small": false,
+   "gt_instance": 53,
+   "verdict": "wrong_class",
+   "visible_views": 23,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 13,
+    "waste bin": 6,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 12,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 49,
+   "verdict": "wrong_class",
+   "visible_views": 33,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.612,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 13,
+   "class": "bed",
+   "small": false,
+   "gt_instance": 47,
+   "verdict": "wrong_class",
+   "visible_views": 80,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.961,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 18,
+    "loudspeaker": 6,
+    "painting": 2,
+    "electrical socket": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 14,
+   "class": "door",
+   "small": false,
+   "gt_instance": 2,
+   "verdict": "wrong_class",
+   "visible_views": 22,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "6855e1ac32",
+   "index": 15,
+   "class": "door",
+   "small": false,
+   "gt_instance": 61,
+   "verdict": "wrong_class",
+   "visible_views": 30,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.973,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "picture": 4,
+    "poster": 2
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 0,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 11,
+   "verdict": "detected",
+   "visible_views": 40,
+   "detected_views": 36,
+   "best_own_cover": 0.95,
+   "best_any_cover": 0.95,
+   "best_own_iou": 0.839,
+   "own_area_ratio": 0.93,
+   "covering": {
+    "power outlet": 31,
+    "electrical socket": 14,
+    "light switch": 11,
+    "loudspeaker": 3
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 1,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 42,
+   "verdict": "wrong_class",
+   "visible_views": 2,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 1,
+    "lamp": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 2,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 43,
+   "verdict": "wrong_class",
+   "visible_views": 2,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 1,
+    "lamp": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 3,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 48,
+   "verdict": "detected",
+   "visible_views": 30,
+   "detected_views": 30,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.584,
+   "own_area_ratio": 1.25,
+   "covering": {
+    "power outlet": 26,
+    "electrical socket": 23,
+    "power strip": 2
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 4,
+   "class": "trash can",
+   "small": true,
+   "gt_instance": 4,
+   "verdict": "detected",
+   "visible_views": 6,
+   "detected_views": 5,
+   "best_own_cover": 0.966,
+   "best_any_cover": 0.966,
+   "best_own_iou": 0.916,
+   "own_area_ratio": 0.99,
+   "covering": {
+    "waste bin": 5,
+    "desk lamp": 1,
+    "loudspeaker": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 5,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 32,
+   "verdict": "wrong_class",
+   "visible_views": 84,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.963,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 14,
+    "floor lamp": 6,
+    "lamp": 3
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 6,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 33,
+   "verdict": "wrong_class",
+   "visible_views": 74,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 7,
+    "waste bin": 2,
+    "floor lamp": 1,
+    "speaker": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 7,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 34,
+   "verdict": "wrong_class",
+   "visible_views": 90,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.908,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 23,
+    "floor lamp": 5,
+    "lamp": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 8,
+   "class": "table",
+   "small": false,
+   "gt_instance": 27,
+   "verdict": "wrong_class",
+   "visible_views": 90,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 14,
+    "floor lamp": 10,
+    "lamp": 2
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 9,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 36,
+   "verdict": "wrong_class",
+   "visible_views": 64,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.976,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 6,
+    "poster": 2,
+    "loudspeaker": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 10,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 38,
+   "verdict": "wrong_class",
+   "visible_views": 36,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.793,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 3,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 11,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 50,
+   "verdict": "wrong_class",
+   "visible_views": 80,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 5,
+    "picture": 2,
+    "painting": 1,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 12,
+   "class": "door",
+   "small": false,
+   "gt_instance": 23,
+   "verdict": "undetected",
+   "visible_views": 4,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 13,
+   "class": "window",
+   "small": false,
+   "gt_instance": 7,
+   "verdict": "wrong_class",
+   "visible_views": 42,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 27
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 14,
+   "class": "lamp",
+   "small": false,
+   "gt_instance": 12,
+   "verdict": "detected",
+   "visible_views": 31,
+   "detected_views": 29,
+   "best_own_cover": 1.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.247,
+   "own_area_ratio": 2.58,
+   "covering": {
+    "lamp": 29
+   }
+  },
+  {
+   "scene": "69922a42d8",
+   "index": 15,
+   "class": "fan",
+   "small": false,
+   "gt_instance": 18,
+   "verdict": "detected",
+   "visible_views": 74,
+   "detected_views": 5,
+   "best_own_cover": 0.626,
+   "best_any_cover": 0.885,
+   "best_own_iou": 0.597,
+   "own_area_ratio": 0.55,
+   "covering": {
+    "desk lamp": 18,
+    "fan": 5,
+    "floor lamp": 3,
+    "power strip": 2,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 0,
+   "class": "cup",
+   "small": true,
+   "gt_instance": 25,
+   "verdict": "detected",
+   "visible_views": 59,
+   "detected_views": 7,
+   "best_own_cover": 0.963,
+   "best_any_cover": 0.963,
+   "best_own_iou": 0.703,
+   "own_area_ratio": 0.94,
+   "covering": {
+    "loudspeaker": 21,
+    "mug": 7,
+    "desk lamp": 4,
+    "painting": 2,
+    "telephone": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 1,
+   "class": "phone",
+   "small": true,
+   "gt_instance": 23,
+   "verdict": "detected",
+   "visible_views": 29,
+   "detected_views": 4,
+   "best_own_cover": 0.844,
+   "best_any_cover": 0.997,
+   "best_own_iou": 0.678,
+   "own_area_ratio": 1.05,
+   "covering": {
+    "loudspeaker": 10,
+    "telephone": 4,
+    "waste bin": 3,
+    "desk lamp": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 2,
+   "class": "trash can",
+   "small": true,
+   "gt_instance": 27,
+   "verdict": "detected",
+   "visible_views": 36,
+   "detected_views": 10,
+   "best_own_cover": 0.969,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.727,
+   "own_area_ratio": 0.73,
+   "covering": {
+    "waste bin": 11,
+    "desk lamp": 4,
+    "speaker": 4,
+    "trash bin": 2,
+    "floor lamp": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 3,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 1,
+   "verdict": "wrong_class",
+   "visible_views": 88,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 17,
+    "painting": 5,
+    "loudspeaker": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 4,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 2,
+   "verdict": "wrong_class",
+   "visible_views": 88,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 24,
+    "painting": 6,
+    "desk lamp": 5,
+    "poster": 3,
+    "trash bin": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 5,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 6,
+   "verdict": "wrong_class",
+   "visible_views": 80,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 12,
+    "desk lamp": 8,
+    "painting": 3,
+    "loudspeaker": 2,
+    "poster": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 6,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 8,
+   "verdict": "wrong_class",
+   "visible_views": 74,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 9,
+    "desk lamp": 5,
+    "painting": 4,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 7,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 9,
+   "verdict": "wrong_class",
+   "visible_views": 58,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 3,
+    "trash bin": 2,
+    "waste bin": 2,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 8,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 10,
+   "verdict": "wrong_class",
+   "visible_views": 88,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 13,
+    "desk lamp": 7,
+    "painting": 5,
+    "loudspeaker": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 9,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 11,
+   "verdict": "wrong_class",
+   "visible_views": 90,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.997,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 23,
+    "painting": 6,
+    "desk lamp": 5,
+    "poster": 3,
+    "trash bin": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 10,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 12,
+   "verdict": "wrong_class",
+   "visible_views": 87,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 37,
+    "desk lamp": 7,
+    "painting": 5,
+    "poster": 2,
+    "trash bin": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 11,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 13,
+   "verdict": "wrong_class",
+   "visible_views": 86,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 33,
+    "desk lamp": 8,
+    "painting": 2,
+    "loudspeaker": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 12,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 14,
+   "verdict": "wrong_class",
+   "visible_views": 84,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.958,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 37,
+    "desk lamp": 4,
+    "painting": 3,
+    "trash bin": 3,
+    "loudspeaker": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 13,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 22,
+   "verdict": "wrong_class",
+   "visible_views": 69,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 6,
+    "poster": 2,
+    "waste bin": 2,
+    "trash bin": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 14,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 31,
+   "verdict": "wrong_class",
+   "visible_views": 47,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 4,
+    "waste bin": 4,
+    "painting": 4,
+    "telephone": 2,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 15,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 32,
+   "verdict": "wrong_class",
+   "visible_views": 50,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 4,
+    "painting": 2,
+    "trash bin": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 16,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 36,
+   "verdict": "wrong_class",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 3,
+    "trash bin": 2,
+    "painting": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 17,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 38,
+   "verdict": "wrong_class",
+   "visible_views": 57,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 9,
+    "painting": 2,
+    "loudspeaker": 1,
+    "lamp": 1,
+    "waste bin": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 18,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 39,
+   "verdict": "wrong_class",
+   "visible_views": 77,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 12,
+    "painting": 5,
+    "poster": 2,
+    "trash bin": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 19,
+   "class": "table",
+   "small": false,
+   "gt_instance": 5,
+   "verdict": "wrong_class",
+   "visible_views": 117,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.994,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 11,
+    "poster": 4,
+    "book": 2,
+    "desk lamp": 2,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 20,
+   "class": "tv",
+   "small": false,
+   "gt_instance": 24,
+   "verdict": "wrong_class",
+   "visible_views": 36,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 23,
+    "speaker": 11,
+    "poster": 7,
+    "loudspeaker": 6,
+    "floor lamp": 5
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 21,
+   "class": "tv",
+   "small": false,
+   "gt_instance": 28,
+   "verdict": "wrong_class",
+   "visible_views": 31,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.949,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 29,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 22,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 35,
+   "verdict": "wrong_class",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.87,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 2,
+    "floor lamp": 2,
+    "waste bin": 2,
+    "plant": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 23,
+   "class": "door",
+   "small": false,
+   "gt_instance": 16,
+   "verdict": "wrong_class",
+   "visible_views": 23,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.545,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 24,
+   "class": "door",
+   "small": false,
+   "gt_instance": 17,
+   "verdict": "wrong_class",
+   "visible_views": 49,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.986,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 25,
+   "class": "door",
+   "small": false,
+   "gt_instance": 18,
+   "verdict": "wrong_class",
+   "visible_views": 44,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.962,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 2,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 26,
+   "class": "door",
+   "small": false,
+   "gt_instance": 19,
+   "verdict": "wrong_class",
+   "visible_views": 43,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.999,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 27,
+   "class": "window",
+   "small": false,
+   "gt_instance": 3,
+   "verdict": "undetected",
+   "visible_views": 19,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.403,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 28,
+   "class": "window",
+   "small": false,
+   "gt_instance": 4,
+   "verdict": "wrong_class",
+   "visible_views": 37,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.989,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 29,
+   "class": "window",
+   "small": false,
+   "gt_instance": 7,
+   "verdict": "wrong_class",
+   "visible_views": 27,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.987,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 2
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 30,
+   "class": "window",
+   "small": false,
+   "gt_instance": 20,
+   "verdict": "wrong_class",
+   "visible_views": 43,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.73,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "painting": 1,
+    "poster": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 31,
+   "class": "window",
+   "small": false,
+   "gt_instance": 21,
+   "verdict": "wrong_class",
+   "visible_views": 40,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.965,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 5,
+    "poster": 4,
+    "painting": 2,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 32,
+   "class": "window",
+   "small": false,
+   "gt_instance": 30,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 2,
+    "desk lamp": 1,
+    "trash bin": 1,
+    "painting": 1
+   }
+  },
+  {
+   "scene": "80ffca8a48",
+   "index": 33,
+   "class": "window",
+   "small": false,
+   "gt_instance": 37,
+   "verdict": "undetected",
+   "visible_views": 52,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.255,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 0,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 59,
+   "verdict": "detected",
+   "visible_views": 12,
+   "detected_views": 12,
+   "best_own_cover": 0.867,
+   "best_any_cover": 0.867,
+   "best_own_iou": 0.68,
+   "own_area_ratio": 0.9,
+   "covering": {
+    "potted plant": 14
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 1,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 60,
+   "verdict": "detected",
+   "visible_views": 12,
+   "detected_views": 12,
+   "best_own_cover": 0.899,
+   "best_any_cover": 0.899,
+   "best_own_iou": 0.765,
+   "own_area_ratio": 0.7,
+   "covering": {
+    "potted plant": 13
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 2,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 74,
+   "verdict": "detected",
+   "visible_views": 37,
+   "detected_views": 35,
+   "best_own_cover": 0.978,
+   "best_any_cover": 0.978,
+   "best_own_iou": 0.851,
+   "own_area_ratio": 0.95,
+   "covering": {
+    "potted plant": 35
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 3,
+   "class": "plant",
+   "small": true,
+   "gt_instance": 75,
+   "verdict": "detected",
+   "visible_views": 35,
+   "detected_views": 33,
+   "best_own_cover": 0.965,
+   "best_any_cover": 0.965,
+   "best_own_iou": 0.821,
+   "own_area_ratio": 0.69,
+   "covering": {
+    "potted plant": 37
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 4,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 46,
+   "verdict": "detected",
+   "visible_views": 43,
+   "detected_views": 30,
+   "best_own_cover": 0.88,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.701,
+   "own_area_ratio": 0.67,
+   "covering": {
+    "electrical socket": 29,
+    "power outlet": 28,
+    "loudspeaker": 1,
+    "desk lamp": 1,
+    "light switch": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 5,
+   "class": "socket",
+   "small": true,
+   "gt_instance": 54,
+   "verdict": "detected",
+   "visible_views": 9,
+   "detected_views": 2,
+   "best_own_cover": 0.719,
+   "best_any_cover": 0.719,
+   "best_own_iou": 0.119,
+   "own_area_ratio": 4.83,
+   "covering": {
+    "electrical socket": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 6,
+   "class": "book",
+   "small": true,
+   "gt_instance": 78,
+   "verdict": "detected",
+   "visible_views": 39,
+   "detected_views": 3,
+   "best_own_cover": 0.861,
+   "best_any_cover": 0.861,
+   "best_own_iou": 0.745,
+   "own_area_ratio": 1.01,
+   "covering": {
+    "book": 3
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 7,
+   "class": "book",
+   "small": true,
+   "gt_instance": 79,
+   "verdict": "detected",
+   "visible_views": 42,
+   "detected_views": 6,
+   "best_own_cover": 0.933,
+   "best_any_cover": 0.933,
+   "best_own_iou": 0.841,
+   "own_area_ratio": 0.97,
+   "covering": {
+    "book": 6
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 8,
+   "class": "book",
+   "small": true,
+   "gt_instance": 80,
+   "verdict": "detected",
+   "visible_views": 43,
+   "detected_views": 2,
+   "best_own_cover": 0.784,
+   "best_any_cover": 0.784,
+   "best_own_iou": 0.757,
+   "own_area_ratio": 0.82,
+   "covering": {
+    "book": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 9,
+   "class": "book",
+   "small": true,
+   "gt_instance": 81,
+   "verdict": "wrong_class",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.902,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "floor lamp": 7
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 10,
+   "class": "book",
+   "small": true,
+   "gt_instance": 82,
+   "verdict": "undetected",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.116,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 11,
+   "class": "book",
+   "small": true,
+   "gt_instance": 83,
+   "verdict": "undetected",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 12,
+   "class": "book",
+   "small": true,
+   "gt_instance": 84,
+   "verdict": "undetected",
+   "visible_views": 46,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 13,
+   "class": "book",
+   "small": true,
+   "gt_instance": 85,
+   "verdict": "undetected",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 14,
+   "class": "book",
+   "small": true,
+   "gt_instance": 86,
+   "verdict": "undetected",
+   "visible_views": 45,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 15,
+   "class": "book",
+   "small": true,
+   "gt_instance": 87,
+   "verdict": "undetected",
+   "visible_views": 44,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.221,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 16,
+   "class": "book",
+   "small": true,
+   "gt_instance": 88,
+   "verdict": "undetected",
+   "visible_views": 51,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.19,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 17,
+   "class": "book",
+   "small": true,
+   "gt_instance": 89,
+   "verdict": "wrong_class",
+   "visible_views": 50,
+   "detected_views": 0,
+   "best_own_cover": 0.002,
+   "best_any_cover": 0.59,
+   "best_own_iou": 0.002,
+   "own_area_ratio": null,
+   "covering": {
+    "cup": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 18,
+   "class": "book",
+   "small": true,
+   "gt_instance": 90,
+   "verdict": "wrong_class",
+   "visible_views": 57,
+   "detected_views": 0,
+   "best_own_cover": 0.403,
+   "best_any_cover": 0.862,
+   "best_own_iou": 0.366,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 5
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 19,
+   "class": "book",
+   "small": true,
+   "gt_instance": 91,
+   "verdict": "undetected",
+   "visible_views": 55,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.471,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 20,
+   "class": "book",
+   "small": true,
+   "gt_instance": 93,
+   "verdict": "undetected",
+   "visible_views": 23,
+   "detected_views": 0,
+   "best_own_cover": 0.258,
+   "best_any_cover": 0.258,
+   "best_own_iou": 0.008,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 21,
+   "class": "switch",
+   "small": true,
+   "gt_instance": 48,
+   "verdict": "detected",
+   "visible_views": 2,
+   "detected_views": 1,
+   "best_own_cover": 0.752,
+   "best_any_cover": 0.854,
+   "best_own_iou": 0.293,
+   "own_area_ratio": 2.31,
+   "covering": {
+    "loudspeaker": 2,
+    "light switch": 1,
+    "electrical socket": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 22,
+   "class": "speaker",
+   "small": true,
+   "gt_instance": 57,
+   "verdict": "wrong_class",
+   "visible_views": 9,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.951,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "picture": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 23,
+   "class": "speaker",
+   "small": true,
+   "gt_instance": 58,
+   "verdict": "detected",
+   "visible_views": 7,
+   "detected_views": 6,
+   "best_own_cover": 0.99,
+   "best_any_cover": 0.99,
+   "best_own_iou": 0.899,
+   "own_area_ratio": 1.08,
+   "covering": {
+    "loudspeaker": 6,
+    "speaker": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 24,
+   "class": "trash can",
+   "small": true,
+   "gt_instance": 49,
+   "verdict": "detected",
+   "visible_views": 13,
+   "detected_views": 12,
+   "best_own_cover": 0.995,
+   "best_any_cover": 0.995,
+   "best_own_iou": 0.914,
+   "own_area_ratio": 1.01,
+   "covering": {
+    "waste bin": 12
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 25,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 7,
+   "verdict": "wrong_class",
+   "visible_views": 68,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.814,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "waste bin": 4,
+    "desk lamp": 3,
+    "floor lamp": 1,
+    "potted plant": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 26,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 8,
+   "verdict": "wrong_class",
+   "visible_views": 74,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.94,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 31,
+    "floor lamp": 3,
+    "painting": 2,
+    "power strip": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 27,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 9,
+   "verdict": "wrong_class",
+   "visible_views": 73,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 3,
+    "waste bin": 3,
+    "painting": 2,
+    "floor lamp": 1,
+    "power strip": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 28,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 10,
+   "verdict": "wrong_class",
+   "visible_views": 70,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.667,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 29,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 11,
+   "verdict": "wrong_class",
+   "visible_views": 74,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 1.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 3,
+    "painting": 1,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 30,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 12,
+   "verdict": "wrong_class",
+   "visible_views": 26,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.921,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 17,
+    "waste bin": 9,
+    "loudspeaker": 2,
+    "trash can": 2
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 31,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 13,
+   "verdict": "wrong_class",
+   "visible_views": 40,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.978,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 30,
+    "waste bin": 12,
+    "loudspeaker": 3,
+    "trash can": 2,
+    "trash bin": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 32,
+   "class": "chair",
+   "small": false,
+   "gt_instance": 15,
+   "verdict": "wrong_class",
+   "visible_views": 71,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.778,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "floor lamp": 5,
+    "desk lamp": 3
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 33,
+   "class": "table",
+   "small": false,
+   "gt_instance": 21,
+   "verdict": "wrong_class",
+   "visible_views": 96,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.956,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 8,
+    "floor lamp": 7,
+    "loudspeaker": 2,
+    "electrical socket": 1,
+    "power strip": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 34,
+   "class": "table",
+   "small": false,
+   "gt_instance": 22,
+   "verdict": "wrong_class",
+   "visible_views": 55,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.724,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 1,
+    "floor lamp": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 35,
+   "class": "tv",
+   "small": false,
+   "gt_instance": 53,
+   "verdict": "wrong_class",
+   "visible_views": 9,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.918,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "picture": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 36,
+   "class": "sofa",
+   "small": false,
+   "gt_instance": 18,
+   "verdict": "undetected",
+   "visible_views": 47,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.442,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 37,
+   "class": "sofa",
+   "small": false,
+   "gt_instance": 20,
+   "verdict": "undetected",
+   "visible_views": 61,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.381,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 38,
+   "class": "cabinet",
+   "small": false,
+   "gt_instance": 6,
+   "verdict": "wrong_class",
+   "visible_views": 28,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.991,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 6,
+    "waste bin": 3,
+    "book": 2,
+    "painting": 1,
+    "loudspeaker": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 39,
+   "class": "door",
+   "small": false,
+   "gt_instance": 52,
+   "verdict": "never_visible",
+   "visible_views": 0,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.0,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 40,
+   "class": "window",
+   "small": false,
+   "gt_instance": 23,
+   "verdict": "wrong_class",
+   "visible_views": 64,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.516,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "desk lamp": 1
+   }
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 41,
+   "class": "window",
+   "small": false,
+   "gt_instance": 36,
+   "verdict": "undetected",
+   "visible_views": 11,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.012,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 42,
+   "class": "window",
+   "small": false,
+   "gt_instance": 37,
+   "verdict": "undetected",
+   "visible_views": 9,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.033,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {}
+  },
+  {
+   "scene": "8e6ff28354",
+   "index": 43,
+   "class": "window",
+   "small": false,
+   "gt_instance": 39,
+   "verdict": "wrong_class",
+   "visible_views": 64,
+   "detected_views": 0,
+   "best_own_cover": 0.0,
+   "best_any_cover": 0.832,
+   "best_own_iou": 0.0,
+   "own_area_ratio": null,
+   "covering": {
+    "poster": 4,
+    "picture": 1
+   }
+  }
+ ]
+}
