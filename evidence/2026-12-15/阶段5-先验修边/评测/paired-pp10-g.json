@@ -1,0 +1,137 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-t1.5-r1-s1",
+  "base": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/base",
+  "g-shuffle0": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-shuffle0",
+  "g-shuffle1": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-shuffle1",
+  "g-shuffle2": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-shuffle2",
+  "g-agnostic": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-agnostic",
+  "g-quantile": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-quantile",
+  "g-component": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/g-component"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/ovd2d/all.json",
+ "n_scenes": 10,
+ "rounds": 200,
+ "small": {
+  "point": {
+   "method": 0.07968734187890031,
+   "base": 0.06684304079758625,
+   "g-shuffle0": 0.06622720713629804,
+   "g-shuffle1": 0.05197758428440247,
+   "g-shuffle2": 0.05197083387992478,
+   "g-agnostic": 0.06904396235078054,
+   "g-quantile": 0.05391585146455276,
+   "g-component": 0.06947205355971589
+  },
+  "method-base": {
+   "diff": 0.012844301081314055,
+   "diff_low": -0.0063993400598604,
+   "diff_high": 0.029542047410366822,
+   "share_positive": 0.915,
+   "rounds_used": 200
+  },
+  "method-g-shuffle0": {
+   "diff": 0.01346013474260227,
+   "diff_low": 0.00039737067339715995,
+   "diff_high": 0.044942896075898305,
+   "share_positive": 0.98,
+   "rounds_used": 200
+  },
+  "method-g-shuffle1": {
+   "diff": 0.02770975759449784,
+   "diff_low": 0.004781394032155202,
+   "diff_high": 0.03775635646820712,
+   "share_positive": 1.0,
+   "rounds_used": 200
+  },
+  "method-g-shuffle2": {
+   "diff": 0.02771650799897553,
+   "diff_low": 0.0037485844253110157,
+   "diff_high": 0.06058337142378101,
+   "share_positive": 0.995,
+   "rounds_used": 200
+  },
+  "method-g-agnostic": {
+   "diff": 0.010643379528119765,
+   "diff_low": -0.003299017619143205,
+   "diff_high": 0.02230825733803623,
+   "share_positive": 0.905,
+   "rounds_used": 200
+  },
+  "method-g-quantile": {
+   "diff": 0.02577149041434755,
+   "diff_low": 0.00631459778857504,
+   "diff_high": 0.047847634604978345,
+   "share_positive": 0.985,
+   "rounds_used": 200
+  },
+  "method-g-component": {
+   "diff": 0.010215288319184418,
+   "diff_low": -0.006557170086027751,
+   "diff_high": 0.04861087815334466,
+   "share_positive": 0.88,
+   "rounds_used": 200
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.059289980535753926,
+   "base": 0.0593545957789406,
+   "g-shuffle0": 0.05162053398912138,
+   "g-shuffle1": 0.03677293825778219,
+   "g-shuffle2": 0.05332838866923929,
+   "g-agnostic": 0.05913196009781072,
+   "g-quantile": 0.05924750631629812,
+   "g-component": 0.05924750631629812
+  },
+  "method-base": {
+   "diff": -6.461524318667616e-05,
+   "diff_low": -0.00010328884250792461,
+   "diff_high": 0.0,
+   "share_positive": 0.0,
+   "rounds_used": 200
+  },
+  "method-g-shuffle0": {
+   "diff": 0.007669446546632548,
+   "diff_low": -0.00047507866587650046,
+   "diff_high": 0.026311561273254847,
+   "share_positive": 0.89,
+   "rounds_used": 200
+  },
+  "method-g-shuffle1": {
+   "diff": 0.022517042277971737,
+   "diff_low": -0.00015222109307736455,
+   "diff_high": 0.032433093603574145,
+   "share_positive": 0.955,
+   "rounds_used": 200
+  },
+  "method-g-shuffle2": {
+   "diff": 0.005961591866514633,
+   "diff_low": 0.0,
+   "diff_high": 0.041011363636363644,
+   "share_positive": 0.905,
+   "rounds_used": 200
+  },
+  "method-g-agnostic": {
+   "diff": 0.0001580204379432043,
+   "diff_low": 0.0,
+   "diff_high": 0.0002527529717472128,
+   "share_positive": 0.71,
+   "rounds_used": 200
+  },
+  "method-g-quantile": {
+   "diff": 4.247421945580837e-05,
+   "diff_low": -0.0003265456853443835,
+   "diff_high": 0.00024192959329292954,
+   "share_positive": 0.58,
+   "rounds_used": 200
+  },
+  "method-g-component": {
+   "diff": 4.247421945580837e-05,
+   "diff_low": -0.0003265456853443835,
+   "diff_high": 0.00024192959329292954,
+   "share_positive": 0.58,
+   "rounds_used": 200
+  }
+ }
+}
