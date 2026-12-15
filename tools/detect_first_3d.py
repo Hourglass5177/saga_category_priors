@@ -394,6 +394,52 @@ def consensus_groups(M, mask_frame, n_frames: int, xyz, class_name: str, prior, 
     return nodes
 
 
+def cut_allowed(instances, xyz, big, saga20, args, scene) -> np.ndarray:
+    """Which detection-first instances may take Gaussians from a protected large base instance.
+
+    none: nobody (= --protect-large); all: everybody (= no protection for them);
+    prior: the instance's robust extents pass the class size prior (``--cut-mode`` class /
+    shuffle / agnostic as controls); oracle (diagnosis only): best same-class GT IoU >= 0.5 on
+    the evaluator's vertex mapping (nearest Gaussian within 5 cm).
+    """
+    allowed = np.zeros(max(len(instances), 1), bool)
+    if args.cut == "all":
+        allowed[:] = True
+    elif args.cut == "prior":
+        from category_priors.size_prior import PriorTable, robust_extents
+
+        table = PriorTable(args.cut_prior, tuple(saga20), mode=args.cut_mode, seed=args.cut_seed,
+                           gate=args.cut_gate, tau=args.cut_tau)
+        for i, (gauss, c, *_rest) in enumerate(instances):
+            if saga20[c] not in table.table:
+                continue                               # no prior for this class: stays protected
+            core = gauss[~big[gauss]]
+            w, _ = table.weight(saga20[c], robust_extents(xyz[core if len(core) >= 4 else gauss]))
+            allowed[i] = w >= 0.5
+    elif args.cut == "oracle":
+        from scipy.spatial import cKDTree
+
+        from category_priors.evaluator import _all_ground_truth_instances, load_ground_truth_npz
+
+        coords, gt = load_ground_truth_npz(args.cut_gt / f"{scene}.npz", scene)
+        dist, near = cKDTree(xyz).query(coords, k=1, distance_upper_bound=0.05, workers=-1)
+        ok = np.isfinite(dist)
+        for i, (gauss, c, *_rest) in enumerate(instances):
+            member = np.zeros(len(xyz), bool)
+            member[gauss] = True
+            pred = np.zeros(len(coords), bool)
+            pred[ok] = member[near[ok]]
+            best = 0.0
+            for mask in _all_ground_truth_instances(gt, c):
+                inter = np.count_nonzero(mask & pred)
+                if inter:
+                    best = max(best, inter / np.count_nonzero(mask | pred))
+            allowed[i] = best >= 0.5
+    if args.cut != "none":
+        print(f"{scene}: cut allowed {int(allowed[:len(instances)].sum())}/{len(instances)}", flush=True)
+    return allowed
+
+
 def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, scene: str = "") -> dict:
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
@@ -495,6 +541,10 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
         before = len(instances)
         instances = apply_verdicts(instances, verdicts, xyz, saga20, small_ids, args)
         print(f"{scene}: verdicts {before} -> {len(instances)} instances", flush=True)
+    allowed = cut_allowed(instances, xyz, d["big"], saga20, args, scene) if base is not None else None
+    if allowed is not None and args.cut_max_diag is not None and instances:   # only small ones may cut
+        allowed[:len(instances)] &= np.asarray([diag(t[0]) <= args.cut_max_diag for t in instances])
+        print(f"{scene}: cut allowed after size cap {int(allowed[:len(instances)].sum())}", flush=True)
     labels = np.full(n_g, -1, dtype=np.int64)
     class_names = list(saga20)
     ratios = {}
@@ -560,7 +610,9 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
             row = np.zeros(len(class_names))
             row[class_names.index(inst["class"])] = float(inst["score"])
             ratios[raw] = row
-        claim = (labels >= 0) & ~protected     # --protect-large: only add, never cut a large base instance
+        # --protect-large: only add, never cut a large base instance; --cut lets the allowed
+        # detection-first instances (prior-sized, or the oracle's true ones) cut it anyway
+        claim = (labels >= 0) & (~protected | allowed[np.maximum(labels, 0)])
         merged[claim] = labels[claim]
         left = np.bincount(labels[claim], minlength=max(len(instances), 1))
         for raw in [r for r in ratios if r < offset and left[r] < args.min_gaussians]:
@@ -611,6 +663,16 @@ def main() -> int:
                         help="size route: detection-first instances never take Gaussians of a large base instance")
     parser.add_argument("--base-small-keep", type=float, default=None,
                         help="size route: keep a small base instance when < this share of its Gaussians is claimed")
+    parser.add_argument("--cut", choices=("none", "all", "prior", "oracle"), default="none",
+                        help="with --protect-large: which detection-first instances may still cut a large base instance")
+    parser.add_argument("--cut-prior", type=Path, default=None, help="--cut prior: size prior file")
+    parser.add_argument("--cut-mode", choices=("class", "shuffle", "agnostic"), default="class")
+    parser.add_argument("--cut-seed", type=int, default=0)
+    parser.add_argument("--cut-gate", choices=("range", "chi2"), default="range")
+    parser.add_argument("--cut-tau", type=float, default=2.0)
+    parser.add_argument("--cut-max-diag", type=float, default=None,
+                        help="only detection-first instances at most this PCA-OBB diagonal (m) may cut")
+    parser.add_argument("--cut-gt", type=Path, default=None, help="--cut oracle: GT npz dir (diagnosis only)")
     parser.add_argument("--candidates-out", type=Path, default=None, help="write VLM candidates per scene")
     parser.add_argument("--verdicts", type=Path, default=None, help="vlm_verify.py answers per scene")
     parser.add_argument("--max-split", type=int, default=12)
