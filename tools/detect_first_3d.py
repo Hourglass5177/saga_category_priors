@@ -462,7 +462,7 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
             gauss, ratio = cand[keep_g], ratio[keep_g]
             if len(gauss) < args.min_gaussians:
                 continue
-            s = float(score[sel[members]].mean())
+            s = float(score[sel[members]].mean()) * args.df_score_scale
             if args.consistency:
                 shown = np.asarray(vis_bin[:, gauss].sum(1)).ravel() >= 0.3 * len(gauss)
                 s *= min(1.0, len(member_frames) / max(int(shown.sum()), 1))
@@ -480,7 +480,8 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
     if base is not None and args.route == "class":
         instances = [t for t in instances if t[1] in small_ids]
     elif base is not None:
-        instances = [t for t in instances if diag(t[0]) <= args.small_diag]
+        cap = args.df_max_diag if args.df_max_diag is not None else args.small_diag
+        instances = [t for t in instances if diag(t[0]) <= cap]
     if args.candidates_out is not None:
         vis_rows = [d["vis_ids"][vis_off[f]:vis_off[f + 1]] for f in range(n_frames)]
         rows = [{"id": i, "class": saga20[t[1]], "n": int(len(t[0])), "score": round(t[2], 4),
@@ -538,6 +539,7 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
             raise ValueError("base prediction and Gaussian model differ in point count")
         offset = len(ratios) and max(ratios) + 1
         merged = np.full(n_g, -1, dtype=np.int64)
+        protected = np.zeros(n_g, bool)
         for key, inst in base["instances"].items():
             if inst["class"] not in class_names:
                 continue
@@ -545,14 +547,25 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
                 continue
             if args.route == "size":
                 own = np.nonzero(base_labels == int(key))[0]
-                if len(own) < 3 or diag(own) <= args.small_diag:
+                if len(own) < 3:
                     continue
+                if diag(own) <= args.small_diag:
+                    # a small base instance stays only where the detection-first branch left it alone
+                    if args.base_small_keep is None or (labels[own] >= 0).mean() >= args.base_small_keep:
+                        continue
+                elif args.protect_large:
+                    protected[own] = True
             raw = offset + int(key)
             merged[base_labels == int(key)] = raw
             row = np.zeros(len(class_names))
             row[class_names.index(inst["class"])] = float(inst["score"])
             ratios[raw] = row
-        merged[labels >= 0] = labels[labels >= 0]
+        claim = (labels >= 0) & ~protected     # --protect-large: only add, never cut a large base instance
+        merged[claim] = labels[claim]
+        left = np.bincount(labels[claim], minlength=max(len(instances), 1))
+        for raw in [r for r in ratios if r < offset and left[r] < args.min_gaussians]:
+            merged[merged == raw] = -1
+            del ratios[raw]
         labels = merged
     finalized = finalize_prediction(point_labels=labels, xyz_scene=xyz, is_big_gaussian=d["big"],
                                     vote_ratios_by_raw=ratios, class_names=class_names,
@@ -590,6 +603,14 @@ def main() -> int:
                         help="base pipeline predictions: keep their non-small classes, small classes from here")
     parser.add_argument("--route", choices=("class", "size"), default="class")
     parser.add_argument("--small-diag", type=float, default=0.886, help="size route: PCA-OBB diagonal (m), as the metric")
+    parser.add_argument("--df-max-diag", type=float, default=None,
+                        help="size route: largest detection-first instance kept (m; default --small-diag)")
+    parser.add_argument("--df-score-scale", type=float, default=1.0,
+                        help="multiply detection-first scores (0.3: ranked after every base instance, whose scores are >= 0.3)")
+    parser.add_argument("--protect-large", action="store_true",
+                        help="size route: detection-first instances never take Gaussians of a large base instance")
+    parser.add_argument("--base-small-keep", type=float, default=None,
+                        help="size route: keep a small base instance when < this share of its Gaussians is claimed")
     parser.add_argument("--candidates-out", type=Path, default=None, help="write VLM candidates per scene")
     parser.add_argument("--verdicts", type=Path, default=None, help="vlm_verify.py answers per scene")
     parser.add_argument("--max-split", type=int, default=12)
