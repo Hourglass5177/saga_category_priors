@@ -68,13 +68,13 @@ def frame_masks(scene: str, image_name: str, args, gt) -> list | None:
             return None
         index = gt[image_name]
         objects = json.loads(str(gt["objects"]))
-        return [(index == k, objects[k]["class"], 1.0) for k in np.unique(index[index >= 0])]
+        return [(index == k, objects[k]["class"], 1.0, int(k)) for k in np.unique(index[index >= 0])]
     out, found = [], False
     for root in args.pred:
         path = root / scene / f"{image_name}.json"
         if path.is_file():
             found = True
-            out += [(rle.decode(i["rle"]).astype(bool), i["name"], float(i["score"]))
+            out += [(rle.decode(i["rle"]).astype(bool), i["name"], float(i["score"]), -1)
                     for i in json.loads(path.read_text(encoding="utf-8"))["masks"]]
     return out if found else None
 
@@ -88,7 +88,7 @@ def lift_scene(scene: str, args, saga20: list[str]) -> Path:
 
     from arguments import ModelParams, PipelineParams
     from category_priors.open_vocab_names import load_name_map, name_to_class
-    from gaussian_renderer import render_with_depth, render_with_max_contributor
+    from gaussian_renderer import render, render_with_depth, render_with_max_contributor
     from postprocess import _load_cameras
     from scene.gaussian_model import GaussianModel
 
@@ -109,19 +109,41 @@ def lift_scene(scene: str, args, saga20: list[str]) -> Path:
     from tools.scannetpp_saga20_gt import RAW_TO_SAGA
 
     name_map = load_name_map(args.name_map) if args.name_map else dict(RAW_TO_SAGA)
-    mask_ids, mask_off, mask_cls, mask_score, mask_frame = [], [0], [], [], []
-    vis_ids, vis_off, frames, proj = [], [0], [], []
+    mask_ids, mask_off, mask_cls, mask_score, mask_frame, mask_obj, mask_w = [], [0], [], [], [], [], []
+    vis_ids, vis_off, vis_w, frames, proj = [], [0], [], [], []
     gt = np.load(args.gt_masks / f"{scene}.npz") if args.gt_masks else None
+    oracle = np.load(args.oracle_match / f"{scene}.npz") if args.oracle_match else None
+    unmatched = -2
     size = None
     for camera in _load_cameras(run_args):
         items = frame_masks(scene, camera.image_name, args, gt)
         if items is None:
             continue
+        weight_of = None
+        if args.lift == "weighted":
+            # every Gaussian's alpha * transmittance summed over the pixels of a mask, read off the
+            # rasterizer's backward pass: d(sum(render * mask)) / d(colour) = sum_p alpha T
+            ones = torch.ones(count, 3, device="cuda", requires_grad=True)
+            image = render(camera, gs, run_args, bg, override_color=ones)["render"]
+            height, width = image.shape[1:]
+
+            def weight_of(stack):                    # (k <= 3, H, W) -> (count, k)
+                grad = torch.zeros_like(image)
+                grad[:len(stack)] = stack
+                return torch.autograd.grad(image, ones, grad_outputs=grad, retain_graph=True)[0][:, :len(stack)]
+
+            total = weight_of(torch.ones(1, height, width, device="cuda"))[:, 0]
+            keep = torch.nonzero(total > args.min_weight).squeeze(1)
+            visible = keep.cpu().numpy().astype(np.int32)
+            total_vis = total[keep].detach().cpu().numpy().astype(np.float32)
+            pix_g = pix = None
         with torch.no_grad():
-            if args.lift == "max":
-                render = render_with_max_contributor(camera, gs, run_args, bg)
-                contributor = render["max_contributor"].detach().cpu().long()
-                valid = (contributor >= 0) & (contributor < count) & (render["max_contribute"].detach().cpu() > 0)
+            if args.lift == "weighted":
+                pass
+            elif args.lift == "max":
+                out = render_with_max_contributor(camera, gs, run_args, bg)
+                contributor = out["max_contributor"].detach().cpu().long()
+                valid = (contributor >= 0) & (contributor < count) & (out["max_contribute"].detach().cpu() > 0)
                 safe = contributor.clamp(0, count - 1)
                 height, width = contributor.shape
                 visible = np.unique(safe[valid].numpy()).astype(np.int32)
@@ -148,41 +170,74 @@ def lift_scene(scene: str, args, saga20: list[str]) -> Path:
         observed[visible] = True
         vis_ids.append(visible)
         vis_off.append(vis_off[-1] + len(visible))
-        for mask, name, mask_sc in items:
+        if weight_of is not None:
+            vis_w.append(total_vis)
+        kept = []
+        for mask, name, mask_sc, obj in items:
             cls = name_to_class(name, name_map)
             if cls is None or cls not in saga20:
                 continue
             m = torch.from_numpy(mask.astype(np.float32))
             if m.shape != (height, width):
                 m = F.interpolate(m[None, None], size=(height, width), mode="area")[0, 0]
-            if pix_g is None:
-                ids = np.unique(safe[(m >= 0.5) & valid].numpy()).astype(np.int32)
-            else:
-                ids = pix_g[(m >= 0.5).reshape(-1).numpy()[pix]]
-            if len(ids) == 0:
-                continue
-            mask_ids.append(ids)
-            mask_off.append(mask_off[-1] + len(ids))
-            mask_cls.append(saga20.index(cls))
-            mask_score.append(mask_sc)
-            mask_frame.append(f)
+            m = m >= 0.5
+            if oracle is not None:      # diagnosis: the GT object this predicted mask covers (IoU >= 0.5)
+                obj, index = unmatched, oracle[camera.image_name] if camera.image_name in oracle.files else None
+                if index is not None and m.any():
+                    ids_gt, inter = np.unique(index[m.numpy()], return_counts=True)
+                    for k, n_in in zip(ids_gt, inter):
+                        if k >= 0 and n_in / (m.sum().item() + (index == k).sum() - n_in) >= 0.5:
+                            obj = int(k)
+                if obj == unmatched:
+                    unmatched -= 1
+            kept.append((m, cls, mask_sc, obj))
+        for start in range(0, len(kept), 3):
+            group = kept[start:start + 3]
+            if weight_of is not None:
+                w = weight_of(torch.stack([g[0] for g in group]).float().cuda()).detach()
+            for k, (m, cls, mask_sc, obj) in enumerate(group):
+                if weight_of is not None:
+                    sel = torch.nonzero(w[:, k] > args.min_weight).squeeze(1)
+                    ids = sel.cpu().numpy().astype(np.int32)
+                    mask_w.append(w[sel, k].cpu().numpy().astype(np.float32))
+                elif pix_g is None:
+                    ids = np.unique(safe[m & valid].numpy()).astype(np.int32)
+                else:
+                    ids = pix_g[m.reshape(-1).numpy()[pix]]
+                if len(ids) == 0:
+                    if weight_of is not None:
+                        mask_w.pop()
+                    continue
+                mask_ids.append(ids)
+                mask_off.append(mask_off[-1] + len(ids))
+                mask_cls.append(saga20.index(cls))
+                mask_score.append(mask_sc)
+                mask_frame.append(f)
+                mask_obj.append(obj)
     xyz = gs.get_xyz.detach().cpu().numpy()
     scales = gs.get_scaling.detach().cpu().max(dim=-1).values
     big = (scales > scales.median() * 0.8).numpy()           # postprocess --scale_threshold 0.8
     transparent = (gs.get_opacity.detach().cpu().squeeze() < 0.005).numpy()
-    if args.lift == "project" and mask_ids:
+    extra = {}
+    if args.lift in ("project", "weighted") and mask_ids:
         # visibility is only needed for Gaussians inside some mask (the merge's "seen" counts);
         # ``observed`` keeps the full any-view flag for the hidden-Gaussian spread
         in_mask = np.unique(np.concatenate(mask_ids))
-        vis_ids = [v[np.isin(v, in_mask, assume_unique=True)] for v in vis_ids]
+        keep_v = [np.isin(v, in_mask, assume_unique=True) for v in vis_ids]
+        vis_ids = [v[k] for v, k in zip(vis_ids, keep_v)]
+        if vis_w:
+            extra["vis_w"] = np.concatenate([v[k] for v, k in zip(vis_w, keep_v)])
         vis_off = np.concatenate([[0], np.cumsum([len(v) for v in vis_ids])])
+    if mask_w:
+        extra["mask_w"] = np.concatenate(mask_w)
     args.cache.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache, xyz=xyz.astype(np.float32), big=big, transparent=transparent, observed=observed,
                         mask_ids=np.concatenate(mask_ids) if mask_ids else np.zeros(0, np.int32),
                         mask_off=np.asarray(mask_off), mask_cls=np.asarray(mask_cls),
                         mask_score=np.asarray(mask_score), mask_frame=np.asarray(mask_frame),
                         vis_ids=np.concatenate(vis_ids), vis_off=np.asarray(vis_off),
-                        frames=np.asarray(frames), proj=np.asarray(proj), size=np.asarray(size))
+                        frames=np.asarray(frames), proj=np.asarray(proj), size=np.asarray(size),
+                        mask_obj=np.asarray(mask_obj, dtype=np.int64), **extra)
     print(f"{scene}: lifted {len(mask_cls)} masks over {len(frames)} views", flush=True)
     return cache
 
@@ -236,6 +291,109 @@ def apply_verdicts(instances, verdicts, xyz, class_names, small_ids, args):
     return out
 
 
+def too_big(prior, class_name: str, points: np.ndarray) -> bool:
+    """Class size prior (range gate, upper side only): some extent > tau x the class mean."""
+    if prior is None or class_name not in prior.table or len(points) < 4:
+        return False
+    from category_priors.size_prior import robust_extents
+
+    logs = np.log(np.maximum(robust_extents(points.astype(np.float64)), 1e-4))
+    return bool(np.any(logs - prior.table[class_name][0] > np.log(prior.tau)))
+
+
+def consensus_groups(M, mask_frame, n_frames: int, xyz, class_name: str, prior, args) -> list[np.ndarray]:
+    """MaskClustering's view-consensus clustering (Yan et al. 2024, ``graph/construction.py`` and
+    ``iterative_clustering.py``) on the Gaussians of one class's masks, plus a class size gate.
+
+    In a view, a mask is visible when >= 30 % of its Gaussians (or >= 500) fall in some mask there,
+    and contained by the mask holding > 80 % of those, else split; masks split in > 30 % of their
+    visible views are under-segmented (e.g. a row of books), dropped, and their containment undone.
+    Nodes merge when, among the views where both are contained, >= ``--consensus`` contain them in
+    one mask, with the observer threshold lowered over the 95..0 percentiles. A merge whose
+    Gaussians exceed the class size prior (``--size-prior``) is refused.
+    """
+    from scipy.sparse import csr_matrix
+
+    n = M.shape[0]
+    size = np.asarray(M.sum(1)).ravel()
+    of_frame = csr_matrix((np.ones(n, np.float32), (np.arange(n), mask_frame)), shape=(n, n_frames))
+    cover = (of_frame.T @ M).tocsr()
+    cover.data[:] = 1                                                  # (views, Gaussians) in some mask
+    covered = (M @ cover.T).toarray()                                  # (masks, views)
+    inter = (M @ M.T).tocoo()
+    fr = mask_frame[inter.col]
+    order = np.lexsort((-inter.data, fr, inter.row))
+    r, f, j, v = inter.row[order], fr[order], inter.col[order], inter.data[order]
+    first = np.ones(len(r), bool)
+    first[1:] = (r[1:] != r[:-1]) | (f[1:] != f[:-1])
+    r, f, j, v = r[first], f[first], j[first], v[first]                # best mask per (mask, view)
+    c = covered[r, f]
+    visible = (c / np.maximum(size[r], 1) >= 0.3) | (c >= 500)
+    contained = visible & (v / np.maximum(c, 1) > 0.8)
+    split = np.bincount(r[visible & ~contained], minlength=n)
+    n_visible = np.bincount(r[visible], minlength=n)
+    under = (n_visible == 0) | (split > 0.3 * n_visible)
+    r, f, j = r[contained], f[contained], j[contained]
+    undo = under[j]                                                    # under-segmented holders
+    r, f, j = r[~undo], f[~undo], j[~undo]
+    vf = csr_matrix((np.ones(len(r), np.float32), (r, f)), shape=(n, n_frames))
+    cm = csr_matrix((np.ones(len(r), np.float32), (r, j)), shape=(n, n))
+    vf.data[:] = 1
+    cm.data[:] = 1
+    positive = (vf @ vf.T).data
+    thresholds = []
+    for pct in range(95, -5, -5):
+        t = np.percentile(positive, pct) if len(positive) else 1
+        if t <= 1:
+            if pct < 50:
+                break
+            t = 1
+        thresholds.append(t)
+    keep = np.nonzero(~under)[0]
+    if not len(keep):
+        return []
+    nodes = [np.array([i]) for i in keep]
+    vf, cm = vf[keep], cm[keep]
+    pts = [M[i].indices for i in keep]
+    for t in thresholds:
+        support = (cm @ cm.T).tocoo()
+        a, b = support.row, support.col
+        upper = a < b
+        a, b, sup = a[upper], b[upper], support.data[upper]
+        if not len(a):
+            break
+        observer = np.asarray((vf[a].multiply(vf[b])).sum(1)).ravel()
+        rate = sup / (observer + 1e-7)
+        ok = (rate >= args.consensus) & (observer >= t)
+        a, b, rate = a[ok], b[ok], rate[ok]
+        parent = np.arange(len(nodes))
+
+        def root(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        members = {i: pts[i] for i in range(len(nodes))}
+        for e in np.argsort(-rate, kind="stable"):
+            ra, rb = root(a[e]), root(b[e])
+            if ra == rb:
+                continue
+            union = np.union1d(members[ra], members[rb])
+            if too_big(prior, class_name, xyz[union]):
+                continue
+            parent[rb] = ra
+            members[ra] = union
+        roots = np.asarray([root(i) for i in range(len(nodes))])
+        uniq, new_id = np.unique(roots, return_inverse=True)
+        agg = csr_matrix((np.ones(len(nodes), np.float32), (new_id, np.arange(len(nodes)))), shape=(len(uniq), len(nodes)))
+        vf, cm = (agg @ vf).tocsr(), (agg @ cm).tocsr()
+        vf.data[:] = 1
+        cm.data[:] = 1
+        nodes = [np.concatenate([nodes[i] for i in np.nonzero(new_id == k)[0]]) for k in range(len(uniq))]
+        pts = [members[q] for q in uniq]
+    return nodes
+
+
 def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, scene: str = "") -> dict:
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
@@ -248,33 +406,65 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
     cls, score, frame = d["mask_cls"], d["mask_score"], d["mask_frame"]
     n_frames = len(d["frames"])
     vis_off = d["vis_off"]
-    vis = csr_matrix((np.ones(len(d["vis_ids"]), np.float32), d["vis_ids"], vis_off),
-                     shape=(n_frames, n_g)).tocsc()            # column slices per instance
+    weighted = "mask_w" in d.files
+    w_all = d["mask_w"] if weighted else np.ones(len(ids_all), np.float32)
+    vis_w = d["vis_w"] if "vis_w" in d.files else np.ones(len(d["vis_ids"]), np.float32)
+    vis = csr_matrix((vis_w, d["vis_ids"], vis_off), shape=(n_frames, n_g))
+    vis_bin = csr_matrix((np.ones(len(vis_w), np.float32), d["vis_ids"], vis_off), shape=(n_frames, n_g))
+    vis_csc = vis.tocsc()                             # column slices per instance
+    # per-view membership probability of every mask entry: its weight inside the mask over the
+    # Gaussian's whole weight in that view (1 for the max / project lifts)
+    entry_frame = np.repeat(frame, np.diff(off)).astype(np.int64)
+    vis_key = np.repeat(np.arange(n_frames, dtype=np.int64), np.diff(vis_off)) * n_g + d["vis_ids"]
+    at = np.searchsorted(vis_key, entry_frame * n_g + ids_all)
+    at = np.minimum(at, len(vis_w) - 1)
+    prob = np.where(vis_key[at] == entry_frame * n_g + ids_all, w_all / np.maximum(vis_w[at], 1e-12), 1.0)
+    prior = None
+    if args.size_prior is not None:
+        from category_priors.size_prior import PriorTable
+
+        prior = PriorTable(args.size_prior, tuple(saga20), mode="class", seed=0, gate="range", tau=args.prior_tau)
     instances = []                                   # (gaussian ids, class, score, ratio, views)
     for c in np.unique(cls):
         sel = np.nonzero(cls == c)[0]
-        rows = [ids_all[off[i]:off[i + 1]] for i in sel]
-        lengths = np.asarray([len(r) for r in rows])
-        M = csr_matrix((np.ones(lengths.sum(), np.float32), np.concatenate(rows),
+        rows = [np.arange(off[i], off[i + 1]) for i in sel]
+        core = [r[prob[r] >= 0.5] for r in rows]     # the Gaussians each mask holds in its view
+        lengths = np.asarray([len(r) for r in core])
+        M = csr_matrix((np.ones(lengths.sum(), np.float32), ids_all[np.concatenate(core)],
                         np.concatenate([[0], np.cumsum(lengths)])), shape=(len(sel), n_g))
-        inter = (M @ M.T).tocoo()
-        smaller = np.minimum(lengths[inter.row], lengths[inter.col])
-        keep = inter.data / smaller >= args.overlap
-        graph = csr_matrix((np.ones(keep.sum()), (inter.row[keep], inter.col[keep])), shape=(len(sel),) * 2)
-        n_comp, comp = connected_components(graph, directed=False)
-        for k in range(n_comp):
-            members = np.nonzero(comp == k)[0]
-            cand, hits = np.unique(M[members].indices, return_counts=True)
+        if args.group == "gt":
+            comp = np.unique(d["mask_obj"][sel], return_inverse=True)[1]
+            groups = [np.nonzero(comp == k)[0] for k in range(comp.max() + 1)]
+        elif args.link == "consensus":
+            groups = consensus_groups(M, frame[sel], n_frames, xyz, saga20[c], prior, args)
+        else:
+            inter = (M @ M.T).tocoo()
+            smaller = np.maximum(np.minimum(lengths[inter.row], lengths[inter.col]), 1)
+            keep = inter.data / smaller >= args.overlap
+            graph = csr_matrix((np.ones(keep.sum()), (inter.row[keep], inter.col[keep])), shape=(len(sel),) * 2)
+            n_comp, comp = connected_components(graph, directed=False)
+            groups = [np.nonzero(comp == k)[0] for k in range(n_comp)]
+        for members in groups:
+            entries = np.concatenate([rows[m] for m in members])
+            g, f, w = ids_all[entries], entry_frame[entries], w_all[entries]
+            if weighted:                               # one vote per (view, Gaussian): the max weight
+                key = f * n_g + g
+                order = np.lexsort((-w, key))
+                first = np.ones(len(order), bool)
+                first[1:] = key[order][1:] != key[order][:-1]
+                g, w = g[order][first], w[order][first]
+            cand, inv = np.unique(g, return_inverse=True)
+            hits = np.bincount(inv, weights=w)
             member_frames = np.unique(frame[sel[members]])
-            seen = np.asarray(vis[:, cand][member_frames].sum(0)).ravel()
-            ratio = hits / np.maximum(seen, 1)
+            seen = np.asarray(vis_csc[:, cand][member_frames].sum(0)).ravel()
+            ratio = hits / np.maximum(seen, 1e-12)
             keep_g = ratio >= 0.5
             gauss, ratio = cand[keep_g], ratio[keep_g]
             if len(gauss) < args.min_gaussians:
                 continue
             s = float(score[sel[members]].mean())
             if args.consistency:
-                shown = np.asarray(vis[:, gauss].sum(1)).ravel() >= 0.3 * len(gauss)
+                shown = np.asarray(vis_bin[:, gauss].sum(1)).ravel() >= 0.3 * len(gauss)
                 s *= min(1.0, len(member_frames) / max(int(shown.sum()), 1))
             instances.append((gauss, int(c), s, ratio, member_frames))
     from category_priors.open_vocab_names import SMALL_TARGETS
@@ -380,9 +570,17 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=None, help="prediction root (<out>/<scene>/output.json)")
     parser.add_argument("--name-map", type=Path, default=None)
     parser.add_argument("--sh-degree", type=int, default=3)
-    parser.add_argument("--lift", choices=("max", "project"), default="max",
+    parser.add_argument("--lift", choices=("max", "project", "weighted"), default="max",
                         help="max: strongest Gaussian per pixel; project: Gaussians on the rendered surface")
     parser.add_argument("--depth-tol", type=float, default=0.03, help="project: |z - depth| < tol + 1%% depth (m)")
+    parser.add_argument("--min-weight", type=float, default=0.01, help="weighted: least alpha*T sum kept")
+    parser.add_argument("--group", choices=("link", "gt"), default="link", help="gt: group masks by GT object (diagnosis)")
+    parser.add_argument("--link", choices=("overlap", "consensus"), default="overlap")
+    parser.add_argument("--oracle-match", type=Path, default=None,
+                        help="diagnosis: tag each predicted mask with the GT object it covers (make_gt_object_masks dir)")
+    parser.add_argument("--consensus", type=float, default=0.9, help="view-consensus rate to merge (MaskClustering)")
+    parser.add_argument("--size-prior", type=Path, default=None, help="class size prior refusing too-large merges")
+    parser.add_argument("--prior-tau", type=float, default=2.0)
     parser.add_argument("--overlap", type=float, default=0.5)
     parser.add_argument("--consistency", action="store_true")
     parser.add_argument("--min-gaussians", type=int, default=3)

@@ -1,0 +1,2705 @@
+{
+ "predictions": "/home/hust/3dgs-research/runtime/s4proj/sn/main-size",
+ "profile": "historical10",
+ "gt": "/mnt/data/3dgs-research/project/work/scale/outputs/gt",
+ "scenes": "/home/hust/3dgs-research/runtime/s4proj/sn-holdout.json",
+ "radius_m": 0.05,
+ "min_region_size": 100,
+ "protocol": "ScanNet200-SAGA20",
+ "official_server_result": false,
+ "overall": {
+  "profile": "historical10",
+  "primary_metric": "historical_map_50_95",
+  "value": 0.13494267817730626,
+  "ap50": 0.3994790317397332,
+  "ap25": 0.5362681614608635,
+  "per_class_mean": 0.13494267817730626,
+  "gt_instances_counted": 208,
+  "scenes_used": 24,
+  "scenes_missing": [],
+  "bootstrap": {
+   "rounds": 200,
+   "mean": 0.14424405546084348,
+   "low": 0.09885418765530556,
+   "high": 0.18837461095750124
+  },
+  "size_range_m": null,
+  "per_class": {
+   "chair": {
+    "ap_0.25": 0.5842505190315701,
+    "ap_0.50": 0.44274634573534666,
+    "ap_0.55": 0.39082079769232825,
+    "ap_0.60": 0.3669397738383523,
+    "ap_0.65": 0.23394265237742567,
+    "ap_0.70": 0.16316467592818587,
+    "ap_0.75": 0.09700961125356058,
+    "ap_0.80": 0.03798687802068465,
+    "ap_0.85": 0.011468960508852329,
+    "ap_0.90": 0.0006172839506172839,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.17446969793053535,
+    "gt_instances": 45,
+    "pred_instances": 195
+   },
+   "table": {
+    "ap_0.25": 0.6127597096341405,
+    "ap_0.50": 0.36123812270006045,
+    "ap_0.55": 0.36123812270006045,
+    "ap_0.60": 0.1864268448724832,
+    "ap_0.65": 0.10878961585572405,
+    "ap_0.70": 0.0801341589267286,
+    "ap_0.75": 0.0057422969187675066,
+    "ap_0.80": 0.0014005602240896356,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.11049697221979138,
+    "gt_instances": 17,
+    "pred_instances": 155
+   },
+   "plant": {
+    "ap_0.25": 0.3333333333333333,
+    "ap_0.50": 0.3333333333333333,
+    "ap_0.55": 0.3333333333333333,
+    "ap_0.60": 0.3333333333333333,
+    "ap_0.65": 0.3333333333333333,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.13333333333333333,
+    "gt_instances": 3,
+    "pred_instances": 70
+   },
+   "tv": {
+    "ap_0.25": 0.6880952380952381,
+    "ap_0.50": 0.6880952380952381,
+    "ap_0.55": 0.6880952380952381,
+    "ap_0.60": 0.6880952380952381,
+    "ap_0.65": 0.6700680272108843,
+    "ap_0.70": 0.6700680272108843,
+    "ap_0.75": 0.4948979591836734,
+    "ap_0.80": 0.4948979591836734,
+    "ap_0.85": 0.17091836734693877,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.4565136054421769,
+    "gt_instances": 7,
+    "pred_instances": 81
+   },
+   "painting": {
+    "ap_0.25": 0.39936062591771937,
+    "ap_0.50": 0.18296312658807015,
+    "ap_0.55": 0.11344011668838659,
+    "ap_0.60": 0.09206712405241818,
+    "ap_0.65": 0.06615663107877641,
+    "ap_0.70": 0.030934187400450376,
+    "ap_0.75": 0.019262659691825914,
+    "ap_0.80": 0.00980392156862745,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.051462776706855506,
+    "gt_instances": 17,
+    "pred_instances": 290
+   },
+   "sofa": {
+    "ap_0.25": 0.7217813051146384,
+    "ap_0.50": 0.5252645502645502,
+    "ap_0.55": 0.5098765432098765,
+    "ap_0.60": 0.4395061728395061,
+    "ap_0.65": 0.17592592592592593,
+    "ap_0.70": 0.07407407407407407,
+    "ap_0.75": 0.027777777777777776,
+    "ap_0.80": 0.027777777777777776,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.17802028218694882,
+    "gt_instances": 9,
+    "pred_instances": 25
+   },
+   "cabinet": {
+    "ap_0.25": 0.2560275372775373,
+    "ap_0.50": 0.04439935064935065,
+    "ap_0.55": 0.016950757575757577,
+    "ap_0.60": 0.005208333333333333,
+    "ap_0.65": 0.005208333333333333,
+    "ap_0.70": 0.005208333333333333,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.007697510822510823,
+    "gt_instances": 12,
+    "pred_instances": 396
+   },
+   "bed": {
+    "ap_0.25": 0.9227072310405644,
+    "ap_0.50": 0.7890652557319224,
+    "ap_0.55": 0.6828703703703705,
+    "ap_0.60": 0.5993827160493828,
+    "ap_0.65": 0.26666666666666666,
+    "ap_0.70": 0.03580246913580246,
+    "ap_0.75": 0.03580246913580246,
+    "ap_0.80": 0.03580246913580246,
+    "ap_0.85": 0.018518518518518517,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.2463910934744268,
+    "gt_instances": 9,
+    "pred_instances": 22
+   },
+   "socket": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 373
+   },
+   "book": {
+    "ap_0.25": 0.22705627705627707,
+    "ap_0.50": 0.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0,
+    "gt_instances": 11,
+    "pred_instances": 478
+   },
+   "switch": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 345
+   },
+   "door": {
+    "ap_0.25": 0.21347906479485426,
+    "ap_0.50": 0.11206669792196107,
+    "ap_0.55": 0.08162118454301116,
+    "ap_0.60": 0.04306396003377427,
+    "ap_0.65": 0.027418144291209305,
+    "ap_0.70": 0.00625636290456235,
+    "ap_0.75": 0.0013850415512465372,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.027181139124576474,
+    "gt_instances": 19,
+    "pred_instances": 311
+   },
+   "window": {
+    "ap_0.25": 0.5319575279811347,
+    "ap_0.50": 0.45221591918573345,
+    "ap_0.55": 0.4027731610065201,
+    "ap_0.60": 0.3277305297042139,
+    "ap_0.65": 0.3277305297042139,
+    "ap_0.70": 0.23531762917294433,
+    "ap_0.75": 0.06690590111642743,
+    "ap_0.80": 0.05833333333333333,
+    "ap_0.85": 0.011363636363636364,
+    "ap_0.90": 0.011363636363636364,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.18937342759506592,
+    "gt_instances": 22,
+    "pred_instances": 235
+   },
+   "lamp": {
+    "ap_0.25": 0.8461538461538459,
+    "ap_0.50": 0.35359640359640354,
+    "ap_0.55": 0.15356310356310357,
+    "ap_0.60": 0.08816183816183816,
+    "ap_0.65": 0.013947590870667794,
+    "ap_0.70": 0.013947590870667794,
+    "ap_0.75": 0.013947590870667794,
+    "ap_0.80": 0.005494505494505495,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.06426586234278542,
+    "gt_instances": 13,
+    "pred_instances": 119
+   },
+   "speaker": {
+    "ap_0.25": 1.0,
+    "ap_0.50": 1.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.1,
+    "gt_instances": 1,
+    "pred_instances": 75
+   },
+   "fan": {
+    "ap_0.25": 0.0,
+    "ap_0.50": 0.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0,
+    "gt_instances": 1,
+    "pred_instances": 42
+   },
+   "refrigerator": {
+    "ap_0.25": 0.75,
+    "ap_0.50": 0.75,
+    "ap_0.55": 0.75,
+    "ap_0.60": 0.75,
+    "ap_0.65": 0.3958333333333333,
+    "ap_0.70": 0.3958333333333333,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.30416666666666664,
+    "gt_instances": 4,
+    "pred_instances": 20
+   },
+   "cup": {
+    "ap_0.25": 0.5,
+    "ap_0.50": 0.25,
+    "ap_0.55": 0.25,
+    "ap_0.60": 0.25,
+    "ap_0.65": 0.25,
+    "ap_0.70": 0.25,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.125,
+    "gt_instances": 4,
+    "pred_instances": 96
+   },
+   "phone": {
+    "ap_0.25": 0.5,
+    "ap_0.50": 0.5,
+    "ap_0.55": 0.5,
+    "ap_0.60": 0.5,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.15,
+    "gt_instances": 2,
+    "pred_instances": 172
+   },
+   "trash can": {
+    "ap_0.25": 0.5658646908646908,
+    "ap_0.50": 0.40563822751322753,
+    "ap_0.55": 0.40563822751322753,
+    "ap_0.60": 0.12356150793650793,
+    "ap_0.65": 0.07900132275132274,
+    "ap_0.70": 0.07374789562289562,
+    "ap_0.75": 0.014898989898989898,
+    "ap_0.80": 0.003472222222222222,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.11059583934583934,
+    "gt_instances": 12,
+    "pred_instances": 140
+   }
+  },
+  "point_metrics": null
+ },
+ "small": {
+  "profile": "historical10",
+  "primary_metric": "historical_map_50_95",
+  "value": 0.07698583305894231,
+  "ap50": 0.310662217179024,
+  "ap25": 0.4529046262379596,
+  "per_class_mean": 0.07698583305894231,
+  "gt_instances_counted": 59,
+  "scenes_used": 24,
+  "scenes_missing": [],
+  "bootstrap": {
+   "rounds": 200,
+   "mean": 0.08686003459464932,
+   "low": 0.03999025666188068,
+   "high": 0.1574324454979995
+  },
+  "size_range_m": [
+   0.0,
+   0.886095877588466
+  ],
+  "per_class": {
+   "chair": {
+    "ap_0.25": 0.12297178130511463,
+    "ap_0.50": 0.036243386243386244,
+    "ap_0.55": 0.036243386243386244,
+    "ap_0.60": 0.036243386243386244,
+    "ap_0.65": 0.036243386243386244,
+    "ap_0.70": 0.007936507936507936,
+    "ap_0.75": 0.007936507936507936,
+    "ap_0.80": 0.007936507936507936,
+    "ap_0.85": 0.007936507936507936,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.017671957671957672,
+    "gt_instances": 9,
+    "pred_instances": 195
+   },
+   "table": {
+    "ap_0.25": 0.0,
+    "ap_0.50": 0.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0,
+    "gt_instances": 1,
+    "pred_instances": 155
+   },
+   "plant": {
+    "ap_0.25": 0.3333333333333333,
+    "ap_0.50": 0.3333333333333333,
+    "ap_0.55": 0.3333333333333333,
+    "ap_0.60": 0.3333333333333333,
+    "ap_0.65": 0.3333333333333333,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.13333333333333333,
+    "gt_instances": 3,
+    "pred_instances": 70
+   },
+   "tv": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 81
+   },
+   "painting": {
+    "ap_0.25": 0.3959595959595959,
+    "ap_0.50": 0.21423825940632663,
+    "ap_0.55": 0.1096284667713239,
+    "ap_0.60": 0.1096284667713239,
+    "ap_0.65": 0.1096284667713239,
+    "ap_0.70": 0.03843537414965986,
+    "ap_0.75": 0.023809523809523808,
+    "ap_0.80": 0.023809523809523808,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.06291780814890059,
+    "gt_instances": 7,
+    "pred_instances": 290
+   },
+   "sofa": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 25
+   },
+   "cabinet": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 396
+   },
+   "bed": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 22
+   },
+   "socket": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 373
+   },
+   "book": {
+    "ap_0.25": 0.22705627705627707,
+    "ap_0.50": 0.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0,
+    "gt_instances": 11,
+    "pred_instances": 478
+   },
+   "switch": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 345
+   },
+   "door": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 311
+   },
+   "window": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 235
+   },
+   "lamp": {
+    "ap_0.25": 0.9,
+    "ap_0.50": 0.38654761904761903,
+    "ap_0.55": 0.21750000000000003,
+    "ap_0.60": 0.11166666666666666,
+    "ap_0.65": 0.03261904761904762,
+    "ap_0.70": 0.03261904761904762,
+    "ap_0.75": 0.03261904761904762,
+    "ap_0.80": 0.010000000000000002,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.08235714285714285,
+    "gt_instances": 10,
+    "pred_instances": 119
+   },
+   "speaker": {
+    "ap_0.25": 1.0,
+    "ap_0.50": 1.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.1,
+    "gt_instances": 1,
+    "pred_instances": 75
+   },
+   "fan": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 42
+   },
+   "refrigerator": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 20
+   },
+   "cup": {
+    "ap_0.25": 0.5,
+    "ap_0.50": 0.25,
+    "ap_0.55": 0.25,
+    "ap_0.60": 0.25,
+    "ap_0.65": 0.25,
+    "ap_0.70": 0.25,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.125,
+    "gt_instances": 4,
+    "pred_instances": 96
+   },
+   "phone": {
+    "ap_0.25": 0.5,
+    "ap_0.50": 0.5,
+    "ap_0.55": 0.5,
+    "ap_0.60": 0.5,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.15,
+    "gt_instances": 2,
+    "pred_instances": 172
+   },
+   "trash can": {
+    "ap_0.25": 0.5497252747252747,
+    "ap_0.50": 0.3862595737595738,
+    "ap_0.55": 0.3862595737595738,
+    "ap_0.60": 0.0967990342990343,
+    "ap_0.65": 0.05731768231768231,
+    "ap_0.70": 0.05409451659451659,
+    "ap_0.75": 0.00505050505050505,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0985780885780886,
+    "gt_instances": 11,
+    "pred_instances": 140
+   }
+  },
+  "point_metrics": {
+   "size_range_m": [
+    0.0,
+    0.886095877588466
+   ],
+   "gt_instances": 59,
+   "gt_with_overlap": 40,
+   "point_precision": 0.7218288740830026,
+   "point_recall": 0.4570804018240625,
+   "point_f1": 0.5597272641021759,
+   "predictions_in_range": 458,
+   "instance_precision": {
+    "0.25": 0.0611353711790393,
+    "0.50": 0.03711790393013101
+   },
+   "per_class_counts": {
+    "chair": {
+     "gt": 9,
+     "pred": 15
+    },
+    "table": {
+     "gt": 1,
+     "pred": 20
+    },
+    "plant": {
+     "gt": 3,
+     "pred": 9
+    },
+    "tv": {
+     "gt": 0,
+     "pred": 14
+    },
+    "painting": {
+     "gt": 7,
+     "pred": 46
+    },
+    "sofa": {
+     "gt": 0,
+     "pred": 5
+    },
+    "cabinet": {
+     "gt": 0,
+     "pred": 36
+    },
+    "bed": {
+     "gt": 0,
+     "pred": 2
+    },
+    "socket": {
+     "gt": 0,
+     "pred": 8
+    },
+    "book": {
+     "gt": 11,
+     "pred": 127
+    },
+    "switch": {
+     "gt": 0,
+     "pred": 2
+    },
+    "door": {
+     "gt": 0,
+     "pred": 40
+    },
+    "window": {
+     "gt": 0,
+     "pred": 18
+    },
+    "lamp": {
+     "gt": 10,
+     "pred": 11
+    },
+    "speaker": {
+     "gt": 1,
+     "pred": 16
+    },
+    "fan": {
+     "gt": 0,
+     "pred": 6
+    },
+    "refrigerator": {
+     "gt": 0,
+     "pred": 6
+    },
+    "cup": {
+     "gt": 4,
+     "pred": 17
+    },
+    "phone": {
+     "gt": 2,
+     "pred": 14
+    },
+    "trash can": {
+     "gt": 11,
+     "pred": 46
+    }
+   },
+   "rows": [
+    {
+     "scene": "scene0050_00",
+     "class": "lamp",
+     "best_iou": 0.6263,
+     "point_precision": 0.7974,
+     "point_recall": 0.7449
+    },
+    {
+     "scene": "scene0050_00",
+     "class": "cup",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0100_00",
+     "class": "cup",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0100_00",
+     "class": "trash can",
+     "best_iou": 0.5951,
+     "point_precision": 0.8559,
+     "point_recall": 0.6614
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "lamp",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "table",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "painting",
+     "best_iou": 0.2741,
+     "point_precision": 0.2949,
+     "point_recall": 0.795
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "lamp",
+     "best_iou": 0.262,
+     "point_precision": 0.2672,
+     "point_recall": 0.9304
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "trash can",
+     "best_iou": 0.3023,
+     "point_precision": 0.9764,
+     "point_recall": 0.3045
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "trash can",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "trash can",
+     "best_iou": 0.4966,
+     "point_precision": 0.5328,
+     "point_recall": 0.8795
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "painting",
+     "best_iou": 0.699,
+     "point_precision": 0.929,
+     "point_recall": 0.7385
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "lamp",
+     "best_iou": 0.53,
+     "point_precision": 0.6645,
+     "point_recall": 0.7237
+    },
+    {
+     "scene": "scene0256_02",
+     "class": "plant",
+     "best_iou": 0.6583,
+     "point_precision": 0.8591,
+     "point_recall": 0.738
+    },
+    {
+     "scene": "scene0256_02",
+     "class": "painting",
+     "best_iou": 0.1014,
+     "point_precision": 0.29,
+     "point_recall": 0.1349
+    },
+    {
+     "scene": "scene0256_02",
+     "class": "lamp",
+     "best_iou": 0.557,
+     "point_precision": 0.8152,
+     "point_recall": 0.6375
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "plant",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "plant",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "book",
+     "best_iou": 0.3451,
+     "point_precision": 0.7573,
+     "point_recall": 0.3881
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "phone",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "trash can",
+     "best_iou": 0.7178,
+     "point_precision": 0.7746,
+     "point_recall": 0.9072
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "speaker",
+     "best_iou": 0.5291,
+     "point_precision": 0.7583,
+     "point_recall": 0.6364
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "trash can",
+     "best_iou": 0.0771,
+     "point_precision": 1.0,
+     "point_recall": 0.0771
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "painting",
+     "best_iou": 0.5192,
+     "point_precision": 0.6223,
+     "point_recall": 0.758
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "chair",
+     "best_iou": 0.2232,
+     "point_precision": 1.0,
+     "point_recall": 0.2232
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "painting",
+     "best_iou": 0.5309,
+     "point_precision": 0.6645,
+     "point_recall": 0.7254
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "book",
+     "best_iou": 0.4694,
+     "point_precision": 0.9324,
+     "point_recall": 0.4859
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "painting",
+     "best_iou": 0.727,
+     "point_precision": 0.8724,
+     "point_recall": 0.8135
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "trash can",
+     "best_iou": 0.7849,
+     "point_precision": 0.8364,
+     "point_recall": 0.9272
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.8656,
+     "point_precision": 0.8793,
+     "point_recall": 0.9823
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "phone",
+     "best_iou": 0.6441,
+     "point_precision": 0.6759,
+     "point_recall": 0.9319
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.4553,
+     "point_precision": 0.4566,
+     "point_recall": 0.9937
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.4538,
+     "point_precision": 0.6621,
+     "point_recall": 0.5905
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.0384,
+     "point_precision": 0.0635,
+     "point_recall": 0.0886
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.6738,
+     "point_precision": 0.8729,
+     "point_recall": 0.7471
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "cup",
+     "best_iou": 0.4634,
+     "point_precision": 0.5672,
+     "point_recall": 0.717
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "cup",
+     "best_iou": 0.7217,
+     "point_precision": 0.8973,
+     "point_recall": 0.7867
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "lamp",
+     "best_iou": 0.3625,
+     "point_precision": 0.3625,
+     "point_recall": 1.0
+    },
+    {
+     "scene": "scene0664_00",
+     "class": "painting",
+     "best_iou": 0.8414,
+     "point_precision": 0.9983,
+     "point_recall": 0.8426
+    },
+    {
+     "scene": "scene0664_00",
+     "class": "trash can",
+     "best_iou": 0.5766,
+     "point_precision": 0.5863,
+     "point_recall": 0.9722
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "trash can",
+     "best_iou": 0.7011,
+     "point_precision": 0.9466,
+     "point_recall": 0.7299
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.2557,
+     "point_precision": 0.6416,
+     "point_recall": 0.2984
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "book",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "lamp",
+     "best_iou": 0.7805,
+     "point_precision": 0.9471,
+     "point_recall": 0.8161
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "lamp",
+     "best_iou": 0.8135,
+     "point_precision": 0.9233,
+     "point_recall": 0.8725
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "trash can",
+     "best_iou": 0.6253,
+     "point_precision": 0.9199,
+     "point_recall": 0.6613
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "book",
+     "best_iou": 0.3419,
+     "point_precision": 0.6033,
+     "point_recall": 0.4411
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "lamp",
+     "best_iou": 0.5052,
+     "point_precision": 0.6847,
+     "point_recall": 0.6584
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "lamp",
+     "best_iou": 0.4743,
+     "point_precision": 0.6841,
+     "point_recall": 0.6074
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "trash can",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    }
+   ]
+  }
+ },
+ "not_small": {
+  "profile": "historical10",
+  "primary_metric": "historical_map_50_95",
+  "value": 0.20108258327794098,
+  "ap50": 0.49638452260707083,
+  "ap25": 0.6465591580258696,
+  "per_class_mean": 0.20108258327794098,
+  "gt_instances_counted": 149,
+  "scenes_used": 24,
+  "scenes_missing": [],
+  "bootstrap": {
+   "rounds": 200,
+   "mean": 0.20045153057583157,
+   "low": 0.1399418864901717,
+   "high": 0.2710746807964317
+  },
+  "size_range_m": [
+   0.886095877588466,
+   Infinity
+  ],
+  "per_class": {
+   "chair": {
+    "ap_0.25": 0.8611111111111112,
+    "ap_0.50": 0.7018166577890907,
+    "ap_0.55": 0.6243729580481752,
+    "ap_0.60": 0.5886307198276189,
+    "ap_0.65": 0.38363516158859295,
+    "ap_0.70": 0.30335117814284485,
+    "ap_0.75": 0.19410663410663415,
+    "ap_0.80": 0.0669388481888482,
+    "ap_0.85": 0.016025641025641024,
+    "ap_0.90": 0.000992063492063492,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.287986986220951,
+    "gt_instances": 36,
+    "pred_instances": 195
+   },
+   "table": {
+    "ap_0.25": 0.7439728674103674,
+    "ap_0.50": 0.41826975108225106,
+    "ap_0.55": 0.41826975108225106,
+    "ap_0.60": 0.22510388916638918,
+    "ap_0.65": 0.13770387598512598,
+    "ap_0.70": 0.09847184065934066,
+    "ap_0.75": 0.009271978021978022,
+    "ap_0.80": 0.002232142857142857,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.13093232288544787,
+    "gt_instances": 16,
+    "pred_instances": 155
+   },
+   "plant": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 70
+   },
+   "tv": {
+    "ap_0.25": 0.7142857142857142,
+    "ap_0.50": 0.7142857142857142,
+    "ap_0.55": 0.7142857142857142,
+    "ap_0.60": 0.7142857142857142,
+    "ap_0.65": 0.7142857142857142,
+    "ap_0.70": 0.7142857142857142,
+    "ap_0.75": 0.5392857142857143,
+    "ap_0.80": 0.5392857142857143,
+    "ap_0.85": 0.18928571428571428,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.4839285714285714,
+    "gt_instances": 7,
+    "pred_instances": 81
+   },
+   "painting": {
+    "ap_0.25": 0.6,
+    "ap_0.50": 0.3775,
+    "ap_0.55": 0.36333333333333334,
+    "ap_0.60": 0.245,
+    "ap_0.65": 0.039285714285714285,
+    "ap_0.70": 0.039285714285714285,
+    "ap_0.75": 0.039285714285714285,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.1103690476190476,
+    "gt_instances": 10,
+    "pred_instances": 290
+   },
+   "sofa": {
+    "ap_0.25": 0.7777777777777779,
+    "ap_0.50": 0.5716931216931216,
+    "ap_0.55": 0.5451058201058201,
+    "ap_0.60": 0.453505291005291,
+    "ap_0.65": 0.18677248677248676,
+    "ap_0.70": 0.07407407407407407,
+    "ap_0.75": 0.027777777777777776,
+    "ap_0.80": 0.027777777777777776,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.1886706349206349,
+    "gt_instances": 9,
+    "pred_instances": 25
+   },
+   "cabinet": {
+    "ap_0.25": 0.4064484126984127,
+    "ap_0.50": 0.07966269841269842,
+    "ap_0.55": 0.027182539682539683,
+    "ap_0.60": 0.008333333333333333,
+    "ap_0.65": 0.008333333333333333,
+    "ap_0.70": 0.008333333333333333,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.01318452380952381,
+    "gt_instances": 12,
+    "pred_instances": 396
+   },
+   "bed": {
+    "ap_0.25": 1.0000000000000002,
+    "ap_0.50": 0.843694885361552,
+    "ap_0.55": 0.7217813051146384,
+    "ap_0.60": 0.6273148148148149,
+    "ap_0.65": 0.2825617283950617,
+    "ap_0.70": 0.037808641975308636,
+    "ap_0.75": 0.037808641975308636,
+    "ap_0.80": 0.037808641975308636,
+    "ap_0.85": 0.018518518518518517,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.2607297178130511,
+    "gt_instances": 9,
+    "pred_instances": 22
+   },
+   "socket": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 373
+   },
+   "book": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 478
+   },
+   "switch": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 345
+   },
+   "door": {
+    "ap_0.25": 0.335019366598314,
+    "ap_0.50": 0.18555859345333028,
+    "ap_0.55": 0.1432177471651156,
+    "ap_0.60": 0.09299691536533641,
+    "ap_0.65": 0.07145668658826554,
+    "ap_0.70": 0.008020050125313281,
+    "ap_0.75": 0.0017543859649122805,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.05030043786622733,
+    "gt_instances": 19,
+    "pred_instances": 311
+   },
+   "window": {
+    "ap_0.25": 0.5499871377879398,
+    "ap_0.50": 0.47718403848082996,
+    "ap_0.55": 0.42532011029671457,
+    "ap_0.60": 0.342434038406632,
+    "ap_0.65": 0.342434038406632,
+    "ap_0.70": 0.23994218500797446,
+    "ap_0.75": 0.06856060606060606,
+    "ap_0.80": 0.05833333333333333,
+    "ap_0.85": 0.011363636363636364,
+    "ap_0.90": 0.011363636363636364,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.19769356227199952,
+    "gt_instances": 22,
+    "pred_instances": 235
+   },
+   "lamp": {
+    "ap_0.25": 0.6666666666666666,
+    "ap_0.50": 0.3333333333333333,
+    "ap_0.55": 0.05555555555555555,
+    "ap_0.60": 0.05555555555555555,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.04444444444444444,
+    "gt_instances": 3,
+    "pred_instances": 119
+   },
+   "speaker": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 75
+   },
+   "fan": {
+    "ap_0.25": 0.0,
+    "ap_0.50": 0.0,
+    "ap_0.55": 0.0,
+    "ap_0.60": 0.0,
+    "ap_0.65": 0.0,
+    "ap_0.70": 0.0,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.0,
+    "gt_instances": 1,
+    "pred_instances": 42
+   },
+   "refrigerator": {
+    "ap_0.25": 0.75,
+    "ap_0.50": 0.75,
+    "ap_0.55": 0.75,
+    "ap_0.60": 0.75,
+    "ap_0.65": 0.3958333333333333,
+    "ap_0.70": 0.3958333333333333,
+    "ap_0.75": 0.0,
+    "ap_0.80": 0.0,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.30416666666666664,
+    "gt_instances": 4,
+    "pred_instances": 20
+   },
+   "cup": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 96
+   },
+   "phone": {
+    "ap_0.25": null,
+    "ap_0.50": null,
+    "ap_0.55": null,
+    "ap_0.60": null,
+    "ap_0.65": null,
+    "ap_0.70": null,
+    "ap_0.75": null,
+    "ap_0.80": null,
+    "ap_0.85": null,
+    "ap_0.90": null,
+    "ap_0.95": null,
+    "historical_ap_50_95": null,
+    "gt_instances": 0,
+    "pred_instances": 172
+   },
+   "trash can": {
+    "ap_0.25": 1.0,
+    "ap_0.50": 1.0,
+    "ap_0.55": 1.0,
+    "ap_0.60": 1.0,
+    "ap_0.65": 1.0,
+    "ap_0.70": 1.0,
+    "ap_0.75": 0.25,
+    "ap_0.80": 0.16666666666666666,
+    "ap_0.85": 0.0,
+    "ap_0.90": 0.0,
+    "ap_0.95": 0.0,
+    "historical_ap_50_95": 0.5416666666666667,
+    "gt_instances": 1,
+    "pred_instances": 140
+   }
+  },
+  "point_metrics": {
+   "size_range_m": [
+    0.886095877588466,
+    Infinity
+   ],
+   "gt_instances": 149,
+   "gt_with_overlap": 117,
+   "point_precision": 0.7180610296897486,
+   "point_recall": 0.6199473974814568,
+   "point_f1": 0.6654069698651518,
+   "predictions_in_range": 324,
+   "instance_precision": {
+    "0.25": 0.36419753086419754,
+    "0.50": 0.2839506172839506
+   },
+   "per_class_counts": {
+    "chair": {
+     "gt": 36,
+     "pred": 60
+    },
+    "table": {
+     "gt": 16,
+     "pred": 42
+    },
+    "tv": {
+     "gt": 7,
+     "pred": 13
+    },
+    "painting": {
+     "gt": 10,
+     "pred": 16
+    },
+    "sofa": {
+     "gt": 9,
+     "pred": 14
+    },
+    "cabinet": {
+     "gt": 12,
+     "pred": 62
+    },
+    "bed": {
+     "gt": 9,
+     "pred": 13
+    },
+    "socket": {
+     "gt": 0,
+     "pred": 1
+    },
+    "book": {
+     "gt": 0,
+     "pred": 3
+    },
+    "door": {
+     "gt": 19,
+     "pred": 37
+    },
+    "window": {
+     "gt": 22,
+     "pred": 33
+    },
+    "lamp": {
+     "gt": 3,
+     "pred": 12
+    },
+    "fan": {
+     "gt": 1,
+     "pred": 1
+    },
+    "refrigerator": {
+     "gt": 4,
+     "pred": 5
+    },
+    "trash can": {
+     "gt": 1,
+     "pred": 12
+    }
+   },
+   "rows": [
+    {
+     "scene": "scene0050_00",
+     "class": "chair",
+     "best_iou": 0.6248,
+     "point_precision": 0.7597,
+     "point_recall": 0.7786
+    },
+    {
+     "scene": "scene0050_00",
+     "class": "sofa",
+     "best_iou": 0.6272,
+     "point_precision": 0.6825,
+     "point_recall": 0.8855
+    },
+    {
+     "scene": "scene0050_00",
+     "class": "door",
+     "best_iou": 0.5606,
+     "point_precision": 0.6945,
+     "point_recall": 0.7441
+    },
+    {
+     "scene": "scene0050_00",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0100_00",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0100_00",
+     "class": "window",
+     "best_iou": 0.7447,
+     "point_precision": 0.9601,
+     "point_recall": 0.7685
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "chair",
+     "best_iou": 0.7536,
+     "point_precision": 0.7752,
+     "point_recall": 0.9645
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "table",
+     "best_iou": 0.3216,
+     "point_precision": 0.3778,
+     "point_recall": 0.6838
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "bed",
+     "best_iou": 0.6163,
+     "point_precision": 0.8691,
+     "point_recall": 0.6794
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "door",
+     "best_iou": 0.7057,
+     "point_precision": 0.7415,
+     "point_recall": 0.9359
+    },
+    {
+     "scene": "scene0144_00",
+     "class": "window",
+     "best_iou": 0.4378,
+     "point_precision": 0.7593,
+     "point_recall": 0.5084
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "sofa",
+     "best_iou": 0.6539,
+     "point_precision": 0.8304,
+     "point_recall": 0.7546
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "sofa",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "sofa",
+     "best_iou": 0.6992,
+     "point_precision": 0.8961,
+     "point_recall": 0.761
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "window",
+     "best_iou": 0.6966,
+     "point_precision": 0.8023,
+     "point_recall": 0.841
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "window",
+     "best_iou": 0.5563,
+     "point_precision": 0.5682,
+     "point_recall": 0.9637
+    },
+    {
+     "scene": "scene0203_00",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "chair",
+     "best_iou": 0.6006,
+     "point_precision": 0.7385,
+     "point_recall": 0.7628
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "chair",
+     "best_iou": 0.6355,
+     "point_precision": 0.7816,
+     "point_recall": 0.7727
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "table",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "table",
+     "best_iou": 0.1878,
+     "point_precision": 0.1996,
+     "point_recall": 0.7605
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "painting",
+     "best_iou": 0.7705,
+     "point_precision": 0.9566,
+     "point_recall": 0.7984
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "painting",
+     "best_iou": 0.3515,
+     "point_precision": 0.3563,
+     "point_recall": 0.9628
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "cabinet",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "bed",
+     "best_iou": 0.4888,
+     "point_precision": 0.7145,
+     "point_recall": 0.6074
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "bed",
+     "best_iou": 0.6618,
+     "point_precision": 0.7466,
+     "point_recall": 0.8535
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "door",
+     "best_iou": 0.7994,
+     "point_precision": 0.8873,
+     "point_recall": 0.8898
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "door",
+     "best_iou": 0.0549,
+     "point_precision": 0.0553,
+     "point_recall": 0.8827
+    },
+    {
+     "scene": "scene0221_00",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "chair",
+     "best_iou": 0.3971,
+     "point_precision": 0.4222,
+     "point_recall": 0.8697
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "table",
+     "best_iou": 0.4918,
+     "point_precision": 0.5208,
+     "point_recall": 0.8982
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "painting",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "cabinet",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "bed",
+     "best_iou": 0.5367,
+     "point_precision": 0.5581,
+     "point_recall": 0.9332
+    },
+    {
+     "scene": "scene0246_00",
+     "class": "lamp",
+     "best_iou": 0.6437,
+     "point_precision": 0.8857,
+     "point_recall": 0.702
+    },
+    {
+     "scene": "scene0256_02",
+     "class": "cabinet",
+     "best_iou": 0.5632,
+     "point_precision": 0.7451,
+     "point_recall": 0.6976
+    },
+    {
+     "scene": "scene0256_02",
+     "class": "bed",
+     "best_iou": 0.8606,
+     "point_precision": 0.9755,
+     "point_recall": 0.8796
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "cabinet",
+     "best_iou": 0.7482,
+     "point_precision": 0.9079,
+     "point_recall": 0.8096
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0351_01",
+     "class": "window",
+     "best_iou": 0.5139,
+     "point_precision": 0.9666,
+     "point_recall": 0.5232
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "chair",
+     "best_iou": 0.7827,
+     "point_precision": 0.9045,
+     "point_recall": 0.8533
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "chair",
+     "best_iou": 0.636,
+     "point_precision": 0.7031,
+     "point_recall": 0.8695
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "chair",
+     "best_iou": 0.5854,
+     "point_precision": 0.6301,
+     "point_recall": 0.8917
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "chair",
+     "best_iou": 0.4792,
+     "point_precision": 0.5162,
+     "point_recall": 0.8698
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "cabinet",
+     "best_iou": 0.5395,
+     "point_precision": 0.5956,
+     "point_recall": 0.8512
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "door",
+     "best_iou": 0.5949,
+     "point_precision": 0.6275,
+     "point_recall": 0.9197
+    },
+    {
+     "scene": "scene0378_01",
+     "class": "window",
+     "best_iou": 0.7464,
+     "point_precision": 0.9433,
+     "point_recall": 0.7814
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "chair",
+     "best_iou": 0.4605,
+     "point_precision": 0.5725,
+     "point_recall": 0.7018
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "chair",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "tv",
+     "best_iou": 0.8527,
+     "point_precision": 0.8797,
+     "point_recall": 0.9653
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "bed",
+     "best_iou": 0.6862,
+     "point_precision": 0.7338,
+     "point_recall": 0.9136
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "door",
+     "best_iou": 0.6935,
+     "point_precision": 0.7191,
+     "point_recall": 0.9511
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "window",
+     "best_iou": 0.8161,
+     "point_precision": 0.8255,
+     "point_recall": 0.9863
+    },
+    {
+     "scene": "scene0426_00",
+     "class": "lamp",
+     "best_iou": 0.3779,
+     "point_precision": 0.9515,
+     "point_recall": 0.3853
+    },
+    {
+     "scene": "scene0488_01",
+     "class": "cabinet",
+     "best_iou": 0.3815,
+     "point_precision": 0.8564,
+     "point_recall": 0.4075
+    },
+    {
+     "scene": "scene0488_01",
+     "class": "refrigerator",
+     "best_iou": 0.7499,
+     "point_precision": 0.8111,
+     "point_recall": 0.9085
+    },
+    {
+     "scene": "scene0488_01",
+     "class": "refrigerator",
+     "best_iou": 0.7118,
+     "point_precision": 0.7496,
+     "point_recall": 0.9339
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "chair",
+     "best_iou": 0.5146,
+     "point_precision": 0.6163,
+     "point_recall": 0.7571
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "cabinet",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "window",
+     "best_iou": 0.6722,
+     "point_precision": 0.9434,
+     "point_recall": 0.7004
+    },
+    {
+     "scene": "scene0535_00",
+     "class": "window",
+     "best_iou": 0.5869,
+     "point_precision": 0.6075,
+     "point_recall": 0.9454
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "chair",
+     "best_iou": 0.6401,
+     "point_precision": 0.6522,
+     "point_recall": 0.9718
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "chair",
+     "best_iou": 0.7879,
+     "point_precision": 0.8024,
+     "point_recall": 0.9775
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "chair",
+     "best_iou": 0.715,
+     "point_precision": 0.8215,
+     "point_recall": 0.8465
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "table",
+     "best_iou": 0.6909,
+     "point_precision": 0.7175,
+     "point_recall": 0.9491
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "table",
+     "best_iou": 0.4145,
+     "point_precision": 0.4408,
+     "point_recall": 0.874
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "tv",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0568_00",
+     "class": "sofa",
+     "best_iou": 0.5902,
+     "point_precision": 0.6013,
+     "point_recall": 0.9697
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "table",
+     "best_iou": 0.7239,
+     "point_precision": 0.9182,
+     "point_recall": 0.7738
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "tv",
+     "best_iou": 0.8504,
+     "point_precision": 0.9565,
+     "point_recall": 0.8846
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "tv",
+     "best_iou": 0.8134,
+     "point_precision": 0.876,
+     "point_recall": 0.9192
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "door",
+     "best_iou": 0.6176,
+     "point_precision": 0.6476,
+     "point_recall": 0.9302
+    },
+    {
+     "scene": "scene0575_00",
+     "class": "window",
+     "best_iou": 0.7135,
+     "point_precision": 0.9856,
+     "point_recall": 0.721
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.7217,
+     "point_precision": 0.8808,
+     "point_recall": 0.7998
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.8588,
+     "point_precision": 0.9211,
+     "point_recall": 0.927
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.7851,
+     "point_precision": 0.8808,
+     "point_recall": 0.8785
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.0027,
+     "point_precision": 0.0056,
+     "point_recall": 0.005
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.7652,
+     "point_precision": 0.8595,
+     "point_recall": 0.8746
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.7107,
+     "point_precision": 0.9726,
+     "point_recall": 0.7252
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.8285,
+     "point_precision": 0.8858,
+     "point_recall": 0.9275
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "chair",
+     "best_iou": 0.81,
+     "point_precision": 0.8693,
+     "point_recall": 0.9224
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "table",
+     "best_iou": 0.5759,
+     "point_precision": 0.6797,
+     "point_recall": 0.7904
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "tv",
+     "best_iou": 0.7279,
+     "point_precision": 0.7814,
+     "point_recall": 0.9139
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "door",
+     "best_iou": 0.3199,
+     "point_precision": 0.3792,
+     "point_recall": 0.6718
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "window",
+     "best_iou": 0.6909,
+     "point_precision": 0.8589,
+     "point_recall": 0.7793
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "window",
+     "best_iou": 0.9061,
+     "point_precision": 0.9264,
+     "point_recall": 0.9764
+    },
+    {
+     "scene": "scene0599_00",
+     "class": "trash can",
+     "best_iou": 0.8458,
+     "point_precision": 0.8815,
+     "point_recall": 0.9543
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.6826,
+     "point_precision": 0.7982,
+     "point_recall": 0.8249
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "chair",
+     "best_iou": 0.5208,
+     "point_precision": 0.5712,
+     "point_recall": 0.8552
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "table",
+     "best_iou": 0.3335,
+     "point_precision": 0.9493,
+     "point_recall": 0.3396
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "cabinet",
+     "best_iou": 0.2796,
+     "point_precision": 0.7891,
+     "point_recall": 0.3021
+    },
+    {
+     "scene": "scene0607_00",
+     "class": "refrigerator",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "chair",
+     "best_iou": 0.7451,
+     "point_precision": 0.8073,
+     "point_recall": 0.9063
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "table",
+     "best_iou": 0.7442,
+     "point_precision": 0.8278,
+     "point_recall": 0.8805
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "table",
+     "best_iou": 0.7,
+     "point_precision": 0.8484,
+     "point_recall": 0.8001
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "table",
+     "best_iou": 0.765,
+     "point_precision": 0.788,
+     "point_recall": 0.9633
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "tv",
+     "best_iou": 0.8319,
+     "point_precision": 0.9538,
+     "point_recall": 0.8669
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "painting",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "painting",
+     "best_iou": 0.5742,
+     "point_precision": 0.9,
+     "point_recall": 0.6134
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "painting",
+     "best_iou": 0.6226,
+     "point_precision": 0.6796,
+     "point_recall": 0.8813
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "sofa",
+     "best_iou": 0.4971,
+     "point_precision": 0.5151,
+     "point_recall": 0.9344
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "sofa",
+     "best_iou": 0.3644,
+     "point_precision": 0.3884,
+     "point_recall": 0.8555
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0647_00",
+     "class": "door",
+     "best_iou": 0.0993,
+     "point_precision": 0.1003,
+     "point_recall": 0.9054
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "chair",
+     "best_iou": 0.6519,
+     "point_precision": 0.7391,
+     "point_recall": 0.8468
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "chair",
+     "best_iou": 0.8988,
+     "point_precision": 0.9802,
+     "point_recall": 0.9154
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "chair",
+     "best_iou": 0.6828,
+     "point_precision": 0.7395,
+     "point_recall": 0.8989
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "chair",
+     "best_iou": 0.6064,
+     "point_precision": 0.851,
+     "point_recall": 0.6784
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "table",
+     "best_iou": 0.6234,
+     "point_precision": 0.7806,
+     "point_recall": 0.7558
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "sofa",
+     "best_iou": 0.7244,
+     "point_precision": 0.972,
+     "point_recall": 0.7399
+    },
+    {
+     "scene": "scene0651_02",
+     "class": "refrigerator",
+     "best_iou": 0.6188,
+     "point_precision": 0.7165,
+     "point_recall": 0.8194
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "chair",
+     "best_iou": 0.5466,
+     "point_precision": 0.5684,
+     "point_recall": 0.9345
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "cabinet",
+     "best_iou": 0.4822,
+     "point_precision": 0.655,
+     "point_recall": 0.6464
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "cabinet",
+     "best_iou": 0.029,
+     "point_precision": 0.0294,
+     "point_recall": 0.7059
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "bed",
+     "best_iou": 0.8377,
+     "point_precision": 0.953,
+     "point_recall": 0.8738
+    },
+    {
+     "scene": "scene0658_00",
+     "class": "window",
+     "best_iou": 0.8037,
+     "point_precision": 0.8379,
+     "point_recall": 0.9516
+    },
+    {
+     "scene": "scene0664_00",
+     "class": "door",
+     "best_iou": 0.3434,
+     "point_precision": 0.8293,
+     "point_recall": 0.3696
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "table",
+     "best_iou": 0.3508,
+     "point_precision": 0.3986,
+     "point_recall": 0.7452
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "painting",
+     "best_iou": 0.4293,
+     "point_precision": 0.4816,
+     "point_recall": 0.7981
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "painting",
+     "best_iou": 0.2014,
+     "point_precision": 0.2196,
+     "point_recall": 0.7084
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "door",
+     "best_iou": 0.1501,
+     "point_precision": 0.2217,
+     "point_recall": 0.3173
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "window",
+     "best_iou": 0.7823,
+     "point_precision": 0.8601,
+     "point_recall": 0.8963
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "window",
+     "best_iou": 0.023,
+     "point_precision": 0.6554,
+     "point_recall": 0.0233
+    },
+    {
+     "scene": "scene0678_01",
+     "class": "fan",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "chair",
+     "best_iou": 0.4907,
+     "point_precision": 0.9513,
+     "point_recall": 0.5034
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "chair",
+     "best_iou": 0.9221,
+     "point_precision": 0.9918,
+     "point_recall": 0.9292
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "table",
+     "best_iou": 0.8245,
+     "point_precision": 0.9301,
+     "point_recall": 0.8789
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "table",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "sofa",
+     "best_iou": 0.8097,
+     "point_precision": 0.8715,
+     "point_recall": 0.9195
+    },
+    {
+     "scene": "scene0690_00",
+     "class": "cabinet",
+     "best_iou": 0.0092,
+     "point_precision": 0.044,
+     "point_recall": 0.0114
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "painting",
+     "best_iou": 0.7561,
+     "point_precision": 0.8958,
+     "point_recall": 0.8289
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "cabinet",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "bed",
+     "best_iou": 0.591,
+     "point_precision": 0.6961,
+     "point_recall": 0.7965
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "door",
+     "best_iou": 0.5465,
+     "point_precision": 0.5814,
+     "point_recall": 0.9009
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0695_00",
+     "class": "lamp",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "tv",
+     "best_iou": 0.228,
+     "point_precision": 0.2316,
+     "point_recall": 0.9369
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "painting",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "bed",
+     "best_iou": 0.6301,
+     "point_precision": 0.89,
+     "point_recall": 0.6834
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "door",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    },
+    {
+     "scene": "scene0697_00",
+     "class": "window",
+     "best_iou": 0.0,
+     "point_precision": 0.0,
+     "point_recall": 0.0
+    }
+   ]
+  }
+ },
+ "teacher_classes": {
+  "book": {
+   "ap_0.25": 0.22705627705627707,
+   "ap_0.50": 0.0,
+   "gt_instances": 11,
+   "pred_instances": 478
+  },
+  "cup": {
+   "ap_0.25": 0.5,
+   "ap_0.50": 0.25,
+   "gt_instances": 4,
+   "pred_instances": 96
+  },
+  "phone": {
+   "ap_0.25": 0.5,
+   "ap_0.50": 0.5,
+   "gt_instances": 2,
+   "pred_instances": 172
+  },
+  "socket": {
+   "ap_0.25": null,
+   "ap_0.50": null,
+   "gt_instances": 0,
+   "pred_instances": 373
+  },
+  "switch": {
+   "ap_0.25": null,
+   "ap_0.50": null,
+   "gt_instances": 0,
+   "pred_instances": 345
+  }
+ }
+}
