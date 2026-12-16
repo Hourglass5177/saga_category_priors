@@ -202,17 +202,30 @@ def method_sam3(args, config) -> None:
             size = (vbox[2] - vbox[0], vbox[3] - vbox[1])
             img_inputs = processor(images=crop, return_tensors="pt").to("cuda")
             vision = model.get_vision_features(pixel_values=img_inputs.pixel_values.to(torch.bfloat16))
-            for prompt in prompts:
-                outputs = model(vision_embeds=vision, **text_inputs(prompt))
-                res = processor.post_process_instance_segmentation(
+            # --prompt-batch N: N prompts share one forward (vision features repeated); every prompt is
+            # already padded to the same 32 tokens, so this only changes the batching, not the inputs
+            for start in range(0, len(prompts), args.prompt_batch):
+                chunk = prompts[start:start + args.prompt_batch]
+                if len(chunk) == 1:
+                    outputs, embeds = model(vision_embeds=vision, **text_inputs(chunk[0])), vision
+                else:
+                    n = len(chunk)
+                    embeds = type(vision)(fpn_hidden_states=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_hidden_states),
+                                          fpn_position_encoding=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_position_encoding))
+                    texts = [text_inputs(p) for p in chunk]
+                    outputs = model(vision_embeds=embeds,
+                                    input_ids=torch.cat([t["input_ids"] for t in texts]),
+                                    attention_mask=torch.cat([t["attention_mask"] for t in texts]))
+                results = processor.post_process_instance_segmentation(
                     outputs, threshold=args.score_threshold, mask_threshold=0.5,
-                    target_sizes=[(size[1], size[0])])[0]
-                for m, b, s in zip(res["masks"], res["boxes"], res["scores"]):
-                    b = b.float().tolist()
-                    if source != "full" and touches_inner_border(b, vbox, out_size, 2):
-                        continue
-                    cands.append({"mask": paste(m.bool().cpu().numpy(), vbox, out_size),
-                                  "name": prompt, "score": float(s), "source": source})
+                    target_sizes=[(size[1], size[0])] * len(chunk))
+                for prompt, res in zip(chunk, results):
+                    for m, b, s in zip(res["masks"], res["boxes"], res["scores"]):
+                        b = b.float().tolist()
+                        if source != "full" and touches_inner_border(b, vbox, out_size, 2):
+                            continue
+                        cands.append({"mask": paste(m.bool().cpu().numpy(), vbox, out_size),
+                                      "name": prompt, "score": float(s), "source": source})
         return cands
 
     run_frames(args, config, process)
@@ -461,6 +474,7 @@ def main() -> int:
     parser.add_argument("--tile", type=float, default=0.6, help="0 = full image only")
     parser.add_argument("--out-scale", type=float, default=0.5)
     parser.add_argument("--score-threshold", type=float, default=0.5)
+    parser.add_argument("--prompt-batch", type=int, default=1, help="sam3: prompts per forward (speed only)")
     parser.add_argument("--vlm", default="qwen3-vl-8b")
     parser.add_argument("--need-mib", type=int, default=8000)
     parser.add_argument("--gdino-weights", type=Path,

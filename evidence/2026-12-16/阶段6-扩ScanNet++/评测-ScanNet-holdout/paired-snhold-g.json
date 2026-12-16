@@ -1,0 +1,137 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g",
+  "base": "/home/hust/3dgs-research/runtime/s4proj/snhold/s-p-c100-k0",
+  "g-shuffle0": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-shuffle0",
+  "g-shuffle1": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-shuffle1",
+  "g-shuffle2": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-shuffle2",
+  "g-agnostic": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-agnostic",
+  "g-quantile": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-quantile",
+  "g-component": "/home/hust/3dgs-research/runtime/s7refine/Bsnholdout/g-component"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/s4proj/sn-holdout.json",
+ "n_scenes": 24,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.08986862440773691,
+   "base": 0.08868979657507796,
+   "g-shuffle0": 0.07058605820986773,
+   "g-shuffle1": 0.07230769461772135,
+   "g-shuffle2": 0.056252480171744224,
+   "g-agnostic": 0.09025337278774383,
+   "g-quantile": 0.0456830253080253,
+   "g-component": 0.07823456273340726
+  },
+  "method-base": {
+   "diff": 0.001178827832658949,
+   "diff_low": -0.013967538327639592,
+   "diff_high": 0.011779299243271429,
+   "share_positive": 0.53,
+   "rounds_used": 500
+  },
+  "method-g-shuffle0": {
+   "diff": 0.01928256619786918,
+   "diff_low": -0.0019950333694413284,
+   "diff_high": 0.039075290215426925,
+   "share_positive": 0.952,
+   "rounds_used": 500
+  },
+  "method-g-shuffle1": {
+   "diff": 0.017560929790015556,
+   "diff_low": -0.00035962667440264933,
+   "diff_high": 0.048066919190893974,
+   "share_positive": 0.968,
+   "rounds_used": 500
+  },
+  "method-g-shuffle2": {
+   "diff": 0.033616144235992684,
+   "diff_low": 0.004065105352518759,
+   "diff_high": 0.07478462710254667,
+   "share_positive": 0.982,
+   "rounds_used": 500
+  },
+  "method-g-agnostic": {
+   "diff": -0.000384748380006919,
+   "diff_low": -0.02053926751429193,
+   "diff_high": 0.007561491938947285,
+   "share_positive": 0.348,
+   "rounds_used": 500
+  },
+  "method-g-quantile": {
+   "diff": 0.044185599099711606,
+   "diff_low": 0.025780033410296093,
+   "diff_high": 0.1206157192146614,
+   "share_positive": 1.0,
+   "rounds_used": 500
+  },
+  "method-g-component": {
+   "diff": 0.011634061674329649,
+   "diff_low": -0.011581400648407876,
+   "diff_high": 0.033689499216751184,
+   "share_positive": 0.816,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.2591972586377541,
+   "base": 0.24958187402236942,
+   "g-shuffle0": 0.19793245045890598,
+   "g-shuffle1": 0.23817249955553552,
+   "g-shuffle2": 0.21029027130116681,
+   "g-agnostic": 0.2558962134785819,
+   "g-quantile": 0.2505871631449489,
+   "g-component": 0.2610991370895931
+  },
+  "method-base": {
+   "diff": 0.009615384615384692,
+   "diff_low": 0.0,
+   "diff_high": 0.014109427609427596,
+   "share_positive": 0.664,
+   "rounds_used": 500
+  },
+  "method-g-shuffle0": {
+   "diff": 0.061264808178848135,
+   "diff_low": -0.004536334880022141,
+   "diff_high": 0.0701354382649807,
+   "share_positive": 0.938,
+   "rounds_used": 500
+  },
+  "method-g-shuffle1": {
+   "diff": 0.021024759082218597,
+   "diff_low": 0.0024302109810471323,
+   "diff_high": 0.028071859947086643,
+   "share_positive": 0.982,
+   "rounds_used": 500
+  },
+  "method-g-shuffle2": {
+   "diff": 0.0489069873365873,
+   "diff_low": -0.013116477073628589,
+   "diff_high": 0.05928808046382396,
+   "share_positive": 0.69,
+   "rounds_used": 500
+  },
+  "method-g-agnostic": {
+   "diff": 0.0033010451591722334,
+   "diff_low": -0.0068994464802553425,
+   "diff_high": 0.009465799247049224,
+   "share_positive": 0.622,
+   "rounds_used": 500
+  },
+  "method-g-quantile": {
+   "diff": 0.008610095492805225,
+   "diff_low": 0.0007147525059766589,
+   "diff_high": 0.020929732852948402,
+   "share_positive": 0.992,
+   "rounds_used": 500
+  },
+  "method-g-component": {
+   "diff": -0.0019018784518389786,
+   "diff_low": -0.0074152467799742435,
+   "diff_high": 0.0012679547391651206,
+   "share_positive": 0.342,
+   "rounds_used": 500
+  }
+ }
+}

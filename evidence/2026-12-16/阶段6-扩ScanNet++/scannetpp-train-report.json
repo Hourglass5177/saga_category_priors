@@ -1,0 +1,360 @@
+{
+  "annotation_files": 838,
+  "per_class_samples": {
+    "bed": 290,
+    "book": 1949,
+    "cabinet": 1991,
+    "ceiling": 1268,
+    "chair": 2764,
+    "computer": 294,
+    "cup": 591,
+    "door": 1521,
+    "fan": 38,
+    "floor": 947,
+    "key": 3,
+    "lamp": 104,
+    "painting": 763,
+    "phone": 233,
+    "plant": 608,
+    "refrigerator": 102,
+    "remote": 22,
+    "socket": 248,
+    "sofa": 188,
+    "speaker": 175,
+    "switch": 153,
+    "table": 1740,
+    "trash can": 691,
+    "tv": 123,
+    "vase": 95,
+    "wall": 6574,
+    "window": 1691
+  },
+  "classes": 27,
+  "classes_valid": 26,
+  "comparison": [
+    {
+      "class": "book",
+      "v2_dimensions_m": [
+        0.664,
+        0.323,
+        0.162
+      ],
+      "v3_dimensions_m": [
+        0.292,
+        0.149,
+        0.053
+      ],
+      "v2_diagonal_m": 0.756,
+      "v3_diagonal_m": 0.332,
+      "diagonal_ratio_v2_over_v3": 2.28,
+      "v2_samples": 564,
+      "v3_samples": 1949
+    },
+    {
+      "class": "speaker",
+      "v2_dimensions_m": [
+        0.506,
+        0.317,
+        0.25
+      ],
+      "v3_dimensions_m": [
+        0.279,
+        0.184,
+        0.131
+      ],
+      "v2_diagonal_m": 0.647,
+      "v3_diagonal_m": 0.359,
+      "diagonal_ratio_v2_over_v3": 1.803,
+      "v2_samples": 9,
+      "v3_samples": 175
+    },
+    {
+      "class": "plant",
+      "v2_dimensions_m": [
+        0.647,
+        0.449,
+        0.318
+      ],
+      "v3_dimensions_m": [
+        0.411,
+        0.276,
+        0.209
+      ],
+      "v2_diagonal_m": 0.85,
+      "v3_diagonal_m": 0.538,
+      "diagonal_ratio_v2_over_v3": 1.581,
+      "v2_samples": 89,
+      "v3_samples": 608
+    },
+    {
+      "class": "cabinet",
+      "v2_dimensions_m": [
+        1.48,
+        0.929,
+        0.357
+      ],
+      "v3_dimensions_m": [
+        1.098,
+        0.49,
+        0.208
+      ],
+      "v2_diagonal_m": 1.784,
+      "v3_diagonal_m": 1.22,
+      "diagonal_ratio_v2_over_v3": 1.462,
+      "v2_samples": 263,
+      "v3_samples": 1991
+    },
+    {
+      "class": "cup",
+      "v2_dimensions_m": [
+        0.174,
+        0.129,
+        0.099
+      ],
+      "v3_dimensions_m": [
+        0.117,
+        0.097,
+        0.078
+      ],
+      "v2_diagonal_m": 0.238,
+      "v3_diagonal_m": 0.17,
+      "diagonal_ratio_v2_over_v3": 1.397,
+      "v2_samples": 52,
+      "v3_samples": 591
+    },
+    {
+      "class": "refrigerator",
+      "v2_dimensions_m": [
+        1.677,
+        0.976,
+        0.432
+      ],
+      "v3_dimensions_m": [
+        1.252,
+        0.694,
+        0.346
+      ],
+      "v2_diagonal_m": 1.988,
+      "v3_diagonal_m": 1.473,
+      "diagonal_ratio_v2_over_v3": 1.35,
+      "v2_samples": 49,
+      "v3_samples": 102
+    },
+    {
+      "class": "trash can",
+      "v2_dimensions_m": [
+        0.559,
+        0.424,
+        0.313
+      ],
+      "v3_dimensions_m": [
+        0.388,
+        0.321,
+        0.273
+      ],
+      "v2_diagonal_m": 0.768,
+      "v3_diagonal_m": 0.573,
+      "diagonal_ratio_v2_over_v3": 1.341,
+      "v2_samples": 347,
+      "v3_samples": 691
+    },
+    {
+      "class": "lamp",
+      "v2_dimensions_m": [
+        0.523,
+        0.324,
+        0.229
+      ],
+      "v3_dimensions_m": [
+        0.45,
+        0.213,
+        0.136
+      ],
+      "v2_diagonal_m": 0.656,
+      "v3_diagonal_m": 0.517,
+      "diagonal_ratio_v2_over_v3": 1.271,
+      "v2_samples": 146,
+      "v3_samples": 104
+    },
+    {
+      "class": "fan",
+      "v2_dimensions_m": [
+        0.564,
+        0.417,
+        0.273
+      ],
+      "v3_dimensions_m": [
+        0.483,
+        0.305,
+        0.21
+      ],
+      "v2_diagonal_m": 0.752,
+      "v3_diagonal_m": 0.609,
+      "diagonal_ratio_v2_over_v3": 1.236,
+      "v2_samples": 19,
+      "v3_samples": 38
+    },
+    {
+      "class": "bed",
+      "v2_dimensions_m": [
+        2.379,
+        1.668,
+        1.041
+      ],
+      "v3_dimensions_m": [
+        2.154,
+        1.238,
+        0.706
+      ],
+      "v2_diagonal_m": 3.086,
+      "v3_diagonal_m": 2.582,
+      "diagonal_ratio_v2_over_v3": 1.195,
+      "v2_samples": 114,
+      "v3_samples": 290
+    },
+    {
+      "class": "window",
+      "v2_dimensions_m": [
+        1.7,
+        0.911,
+        0.26
+      ],
+      "v3_dimensions_m": [
+        1.482,
+        0.755,
+        0.11
+      ],
+      "v2_diagonal_m": 1.946,
+      "v3_diagonal_m": 1.667,
+      "diagonal_ratio_v2_over_v3": 1.167,
+      "v2_samples": 384,
+      "v3_samples": 1691
+    },
+    {
+      "class": "chair",
+      "v2_dimensions_m": [
+        0.838,
+        0.606,
+        0.394
+      ],
+      "v3_dimensions_m": [
+        0.743,
+        0.539,
+        0.404
+      ],
+      "v2_diagonal_m": 1.107,
+      "v3_diagonal_m": 1.003,
+      "diagonal_ratio_v2_over_v3": 1.104,
+      "v2_samples": 1621,
+      "v3_samples": 2764
+    },
+    {
+      "class": "table",
+      "v2_dimensions_m": [
+        1.427,
+        0.953,
+        0.558
+      ],
+      "v3_dimensions_m": [
+        1.389,
+        0.822,
+        0.578
+      ],
+      "v2_diagonal_m": 1.805,
+      "v3_diagonal_m": 1.714,
+      "diagonal_ratio_v2_over_v3": 1.053,
+      "v2_samples": 406,
+      "v3_samples": 1740
+    },
+    {
+      "class": "door",
+      "v2_dimensions_m": [
+        1.774,
+        0.945,
+        0.123
+      ],
+      "v3_dimensions_m": [
+        2.094,
+        0.881,
+        0.091
+      ],
+      "v2_diagonal_m": 2.014,
+      "v3_diagonal_m": 2.274,
+      "diagonal_ratio_v2_over_v3": 0.886,
+      "v2_samples": 495,
+      "v3_samples": 1521
+    },
+    {
+      "class": "tv",
+      "v2_dimensions_m": [
+        0.965,
+        0.625,
+        0.17
+      ],
+      "v3_dimensions_m": [
+        1.152,
+        0.705,
+        0.138
+      ],
+      "v2_diagonal_m": 1.162,
+      "v3_diagonal_m": 1.358,
+      "diagonal_ratio_v2_over_v3": 0.855,
+      "v2_samples": 76,
+      "v3_samples": 123
+    },
+    {
+      "class": "wall",
+      "v2_dimensions_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "v3_dimensions_m": [
+        2.762,
+        1.212,
+        0.067
+      ],
+      "v2_diagonal_m": 1.732,
+      "v3_diagonal_m": 3.017,
+      "diagonal_ratio_v2_over_v3": 0.574,
+      "v2_samples": 0,
+      "v3_samples": 6574
+    },
+    {
+      "class": "ceiling",
+      "v2_dimensions_m": [
+        2.293,
+        0.909,
+        0.084
+      ],
+      "v3_dimensions_m": [
+        3.906,
+        2.117,
+        0.056
+      ],
+      "v2_diagonal_m": 2.468,
+      "v3_diagonal_m": 4.443,
+      "diagonal_ratio_v2_over_v3": 0.556,
+      "v2_samples": 225,
+      "v3_samples": 1268
+    },
+    {
+      "class": "floor",
+      "v2_dimensions_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "v3_dimensions_m": [
+        4.804,
+        2.982,
+        0.096
+      ],
+      "v2_diagonal_m": 1.732,
+      "v3_diagonal_m": 5.656,
+      "diagonal_ratio_v2_over_v3": 0.306,
+      "v2_samples": 0,
+      "v3_samples": 947
+    }
+  ]
+}

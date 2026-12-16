@@ -1,0 +1,8 @@
+arm B sn holdout base
+arm B sn holdout g --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size class
+arm B sn holdout g-shuffle0 --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size shuffle --seed 0
+arm B sn holdout g-shuffle1 --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size shuffle --seed 1
+arm B sn holdout g-shuffle2 --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size shuffle --seed 2
+arm B sn holdout g-agnostic --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size agnostic
+arm B sn holdout g-quantile --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size quantile
+arm B sn holdout g-component --layer-guard --tau 1.5 --margin 0.02 --rescore 1 --fill background --grow-steps 1 --size component
