@@ -1,0 +1,52 @@
+{
+ "arms": {
+  "method": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/R2/s55",
+  "base": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/B",
+  "shuffle2": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/R2/s55-shuffle2"
+ },
+ "scenes": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/val50.json",
+ "n_scenes": 42,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.04784422608883548,
+   "base": 0.043361970144381645,
+   "shuffle2": 0.03806042211867347
+  },
+  "method-base": {
+   "diff": 0.004482255944453832,
+   "diff_low": 0.00017694379303375107,
+   "diff_high": 0.011689879350338559,
+   "share_positive": 0.982,
+   "rounds_used": 500
+  },
+  "method-shuffle2": {
+   "diff": 0.009783803970162007,
+   "diff_low": 0.004996303186234538,
+   "diff_high": 0.018890946666168026,
+   "share_positive": 1.0,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.06318373540924896,
+   "base": 0.06319160366290295,
+   "shuffle2": 0.06395852921069638
+  },
+  "method-base": {
+   "diff": -7.868253653994794e-06,
+   "diff_low": -4.306653703637954e-05,
+   "diff_high": 4.5906533205734715e-07,
+   "share_positive": 0.042,
+   "rounds_used": 500
+  },
+  "method-shuffle2": {
+   "diff": -0.0007747938014474182,
+   "diff_low": -0.002196430244057247,
+   "diff_high": 0.0006033066847274521,
+   "share_positive": 0.346,
+   "rounds_used": 500
+  }
+ }
+}

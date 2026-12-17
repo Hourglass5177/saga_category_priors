@@ -98,6 +98,9 @@ def refine_scene(output: dict, xyz: np.ndarray, table, args, feats: np.ndarray |
         name = str(instances[key]["class"]).lower()
         if name not in args.classes_with_prior or (args.only is not None and name not in args.only):
             continue
+        unstable = args.stable is not None and name not in args.stable
+        if unstable and args.plausible <= 0:           # 类内尺寸差异大的类：不修
+            continue
         own = np.nonzero(labels == int(key))[0]
         if len(own) < 10:
             continue
@@ -113,7 +116,7 @@ def refine_scene(output: dict, xyz: np.ndarray, table, args, feats: np.ndarray |
             upper = np.exp(mean + 2 * np.sqrt(np.maximum(np.diag(cov), 0))) if cov is not None else np.exp(mean) * 2
             if float(np.linalg.norm(upper)) > args.small_line:
                 continue
-        if args.plausible > 0 and args.size in ("class", "shuffle", "agnostic"):
+        if args.plausible > 0 and args.size in ("class", "shuffle", "agnostic") and (args.stable is None or unstable):
             # 按本类尺寸分布判断要不要修：当前尺寸在 均值 + z 倍标准差 以内就是"这一类本来就可能这么大"，不动
             if name not in table.table or table.table[name][1] is None:
                 continue
@@ -249,6 +252,9 @@ def main() -> int:
     parser.add_argument("--no-cut", action="store_true", help="不剪，只补（拆解用）")
     parser.add_argument("--classes", choices=("all", "small"), default="all",
                         help="small：只修老师的小类和 SAM 3 小物体目标类")
+    parser.add_argument("--stable-std", type=float, default=None,
+                        help="按类内方差选类：先验对数尺寸标准差（三方向均值）不超过它的类照常修；"
+                             "其余类不修，若同时给 --plausible 则只修大得不合理的实例。始终按真实类别判断")
     args = parser.parse_args()
 
     from category_priors.evaluator import load_ply_xyz
@@ -267,6 +273,12 @@ def main() -> int:
         covs = [c for _, c in by_class.values() if c is not None]
         pooled = (means.mean(axis=0), np.mean(covs, axis=0) + np.cov(means.T))
         table.table = {key: pooled for key in table.table}
+    args.stable = None
+    if args.stable_std is not None:
+        args.stable = {name for name, (_, cov) in by_class.items()
+                       if cov is not None and float(np.sqrt(np.maximum(np.diag(cov), 0)).mean()) <= args.stable_std}
+        print("稳定类（照修）:", sorted(args.stable), flush=True)
+        print("不稳定类:", sorted(set(by_class) - args.stable), flush=True)
     args.only = None
     if args.classes == "small":
         from category_priors.open_vocab_names import SMALL_TARGETS
