@@ -1,0 +1,52 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s9tr/var/R/s55",
+  "base": "/home/hust/3dgs-research/runtime/s9tr/B",
+  "agnostic": "/home/hust/3dgs-research/runtime/s9tr/var/R/agnostic"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/s9tr/tr.json",
+ "n_scenes": 45,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.019953980275181665,
+   "base": 0.019784110840892273,
+   "agnostic": 0.018864086397449104
+  },
+  "method-base": {
+   "diff": 0.00016986943428939222,
+   "diff_low": -0.0041512488094761196,
+   "diff_high": 0.006483874371148659,
+   "share_positive": 0.628,
+   "rounds_used": 500
+  },
+  "method-agnostic": {
+   "diff": 0.0010898938777325617,
+   "diff_low": -0.0035317894645570075,
+   "diff_high": 0.004827517284364827,
+   "share_positive": 0.742,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.031923816206392584,
+   "base": 0.030359451955774025,
+   "agnostic": 0.03674172718646328
+  },
+  "method-base": {
+   "diff": 0.0015643642506185593,
+   "diff_low": 0.0,
+   "diff_high": 0.007202738734448375,
+   "share_positive": 0.948,
+   "rounds_used": 500
+  },
+  "method-agnostic": {
+   "diff": -0.004817910980070693,
+   "diff_low": -0.01607218126379882,
+   "diff_high": 0.006660689597633476,
+   "share_positive": 0.166,
+   "rounds_used": 500
+  }
+ }
+}
