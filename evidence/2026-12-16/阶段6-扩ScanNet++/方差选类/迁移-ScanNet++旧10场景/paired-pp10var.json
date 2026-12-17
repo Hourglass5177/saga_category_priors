@@ -1,0 +1,103 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/s55",
+  "base": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/base",
+  "s55-shuffle0": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/s55-shuffle0",
+  "s55-shuffle1": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/s55-shuffle1",
+  "s55-shuffle2": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/s55-shuffle2",
+  "s55-agnostic": "/home/hust/3dgs-research/runtime/s7refine/Bpp10/s55-agnostic"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/ovd2d/all.json",
+ "n_scenes": 10,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.07187770562770564,
+   "base": 0.06684304079758625,
+   "s55-shuffle0": 0.06213269054178144,
+   "s55-shuffle1": 0.06840812344221436,
+   "s55-shuffle2": 0.0488816082906992,
+   "s55-agnostic": 0.06618337596746689
+  },
+  "method-base": {
+   "diff": 0.005034664830119384,
+   "diff_low": -0.000753716856060612,
+   "diff_high": 0.022221205744053105,
+   "share_positive": 0.964,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle0": {
+   "diff": 0.009745015085924194,
+   "diff_low": 0.003357858676782506,
+   "diff_high": 0.043943138415404016,
+   "share_positive": 0.998,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle1": {
+   "diff": 0.003469582185491274,
+   "diff_low": -0.00016212545624310414,
+   "diff_high": 0.01770544644749188,
+   "share_positive": 0.946,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle2": {
+   "diff": 0.022996097337006437,
+   "diff_low": 0.010773789026629932,
+   "diff_high": 0.04365533172635442,
+   "share_positive": 1.0,
+   "rounds_used": 500
+  },
+  "method-s55-agnostic": {
+   "diff": 0.0056943296602387505,
+   "diff_low": 0.0,
+   "diff_high": 0.017439121923601093,
+   "share_positive": 0.972,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.059289980535753926,
+   "base": 0.0593545957789406,
+   "s55-shuffle0": 0.05162053398912138,
+   "s55-shuffle1": 0.05924750631629812,
+   "s55-shuffle2": 0.05913196009781072,
+   "s55-agnostic": 0.05913196009781072
+  },
+  "method-base": {
+   "diff": -6.461524318667616e-05,
+   "diff_low": -0.00010202917039318994,
+   "diff_high": 0.0,
+   "share_positive": 0.0,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle0": {
+   "diff": 0.007669446546632548,
+   "diff_low": -0.00042418323863636735,
+   "diff_high": 0.02393048340548336,
+   "share_positive": 0.926,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle1": {
+   "diff": 4.247421945580837e-05,
+   "diff_low": -0.00038928343507719425,
+   "diff_high": 0.00024446962241283506,
+   "share_positive": 0.554,
+   "rounds_used": 500
+  },
+  "method-s55-shuffle2": {
+   "diff": 0.0001580204379432043,
+   "diff_low": 0.0,
+   "diff_high": 0.00024891327000500736,
+   "share_positive": 0.674,
+   "rounds_used": 500
+  },
+  "method-s55-agnostic": {
+   "diff": 0.0001580204379432043,
+   "diff_low": 0.0,
+   "diff_high": 0.00024891327000500736,
+   "share_positive": 0.674,
+   "rounds_used": 500
+  }
+ }
+}
