@@ -1,0 +1,86 @@
+å„ç»„è¯„æµ‹ï¼ˆ42 åœºæ™¯ï¼ŒmAP / AP50ï¼Œç™¾åˆ†æ•°ï¼‰
+teacher-b1        Ğ¡ 1.80/5.79  ´ó 5.52/13.00  ÕûÌå 3.84/11.00  Ğ¡gt None ³¡¾° None
+teacher-b0        Ğ¡ 1.66/5.04  ´ó 5.52/13.01  ÕûÌå 3.72/10.47  Ğ¡gt None ³¡¾° None
+base              Ğ¡ 4.34/13.20  ´ó 6.32/14.33  ÕûÌå 4.88/15.17  Ğ¡gt None ³¡¾° None
+g-agnostic        Ğ¡ 4.37/12.51  ´ó 5.77/14.32  ÕûÌå 4.84/14.89  Ğ¡gt None ³¡¾° None
+g-component       Ğ¡ 4.57/11.87  ´ó 5.49/12.98  ÕûÌå 4.78/13.77  Ğ¡gt None ³¡¾° None
+g-oldprior        Ğ¡ 4.55/12.47  ´ó 5.59/14.33  ÕûÌå 4.94/14.77  Ğ¡gt None ³¡¾° None
+g-quantile        Ğ¡ 3.50/10.94  ´ó 5.37/13.04  ÕûÌå 4.15/12.61  Ğ¡gt None ³¡¾° None
+g-shuffle0        Ğ¡ 3.94/11.59  ´ó 5.78/13.53  ÕûÌå 4.31/13.66  Ğ¡gt None ³¡¾° None
+g-shuffle1        Ğ¡ 4.11/10.45  ´ó 5.17/12.36  ÕûÌå 4.74/13.60  Ğ¡gt None ³¡¾° None
+g-shuffle2        Ğ¡ 3.94/11.65  ´ó 5.60/13.23  ÕûÌå 4.62/14.22  Ğ¡gt None ³¡¾° None
+g                 Ğ¡ 4.69/12.47  ´ó 5.45/13.00  ÕûÌå 4.92/14.50  Ğ¡gt None ³¡¾° None
+
+é…å¯¹è‡ªåŠ©æ³•ï¼ˆ42 åœºæ™¯ï¼Œ500 è½®ï¼Œl40 åˆ†å¯¹è®¡ç®—ï¼›ä¿®è¾¹ å‡ å¯¹ç…§ï¼‰
+g-agnostic   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-agnostic   small     method-g-agnostic    +0.32 [-0.59, +1.11] Õı±ÈÀı 0.734
+g-agnostic   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-agnostic   not_small method-g-agnostic    -0.32 [-1.59, +0.02] Õı±ÈÀı 0.116
+g-component  small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-component  small     method-g-component   +0.12 [-0.56, +1.11] Õı±ÈÀı 0.710
+g-component  not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-component  not_small method-g-component   -0.04 [-0.11, +0.07] Õı±ÈÀı 0.436
+g-oldprior   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-oldprior   small     method-g-oldprior    +0.14 [+0.00, +0.32] Õı±ÈÀı 0.958
+g-oldprior   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-oldprior   not_small method-g-oldprior    -0.13 [-0.77, +0.00] Õı±ÈÀı 0.220
+g-quantile   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-quantile   small     method-g-quantile    +1.19 [-0.27, +3.17] Õı±ÈÀı 0.916
+g-quantile   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-quantile   not_small method-g-quantile    +0.08 [-0.00, +0.18] Õı±ÈÀı 0.948
+g-shuffle0   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-shuffle0   small     method-g-shuffle0    +0.75 [+0.05, +1.37] Õı±ÈÀı 0.976
+g-shuffle0   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-shuffle0   not_small method-g-shuffle0    -0.32 [-4.44, +2.13] Õı±ÈÀı 0.336
+g-shuffle1   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-shuffle1   small     method-g-shuffle1    +0.58 [-0.07, +1.51] Õı±ÈÀı 0.956
+g-shuffle1   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-shuffle1   not_small method-g-shuffle1    +0.28 [-4.42, +3.57] Õı±ÈÀı 0.440
+g-shuffle2   small     method-base          +0.35 [-0.81, +1.45] Õı±ÈÀı 0.736
+g-shuffle2   small     method-g-shuffle2    +0.75 [+0.05, +1.66] Õı±ÈÀı 0.980
+g-shuffle2   not_small method-base          -0.87 [-4.67, +0.00] Õı±ÈÀı 0.004
+g-shuffle2   not_small method-g-shuffle2    -0.14 [-0.30, +0.04] Õı±ÈÀı 0.150
+
+é€ç±»ï¼ˆhistorical AP50:95ï¼ŒåŸºçº¿ B â†’ å…ˆéªŒä¿®è¾¹ï¼‰
+== small
+painting       »ùÏß   9.41  ĞŞ±ß   5.04  ²î  -4.37  None
+book           »ùÏß   0.84  ĞŞ±ß   0.22  ²î  -0.62  None
+socket         »ùÏß   1.07  ĞŞ±ß   0.96  ²î  -0.11  None
+cup            »ùÏß   0.38  ĞŞ±ß   0.36  ²î  -0.02  None
+bed            »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+cabinet        »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+door           »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+fan            »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+lamp           »ùÏß  16.25  ĞŞ±ß  16.25  ²î  +0.00  None
+refrigerator   »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+sofa           »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+table          »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+tv             »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+window         »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+chair          »ùÏß   2.28  ĞŞ±ß   2.53  ²î  +0.26  None
+switch         »ùÏß   0.34  ĞŞ±ß   0.61  ²î  +0.27  None
+trash can      »ùÏß   5.68  ĞŞ±ß   6.12  ²î  +0.44  None
+speaker        »ùÏß  11.90  ĞŞ±ß  14.56  ²î  +2.66  None
+phone          »ùÏß   5.01  ĞŞ±ß   7.79  ²î  +2.78  None
+plant          »ùÏß   7.54  ĞŞ±ß  11.21  ²î  +3.67  None
+== not_small
+plant          »ùÏß  12.00  ĞŞ±ß   0.00  ²î -12.00  None
+painting       »ùÏß  31.94  ĞŞ±ß  30.97  ²î  -0.97  None
+chair          »ùÏß   3.01  ĞŞ±ß   3.00  ²î  -0.01  None
+bed            »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+book           »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+cabinet        »ùÏß   0.30  ĞŞ±ß   0.30  ²î  +0.00  None
+cup            »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+door           »ùÏß   0.83  ĞŞ±ß   0.83  ²î  +0.00  None
+fan            »ùÏß  20.83  ĞŞ±ß  20.83  ²î  +0.00  None
+lamp           »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+phone          »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+refrigerator   »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+socket         »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+sofa           »ùÏß   1.11  ĞŞ±ß   1.11  ²î  +0.00  None
+speaker        »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+switch         »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+table          »ùÏß   0.38  ĞŞ±ß   0.38  ²î  +0.00  None
+trash can      »ùÏß   0.00  ĞŞ±ß   0.00  ²î  +0.00  None
+tv             »ùÏß  23.01  ĞŞ±ß  23.01  ²î  +0.00  None
+window         »ùÏß   1.37  ĞŞ±ß   1.37  ²î  +0.00  None
