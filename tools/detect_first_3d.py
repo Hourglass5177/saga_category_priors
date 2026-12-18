@@ -440,13 +440,16 @@ def cut_allowed(instances, xyz, big, saga20, args, scene) -> np.ndarray:
     return allowed
 
 
-def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, scene: str = "") -> dict:
+def instance_candidates(d, args, saga20: list[str]) -> tuple[list[tuple], object]:
+    """Merge steps 1–2 before the membership cut: masks of one class are linked into instances, and
+    every Gaussian in any of an instance's masks gets its vote ratio (views where it is inside the
+    instance's masks / the instance's views in which it is visible).
+
+    Returns ``[(cand, ratio, class, mask rows, member views), ...]`` and the binary visibility matrix.
+    """
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
 
-    from category_priors.prediction_finalization import (finalize_prediction, prediction_output_payload)
-
-    d = np.load(cache)
     xyz, n_g = d["xyz"], len(d["xyz"])
     off, ids_all = d["mask_off"], d["mask_ids"]
     cls, score, frame = d["mask_cls"], d["mask_score"], d["mask_frame"]
@@ -470,7 +473,7 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
         from category_priors.size_prior import PriorTable
 
         prior = PriorTable(args.size_prior, tuple(saga20), mode="class", seed=0, gate="range", tau=args.prior_tau)
-    instances = []                                   # (gaussian ids, class, score, ratio, views)
+    out = []
     for c in np.unique(cls):
         sel = np.nonzero(cls == c)[0]
         rows = [np.arange(off[i], off[i + 1]) for i in sel]
@@ -504,15 +507,30 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
             member_frames = np.unique(frame[sel[members]])
             seen = np.asarray(vis_csc[:, cand][member_frames].sum(0)).ravel()
             ratio = hits / np.maximum(seen, 1e-12)
-            keep_g = ratio >= 0.5
-            gauss, ratio = cand[keep_g], ratio[keep_g]
-            if len(gauss) < args.min_gaussians:
-                continue
-            s = float(score[sel[members]].mean()) * args.df_score_scale
-            if args.consistency:
-                shown = np.asarray(vis_bin[:, gauss].sum(1)).ravel() >= 0.3 * len(gauss)
-                s *= min(1.0, len(member_frames) / max(int(shown.sum()), 1))
-            instances.append((gauss, int(c), s, ratio, member_frames))
+            out.append((cand, ratio, int(c), sel[members], member_frames))
+    return out, vis_bin
+
+
+def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, scene: str = "") -> dict:
+    from category_priors.prediction_finalization import (finalize_prediction, prediction_output_payload)
+
+    d = np.load(cache)
+    xyz, n_g = d["xyz"], len(d["xyz"])
+    score = d["mask_score"]
+    candidates, vis_bin = instance_candidates(d, args, saga20)
+    instances = []                                   # (gaussian ids, class, score, ratio, views)
+    for cand, ratio, c, mask_rows, member_frames in candidates:
+        keep_g = ratio >= 0.5
+        gauss, ratio = cand[keep_g], ratio[keep_g]
+        if len(gauss) < args.min_gaussians:
+            continue
+        s = float(score[mask_rows].mean()) * args.df_score_scale
+        if args.consistency:
+            shown = np.asarray(vis_bin[:, gauss].sum(1)).ravel() >= 0.3 * len(gauss)
+            s *= min(1.0, len(member_frames) / max(int(shown.sum()), 1))
+        instances.append((gauss, c, s, ratio, member_frames))
+    n_frames = len(d["frames"])
+    vis_off = d["vis_off"]
     from category_priors.open_vocab_names import SMALL_TARGETS
 
     small_ids = {saga20.index(c) for c in SMALL_TARGETS if c in saga20}
@@ -574,7 +592,7 @@ def merge_scene(cache: Path, args, saga20: list[str], base: dict | None = None, 
         ratios[raw] = row
     # Gaussians never strongest in any view (interior / occluded) take the label of the nearest
     # observed Gaussian within ``--spread`` m (instance or background), as the vote candidates do
-    observed = d["observed"] if "observed" in d.files else np.asarray(vis.sum(0)).ravel() > 0
+    observed = d["observed"] if "observed" in d.files else np.asarray(vis_bin.sum(0)).ravel() > 0
     if args.spread > 0 and observed.any():
         from scipy.spatial import cKDTree
 
