@@ -4,7 +4,7 @@
 按变化挑例子；每个例子在 120 张照片里挑"可见比例 x 画面大小"最高的一张；把可见顶点（真值网格深度缓冲
 判遮挡，容差 5 cm）投到照片上：真值绿色、基线红色、修边蓝色，后两栏叠真值轮廓。
 
-    python viz_refine.py <B> <修边> <gt_dir> <saga_root> <scenes_half> <scenes.json> <out_dir>
+    python viz_refine.py <B> <修边> <gt_dir> <saga_root> <scenes_half> <scenes.json> <out_dir> [IoU 变化阈值：全画]
 """
 from __future__ import annotations
 
@@ -166,6 +166,9 @@ def main() -> int:
             continue
         per[r["class"]] = per.get(r["class"], 0) + 1
         pick.append({**r, "kind": "差"})
+    if len(sys.argv) > 8:                 # 给了阈值：IoU 变化 >= 阈值的全部画出来
+        thr = float(sys.argv[8])
+        pick = [{**r, "kind": "好" if r["iou_r"] > r["iou_b"] else "差"} for r in rows if abs(r["iou_r"] - r["iou_b"]) >= thr]
     n_up = sum(r["iou_r"] > r["iou_b"] for r in rows)
     print(f"变化的小物体 {len(rows)}：变好 {n_up}，变差 {len(rows) - n_up}", flush=True)
 
