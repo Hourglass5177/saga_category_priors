@@ -552,8 +552,12 @@ def select_mkv_frames(
     max_frames: int,
     stride: int = DEFAULT_FRAME_STRIDE,
     frame_count: int | None = None,
+    spread: bool = False,
 ) -> tuple[list[FrameRef], dict]:
     """Select every ``stride``-th video frame that has a pose key.
+
+    ``spread``: ignore ``stride`` and take ``max_frames`` frames evenly spaced over the
+    whole video (first and last included), so the frames cover the full capture.
 
     The i-th decoded video frame is mapped to the i-th sorted pose key; when
     the video frame count disagrees with the pose count only the common
@@ -571,7 +575,10 @@ def select_mkv_frames(
     if frame_count is not None and frame_count > 0:
         count_matches = frame_count == pose_count
         usable = min(pose_count, frame_count)
-    indices = list(range(0, usable, stride))[:max_frames]
+    if spread:
+        indices = sorted(set(np.linspace(0, usable - 1, max_frames).round().astype(int).tolist()))
+    else:
+        indices = list(range(0, usable, stride))[:max_frames]
     frames = [
         FrameRef(
             key=keys[index],
@@ -587,6 +594,7 @@ def select_mkv_frames(
         "count_matches": count_matches,
         "contiguous_pose_keys": pose_count == int(FRAME_KEY_RE.match(keys[-1]).group(1)) + 1,
         "stride": stride,
+        **({"spread": True} if spread else {}),
         "selected_indices": indices,
         "mapping": "i-th decoded video frame <-> i-th sorted pose key",
     }
@@ -1471,6 +1479,7 @@ def prepare_scene(sid: str, args: argparse.Namespace, output_root: Path | None =
             args.max_frames,
             args.frame_stride,
             mkv_probe["frame_count"],
+            spread=args.spread_frames,
         )
         if not frames:
             raise ScenePrepError(f"no usable frames selected from {mkv_path}")
@@ -1737,6 +1746,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
                         help="maximum number of frames per scene")
     parser.add_argument("--frame-stride", type=int, default=DEFAULT_FRAME_STRIDE,
                         help="keep every Nth decoded mkv frame")
+    parser.add_argument("--spread-frames", action="store_true",
+                        help="mkv: take --max-frames frames evenly spaced over the whole video "
+                             "(--frame-stride is ignored)")
     parser.add_argument("--points", type=int, default=200000,
                         help="number of points sampled from the mesh/plane cloud")
     parser.add_argument("--max-reprojection-px", type=float, default=2.0,

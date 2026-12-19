@@ -77,6 +77,8 @@ def main() -> int:
                         help="extra arms compared against the method on the same rounds")
     parser.add_argument("--gt", type=Path, required=True)
     parser.add_argument("--saga-root", type=Path, required=True)
+    parser.add_argument("--base-saga-root", type=Path, default=None,
+                        help="基线组用另一套高斯时给出（例如换了取帧重建的场景）；默认同 --saga-root")
     parser.add_argument("--scenes", type=Path, required=True)
     parser.add_argument("--rounds", type=int, default=200)
     parser.add_argument("--seed", type=int, default=0)
@@ -100,7 +102,8 @@ def main() -> int:
 
     gt, loaded = None, {}
     for name, root in arms.items():
-        g, pred, missing = load(args.gt, root, args.saga_root, scenes, 0.05, args.min_mapped)
+        saga_root = args.base_saga_root if (name == "base" and args.base_saga_root) else args.saga_root
+        g, pred, missing = load(args.gt, root, saga_root, scenes, 0.05, args.min_mapped)
         if missing:
             raise SystemExit(f"{name}: missing scenes {missing}")
         gt = gt or g
@@ -112,6 +115,7 @@ def main() -> int:
     overlaps = tuple(float(v) for v in HISTORICAL_10_OVERLAPS)
 
     report = {"arms": {k: str(v) for k, v in arms.items()}, "scenes": str(args.scenes),
+              "saga_root": str(args.saga_root), "base_saga_root": str(args.base_saga_root or args.saga_root),
               "n_scenes": len(gt), "rounds": args.rounds}
     for key, stratum in (("small", (0.0, small)), ("not_small", (small, float("inf")))):
         caches = {name: prepare(gt, pred, len(classes), stratum, args.min_region_size)

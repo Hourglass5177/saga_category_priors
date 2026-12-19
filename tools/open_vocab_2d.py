@@ -192,6 +192,44 @@ def method_sam3(args, config) -> None:
         data = json.loads((args.tags / scene / f"{frame}.json").read_text(encoding="utf-8"))
         return data["names"]
 
+    if args.compile:
+        model.forward = torch.compile(model.forward, dynamic=False)
+    chunk_cache: dict[tuple, tuple] = {}
+
+    def chunk_text(chunk):
+        """--fast：每组提示词的文字特征只算一次（与每次重算的结果相同）。"""
+        key = tuple(chunk)
+        if key not in chunk_cache:
+            texts = [text_inputs(p) for p in chunk]
+            ids = torch.cat([t["input_ids"] for t in texts])
+            mask = torch.cat([t["attention_mask"] for t in texts])
+            chunk_cache[key] = (model.get_text_features(input_ids=ids, attention_mask=mask, return_dict=True), mask)
+        return chunk_cache[key]
+
+    def post_process(outputs, size, n):
+        """--fast：与 processor.post_process_instance_segmentation 逐元素相同，但先按分数筛再算 sigmoid、
+        一次性放大与拷回（原实现对全部 200 个候选的掩码做 sigmoid，并逐个拷回）。"""
+        from transformers.models.sam3.image_processing_sam3 import _scale_boxes
+
+        scores = outputs.pred_logits.sigmoid()
+        if outputs.presence_logits is not None:
+            scores = scores * outputs.presence_logits.sigmoid()
+        boxes = _scale_boxes(outputs.pred_boxes, [(size[1], size[0])] * n)
+        keep = scores > args.score_threshold
+        counts = keep.sum(1).tolist()
+        masks = outputs.pred_masks[keep].sigmoid()
+        if len(masks):
+            masks = torch.nn.functional.interpolate(masks.unsqueeze(0), size=(size[1], size[0]), mode="bilinear",
+                                                    align_corners=False).squeeze(0)
+        masks = (masks > 0.5).cpu().numpy()
+        sc = scores[keep].float().cpu().tolist()
+        bx = boxes[keep].float().cpu().tolist()
+        out, k = [], 0
+        for c in counts:
+            out.append((masks[k:k + c], bx[k:k + c], sc[k:k + c]))
+            k += c
+        return out
+
     @torch.no_grad()
     def process(image, frame, scene, out_size):
         cands = []
@@ -206,10 +244,24 @@ def method_sam3(args, config) -> None:
             # already padded to the same 32 tokens, so this only changes the batching, not the inputs
             for start in range(0, len(prompts), args.prompt_batch):
                 chunk = prompts[start:start + args.prompt_batch]
-                if len(chunk) == 1:
+                n = len(chunk)
+                if args.fast:
+                    embeds = vision if n == 1 else type(vision)(
+                        fpn_hidden_states=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_hidden_states),
+                        fpn_position_encoding=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_position_encoding))
+                    text_embeds, mask = chunk_text(chunk)
+                    outputs = model(vision_embeds=embeds, text_embeds=text_embeds, attention_mask=mask)
+                    results = post_process(outputs, size, n)
+                    for prompt, (ms, bs, ss) in zip(chunk, results):
+                        for m, b, s in zip(ms, bs, ss):
+                            if source != "full" and touches_inner_border(b, vbox, out_size, 2):
+                                continue
+                            cands.append({"mask": paste(m, vbox, out_size), "name": prompt, "score": s,
+                                          "source": source})
+                    continue
+                if n == 1:
                     outputs, embeds = model(vision_embeds=vision, **text_inputs(chunk[0])), vision
                 else:
-                    n = len(chunk)
                     embeds = type(vision)(fpn_hidden_states=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_hidden_states),
                                           fpn_position_encoding=tuple(t.expand(n, *t.shape[1:]) for t in vision.fpn_position_encoding))
                     texts = [text_inputs(p) for p in chunk]
@@ -475,6 +527,9 @@ def main() -> int:
     parser.add_argument("--out-scale", type=float, default=0.5)
     parser.add_argument("--score-threshold", type=float, default=0.5)
     parser.add_argument("--prompt-batch", type=int, default=1, help="sam3: prompts per forward (speed only)")
+    parser.add_argument("--fast", action="store_true",
+                        help="sam3：文字特征按组缓存、后处理先筛后算并一次拷回（结果与不加相同，只是更快）")
+    parser.add_argument("--compile", action="store_true", help="sam3：torch.compile 模型前向（数值可能有极小差异）")
     parser.add_argument("--vlm", default="qwen3-vl-8b")
     parser.add_argument("--need-mib", type=int, default=8000)
     parser.add_argument("--gdino-weights", type=Path,
