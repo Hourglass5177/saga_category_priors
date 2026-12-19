@@ -88,6 +88,9 @@ def main() -> int:
     variants = {
         "基线": pred,
         "+合并后丢": pred + add({"合并后丢"}),
+        "+过大": pred + add({"过大"}),
+        "+过小": pred + add({"过小"}),
+        "+错位": pred + add({"错位"}),
         "+全部畸形（合并后丢/过大/过小/错位/叫错类）": pred + add(malformed),
         "已找到换真值掩码": exact,
         "已找到换真值掩码 +全部畸形": exact + add(malformed),
