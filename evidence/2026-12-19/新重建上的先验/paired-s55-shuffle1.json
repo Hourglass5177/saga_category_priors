@@ -1,0 +1,54 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s11spread/R/s55",
+  "base": "/home/hust/3dgs-research/runtime/s11spread/B",
+  "shuffle1": "/home/hust/3dgs-research/runtime/s11spread/R/s55-shuffle1"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/s11spread/val50sp.json",
+ "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-v50sp/saga_root",
+ "base_saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-v50sp/saga_root",
+ "n_scenes": 41,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.0548925367148315,
+   "base": 0.05295805238318878,
+   "shuffle1": 0.0514322339511164
+  },
+  "method-base": {
+   "diff": 0.0019344843316427204,
+   "diff_low": -0.0006418945715120754,
+   "diff_high": 0.008194324454894004,
+   "share_positive": 0.936,
+   "rounds_used": 500
+  },
+  "method-shuffle1": {
+   "diff": 0.0034603027637150965,
+   "diff_low": 0.0007243071949942939,
+   "diff_high": 0.010916786691122757,
+   "share_positive": 0.99,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.1143395587549341,
+   "base": 0.11292968769370952,
+   "shuffle1": 0.11038333174852819
+  },
+  "method-base": {
+   "diff": 0.001409871061224574,
+   "diff_low": 1.0247411352472954e-05,
+   "diff_high": 0.0072541812721176645,
+   "share_positive": 0.986,
+   "rounds_used": 500
+  },
+  "method-shuffle1": {
+   "diff": 0.00395622700640591,
+   "diff_low": 0.000333882664493217,
+   "diff_high": 0.024430788762637823,
+   "share_positive": 0.998,
+   "rounds_used": 500
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "arms": {
+  "method": "/home/hust/3dgs-research/runtime/s11spread/B",
+  "base": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/B"
+ },
+ "scenes": "/home/hust/3dgs-research/runtime/s11spread/val50sp.json",
+ "saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/teacher/spp-v50sp/saga_root",
+ "base_saga_root": "/mnt/data/3dgs-research/project/work/scale/outputs/v50xfer/xyzroot",
+ "n_scenes": 41,
+ "rounds": 500,
+ "small": {
+  "point": {
+   "method": 0.05295805238318878,
+   "base": 0.04216593326329972
+  },
+  "method-base": {
+   "diff": 0.01079211911988906,
+   "diff_low": -0.010392026214996537,
+   "diff_high": 0.03728880144229623,
+   "share_positive": 0.888,
+   "rounds_used": 500
+  }
+ },
+ "not_small": {
+  "point": {
+   "method": 0.11292968769370952,
+   "base": 0.06311643523252472
+  },
+  "method-base": {
+   "diff": 0.0498132524611848,
+   "diff_low": -0.019066511315475043,
+   "diff_high": 0.12043759366863863,
+   "share_positive": 0.888,
+   "rounds_used": 500
+  }
+ }
+}
